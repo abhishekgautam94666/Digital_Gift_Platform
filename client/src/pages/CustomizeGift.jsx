@@ -34,6 +34,7 @@ function CustomizeGift() {
         yourName,
         recipientName,
         message,
+        photos: photos.map((photo) => photo.file),
       },
     })
   }

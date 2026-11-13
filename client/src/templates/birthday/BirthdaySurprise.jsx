@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import confetti from 'canvas-confetti'
@@ -16,6 +16,23 @@ function BirthdaySurprise() {
         recipientName = 'Priya',
         message = '',
     } = location.state || {}
+
+    const [photoPreviews, setPhotoPreviews] = useState([])
+
+    useEffect(() => {
+        const selectedPhotos = location.state?.photos ?? []
+
+        const urls = selectedPhotos.map((file) =>
+            URL.createObjectURL(file)
+        )
+
+        setPhotoPreviews(urls)
+
+        return () => {
+            urls.forEach((url) => URL.revokeObjectURL(url))
+        }
+    }, [location.state])
+
 
     // open gift box
     const handleOpen = () => {
@@ -407,6 +424,39 @@ function BirthdaySurprise() {
                                         May all your dreams come true!
                                     </p>
                                 </motion.div>
+                            )}
+
+                            {/* Personal Photo Gallery */}
+                            {photoPreviews.length > 0 && (
+                                <section className="mt-16 mb-12 w-full max-w-4xl">
+
+                                    <h2 className="text-3xl font-bold text-pink-600 mb-3">
+                                        Our Beautiful Memories ❤️
+                                    </h2>
+
+                                    <p className="text-muted-text mb-8">
+                                        Some special moments captured forever.
+                                    </p>
+
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        {photoPreviews.map((url, index) => (
+                                            <motion.div
+                                                key={url}
+                                                initial={{ opacity: 0, y: 30, scale: 0.9 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                transition={{ delay: index * 0.15 }}
+                                                className="overflow-hidden rounded-2xl shadow-lg"
+                                            >
+                                                <img
+                                                    src={url}
+                                                    alt={`Memory ${index + 1}`}
+                                                    className="w-full h-48 object-cover hover:scale-110 transition duration-500"
+                                                />
+                                            </motion.div>
+                                        ))}
+                                    </div>
+
+                                </section>
                             )}
 
                             {/* Personal Birthday Message */}
