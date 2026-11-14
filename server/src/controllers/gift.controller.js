@@ -1,0 +1,214 @@
+
+import Gift from '../models/gift.model.js'
+import verifyCloudinaryPhoto from '../utils/verifyCloudinaryPhoto.js'
+import crypto from 'crypto'
+
+export const createGift = async (req, res) => {
+    try {
+        const {
+            yourName,
+            recipientName,
+            message,
+            birthdayDate,
+            templateId,
+            photos,
+        } = req.body
+
+        // Check required fields
+        if (!yourName || !recipientName || !message || !birthdayDate) {
+            return res.status(400).json({
+                success: false,
+                message: 'All fields are required',
+            })
+        }
+
+        // Check photos count
+        if (!Array.isArray(photos) || photos.length < 1 || photos.length > 4) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide 1 to 4 photos',
+            })
+        }
+
+        // Validate each photo
+        const invalidPhoto = photos.some((photo) => {
+            return !photo.url || !photo.publicId
+        })
+
+        if (invalidPhoto) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid photo details',
+            })
+        }
+
+        // Validate birthday date
+        const selectedDate = new Date(birthdayDate)
+
+        if (
+            !birthdayDate ||
+            Number.isNaN(selectedDate.getTime()) ||
+            selectedDate < new Date(new Date().toDateString())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide a valid future birthday date',
+            })
+        }
+
+        // Validate templateId
+        const allowedTemplates = [
+            'birthday',
+            'anniversary',
+            'love',
+            'friendship',
+        ]
+
+        if (!allowedTemplates.includes(templateId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid gift template',
+            })
+        }
+
+        // Verify photos from Cloudinary
+        const verifiedPhotos = await Promise.all(
+            photos.map(async (photo) => {
+                return await verifyCloudinaryPhoto(photo.publicId)
+            })
+        )
+
+        // Check if any photo is invalid
+        if (verifiedPhotos.some((photo) => photo === null)) {
+            return res.status(400).json({
+                success: false,
+                message: 'One or more photos are invalid',
+            })
+        }
+
+        const shareToken = crypto.randomBytes(16).toString('hex')
+
+
+        const newGift = await Gift.create({
+            yourName,
+            recipientName,
+            message,
+            birthdayDate,
+            templateId,
+            photos: verifiedPhotos,
+            shareToken,
+        })
+
+        return res.status(201).json({
+            success: true,
+            message: 'Gift created successfully',
+            gift: newGift,
+        })
+    } catch (error) {
+        console.error('Create Gift Error:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to create gift',
+        })
+    }
+}
+
+export const activateGift = async (req, res) => {
+    try {
+        const { giftId } = req.params
+
+        const gift = await Gift.findById(giftId)
+
+        if (!gift) {
+            return res.status(404).json({
+                success: false,
+                message: 'Gift not found',
+            })
+        }
+
+        if (gift.paymentStatus === 'paid') {
+            return res.status(400).json({
+                success: false,
+                message: 'Gift is already activated',
+            })
+        }
+
+        gift.paymentStatus = 'paid'
+        gift.giftStatus = 'active'
+        gift.expiresAt = new Date(
+            Date.now() + 30 * 24 * 60 * 60 * 1000
+        )
+
+        await gift.save()
+
+        return res.status(200).json({
+            success: true,
+            message: 'Gift activated successfully',
+            gift,
+        })
+
+    } catch (error) {
+        console.error('Activate Gift Error:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to activate gift',
+        })
+    }
+}
+
+
+export const getGiftByToken = async (req, res) => {
+    try {
+        const { shareToken } = req.params
+
+        const gift = await Gift.findOne({ shareToken })
+
+        // Check if gift exists
+        if (!gift) {
+            return res.status(404).json({
+                success: false,
+                message: 'Gift not found',
+            })
+        }
+
+        // Check if gift has expired
+        if (gift.expiresAt && new Date() >= gift.expiresAt) {
+            gift.giftStatus = 'expired'
+            await gift.save()
+
+            return res.status(410).json({
+                success: false,
+                message: 'This gift link has expired',
+            })
+        }
+
+        // Check payment and activation status
+        if (
+            gift.paymentStatus !== 'paid' ||
+            gift.giftStatus !== 'active'
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: 'Gift is not available yet',
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Gift fetched successfully',
+            gift,
+        })
+
+    } catch (error) {
+        console.error('Get Gift Error:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to fetch gift',
+        })
+    }
+}
+
+
