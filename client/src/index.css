@@ -11,3 +11,20 @@
   --color-border: #F1E8E2;
   --color-accent: #F5D9CA;
 }
+
+/* Hide Scrollbars but Keep Scrolling */
+html,
+body {
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

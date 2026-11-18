@@ -2,6 +2,7 @@
 import Gift from '../models/gift.model.js'
 import verifyCloudinaryPhoto from '../utils/verifyCloudinaryPhoto.js'
 import crypto from 'crypto'
+import GiftTemplate from '../models/giftTemplate.model.js'
 
 export const createGift = async (req, res) => {
     try {
@@ -15,7 +16,10 @@ export const createGift = async (req, res) => {
         } = req.body
 
         // Check required fields
-        if (!yourName || !recipientName || !message || !birthdayDate) {
+        if (!yourName ||
+            !recipientName ||
+            !message ||
+            !templateId) {
             return res.status(400).json({
                 success: false,
                 message: 'All fields are required',
@@ -42,34 +46,37 @@ export const createGift = async (req, res) => {
             })
         }
 
-        // Validate birthday date
-        const selectedDate = new Date(birthdayDate)
 
-        if (
-            !birthdayDate ||
-            Number.isNaN(selectedDate.getTime()) ||
-            selectedDate < new Date(new Date().toDateString())
-        ) {
-            return res.status(400).json({
+        // Validate template from MongoDB
+        const template = await GiftTemplate.findOne({
+            templateId,
+            isActive: true,
+        })
+
+        if (!template) {
+            return res.status(404).json({
                 success: false,
-                message: 'Please provide a valid future birthday date',
+                message: 'Gift template not found or inactive',
             })
         }
 
-        // Validate templateId
-        const allowedTemplates = [
-            'birthday',
-            'anniversary',
-            'love',
-            'friendship',
-        ]
+        // Validate date if template requires it
+        if (template.occasion?.showDate) {
+            const selectedDate = new Date(birthdayDate)
 
-        if (!allowedTemplates.includes(templateId)) {
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid gift template',
-            })
+            if (
+                !birthdayDate ||
+                Number.isNaN(selectedDate.getTime()) ||
+                selectedDate < new Date(new Date().toDateString())
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide a valid future date',
+                })
+            }
         }
+
+
 
         // Verify photos from Cloudinary
         const verifiedPhotos = await Promise.all(
@@ -90,6 +97,7 @@ export const createGift = async (req, res) => {
 
 
         const newGift = await Gift.create({
+            userId: req.userId,
             yourName,
             recipientName,
             message,
@@ -211,4 +219,30 @@ export const getGiftByToken = async (req, res) => {
     }
 }
 
+
+export const getMyGifts = async (req, res) => {
+    try {
+        const gifts = await Gift.find({
+            userId: req.userId,
+        })
+            .select(
+                'yourName recipientName message templateId shareToken paymentStatus giftStatus expiresAt createdAt'
+            )
+            .sort({ createdAt: -1 })
+
+        return res.status(200).json({
+            success: true,
+            message: 'Your gifts fetched successfully.',
+            totalGifts: gifts.length,
+            gifts,
+        })
+    } catch (error) {
+        console.error('Get My Gifts Error:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch your gifts.',
+        })
+    }
+}
 

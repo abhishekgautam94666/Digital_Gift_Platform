@@ -1,6 +1,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import api from '../services/api'
+
 
 function CustomizeGift() {
   const { id } = useParams()
@@ -10,6 +12,10 @@ function CustomizeGift() {
   const [recipientName, setRecipientName] = useState('')
   const [message, setMessage] = useState('')
   const [photos, setPhotos] = useState([])
+  const [birthdayDate, setBirthdayDate] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [giftTemplate, setGiftTemplate] = useState(null)
+  const [templateLoading, setTemplateLoading] = useState(true)
 
   const previewUrls = useRef(new Set())
 
@@ -22,21 +28,109 @@ function CustomizeGift() {
     }
   }, [])
 
+  useEffect(() => {
+    const fetchTemplate = async () => {
+      try {
+        setTemplateLoading(true)
 
-  const handleContinue = () => {
-    if (!yourName.trim() || !recipientName.trim() || !message.trim()) {
-      alert('Please fill all the fields')
+        const response = await api.get(`/api/templates/${id}`)
+
+        setGiftTemplate(response.data.template)
+      } catch (error) {
+        console.error('Template fetch error:', error)
+        setGiftTemplate(null)
+      } finally {
+        setTemplateLoading(false)
+      }
+    }
+
+    fetchTemplate()
+  }, [id])
+
+
+  const handleContinue = async () => {
+    if (
+      !yourName ||
+      !recipientName ||
+      !message ||
+      (giftTemplate?.occasion?.showDate && !birthdayDate)
+    ) {
+      alert('Please fill all required fields')
       return
     }
 
-    navigate('/birthday-preview', {
-      state: {
-        yourName,
-        recipientName,
-        message,
-        photos: photos.map((photo) => photo.file),
-      },
-    })
+    if (photos.length < 1 || photos.length > 4) {
+      alert('Please upload 1 to 4 photos')
+      return
+    }
+
+    try {
+      setIsSubmitting(true)
+
+      // Upload photos
+      const formData = new FormData()
+
+      photos.forEach((photo) => {
+        formData.append('photos', photo.file)
+      })
+
+      const uploadResponse = await api.post(
+        '/api/upload/photos',
+        formData
+      )
+
+      const uploadedPhotos = uploadResponse.data.photos
+
+      // Create gift
+      const giftResponse = await api.post(
+        '/api/gifts',
+        {
+          yourName,
+          recipientName,
+          message,
+          birthdayDate: birthdayDate || null,
+          templateId: id,
+          photos: uploadedPhotos,
+        }
+      )
+
+      const giftData = giftResponse.data
+
+      const previewPath = giftTemplate?.previewPath
+
+      const shareUrl = `${window.location.origin}${previewPath}/${giftData.gift.shareToken}`
+
+      // Navigate to preview
+      navigate('/checkout', {
+        state: {
+          yourName,
+          recipientName,
+          message,
+          birthdayDate,
+          photos: photos.map((photo) => photo.file),
+          gift: {
+            ...giftData.gift,
+            previewPath: giftTemplate?.previewPath,
+            templateTitle: giftTemplate?.title,
+            price: giftTemplate?.price,
+            thumbnail: giftTemplate?.thumbnail,
+          },
+          occasion: giftTemplate?.occasion || {},
+          shareUrl,
+        },
+      })
+
+    } catch (error) {
+      console.error('Gift Creation Error:', error)
+
+      alert(
+        error.response?.data?.message ||
+        'Something went wrong'
+      )
+
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   //photo upload
@@ -123,6 +217,36 @@ function CustomizeGift() {
             Gift ID: {id}
           </p>
 
+          {templateLoading ? (
+            <p className="text-muted-text mb-6">
+              Loading template details...
+            </p>
+          ) : giftTemplate ? (
+            <div className="mb-8 p-4 bg-background rounded-xl border border-border">
+              <img
+                src={giftTemplate.thumbnail}
+                alt={giftTemplate.title}
+                className="w-full h-52 object-cover rounded-xl"
+              />
+
+              <h2 className="text-xl font-bold text-secondary mt-4">
+                {giftTemplate.title}
+              </h2>
+
+              <p className="text-sm text-muted-text mt-1">
+                {giftTemplate.category}
+              </p>
+
+              <p className="text-lg font-bold text-primary mt-2">
+                ₹{giftTemplate.price}
+              </p>
+            </div>
+          ) : (
+            <p className="text-red-500 mb-6">
+              Template details not found.
+            </p>
+          )}
+
           <div className="mb-6">
             <label className="block font-medium mb-2">
               Your Name
@@ -161,6 +285,41 @@ function CustomizeGift() {
               className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary resize-none"
             />
           </div>
+
+          {/* Birthday Date Section */}
+          {giftTemplate?.occasion?.showDate && (
+            <div className="mb-8">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-soft-rose flex items-center justify-center">
+                  <span className="text-xl">
+                    {giftTemplate?.occasion?.icon || '🎁'}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-secondary">
+                    {giftTemplate?.occasion?.title || 'Special Occasion'}
+                  </h3>
+
+                  <p className="text-xs text-muted-text">
+                    {giftTemplate?.occasion?.description || 'Make this day memorable.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative">
+                <input
+                  type="date"
+                  value={birthdayDate}
+                  onChange={(e) => setBirthdayDate(e.target.value)}
+                  className="w-full appearance-none bg-background border border-[#F1DCE2] rounded-2xl px-5 py-4 text-secondary font-medium outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-primary/50 cursor-pointer"
+                />
+              </div>
+
+              <p className="text-xs text-muted-text mt-2 ml-1">
+                ✨ We'll make this date extra special.
+              </p>
+            </div>)}
 
           {/* Photo Upload */}
           <div className="mb-6">
@@ -210,9 +369,10 @@ function CustomizeGift() {
 
           <button
             onClick={handleContinue}
+            disabled={isSubmitting}
             className="w-full bg-secondary text-white py-3 rounded-full hover:bg-primary transition"
           >
-            Continue →
+            {isSubmitting ? 'Creating Your Gift...' : 'Continue →'}
           </button>
 
         </div>

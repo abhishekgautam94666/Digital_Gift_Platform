@@ -53,7 +53,7 @@ function Hero() {
           ✦
         </div>
 
-        <div className="gift-card bg-surface p-5 rounded-2xl shadow-xl w-64 -rotate-">
+        <div className="gift-card bg-surface p-5 rounded-2xl shadow-xl w-64 -rotate-3">
 
           <div className="rounded-xl bg-soft-rose h-60 flex items-center justify-center flex-col">
             <span className="text-7xl">💐</span>

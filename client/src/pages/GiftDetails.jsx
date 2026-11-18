@@ -1,57 +1,89 @@
-import { useParams, useNavigate } from 'react-router-dom'
 
-const gifts = [
-  {
-    id: 1,
-    title: 'A Birthday Surprise',
-    category: 'Birthday',
-    price: 199,
-    emoji: '🎂',
-    description: 'Make their birthday extra special with a personalized surprise.',
-  },
-  {
-    id: 2,
-    title: 'Our Love Story',
-    category: 'Anniversary',
-    price: 249,
-    emoji: '💌',
-    description: 'Celebrate your beautiful journey together.',
-  },
-  {
-    id: 3,
-    title: 'Reasons I Love You',
-    category: 'Love',
-    price: 149,
-    emoji: '💗',
-    description: 'Share all the little reasons why someone is special.',
-  },
-]
+import { useEffect, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import axios from 'axios'
+
+const API_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 function GiftDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const gift = gifts.find((item) => item.id === Number(id))
+  const [gift, setGift] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  if (!gift) {
-    return <h1 className="p-10 text-2xl">Gift not found!</h1>
+  useEffect(() => {
+    const fetchGift = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const response = await axios.get(
+          `${API_URL}/api/templates/${id}`
+        )
+
+        setGift(response.data.template)
+      } catch (error) {
+        setError(
+          error.response?.data?.message || 'Failed to load gift'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchGift()
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <p className="text-muted-text text-lg">
+          Loading gift details...
+        </p>
+      </div>
+    )
+  }
+
+  if (error || !gift) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4">
+        <h1 className="text-2xl font-bold">
+          {error || 'Gift not found!'}
+        </h1>
+
+        <button
+          onClick={() => navigate('/gifts')}
+          className="bg-secondary text-white px-6 py-3 rounded-full"
+        >
+          Explore Gifts
+        </button>
+      </div>
+    )
   }
 
   return (
     <section className="min-h-screen bg-background px-6 md:px-16 py-16">
       <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
 
-        <div
-          className="h-96 rounded-3xl flex items-center justify-center"
-          style={{ backgroundColor: '#FCE5DC' }}
-        >
-          <span className="text-9xl">{gift.emoji}</span>
+        {/* Gift Image */}
+        <div className="h-96 rounded-3xl overflow-hidden bg-soft-rose">
+          <img
+            src={gift.thumbnail}
+            alt={gift.title}
+            className="w-full h-full object-cover"
+          />
         </div>
 
+        {/* Gift Details */}
         <div>
-          <p className="text-primary font-semibold">{gift.category}</p>
+          <p className="text-primary font-semibold">
+            {gift.category}
+          </p>
 
-          <h1 className="text-4xl font-bold mt-3">
+          <h1 className="text-4xl font-bold mt-3 text-secondary">
             {gift.title}
           </h1>
 
@@ -59,12 +91,12 @@ function GiftDetails() {
             {gift.description}
           </p>
 
-          <p className="text-2xl font-bold mt-6">
+          <p className="text-2xl font-bold mt-6 text-secondary">
             ₹{gift.price}
           </p>
 
           <button
-            onClick={() => navigate(`/customize/${gift.id}`)}
+            onClick={() => navigate(`/customize/${gift.templateId}`)}
             className="mt-7 bg-secondary text-white px-8 py-3 rounded-full hover:bg-primary transition"
           >
             Customize This Gift →
