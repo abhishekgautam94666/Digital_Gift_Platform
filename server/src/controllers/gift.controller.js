@@ -171,24 +171,22 @@ export const getGiftByToken = async (req, res) => {
     try {
         const { shareToken } = req.params
 
+        if (
+            typeof shareToken !== 'string' ||
+            !/^[a-f0-9]{32}$/i.test(shareToken)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid gift link',
+            })
+        }
+
         const gift = await Gift.findOne({ shareToken })
 
-        // Check if gift exists
         if (!gift) {
             return res.status(404).json({
                 success: false,
                 message: 'Gift not found',
-            })
-        }
-
-        // Check if gift has expired
-        if (gift.expiresAt && new Date() >= gift.expiresAt) {
-            gift.giftStatus = 'expired'
-            await gift.save()
-
-            return res.status(410).json({
-                success: false,
-                message: 'This gift link has expired',
             })
         }
 
@@ -199,7 +197,29 @@ export const getGiftByToken = async (req, res) => {
         ) {
             return res.status(403).json({
                 success: false,
-                message: 'Gift is not available yet',
+                message: 'Gift is not available',
+            })
+        }
+
+        // Reject gifts with missing or invalid expiry
+        if (
+            !gift.expiresAt ||
+            Number.isNaN(new Date(gift.expiresAt).getTime())
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: 'Gift expiry is not configured',
+            })
+        }
+
+        // Check expiry before returning gift data
+        if (Date.now() >= new Date(gift.expiresAt).getTime()) {
+            gift.giftStatus = 'expired'
+            await gift.save()
+
+            return res.status(410).json({
+                success: false,
+                message: 'This gift link has expired',
             })
         }
 

@@ -14,6 +14,7 @@ import giftRoutes from './routes/gift.routes.js'
 import giftTemplateRoutes from './routes/giftTemplate.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import paymentRoutes from './routes/payment.routes.js'
+import startGiftCleanupJob from './jobs/giftCleanup.job.js'
 
 const app = express()
 
@@ -87,6 +88,7 @@ app.use((req, res) => {
 const startServer = async () => {
     try {
         await connectDB()
+        startGiftCleanupJob()
 
         const PORT = process.env.PORT || 8000
 

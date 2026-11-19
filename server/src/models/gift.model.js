@@ -43,6 +43,12 @@ const giftSchema = new mongoose.Schema(
           type: String,
           required: true,
         },
+        caption: {
+          type: String,
+          trim: true,
+          maxlength: 180,
+          default: '',
+        },
       },
     ],
 

@@ -2,10 +2,26 @@
 import cloudinary from '../config/cloudinary.js'
 
 const verifyCloudinaryPhoto = async (publicId) => {
-    try {
-        const result = await cloudinary.api.resource(publicId)
+    if (
+        typeof publicId !== 'string' ||
+        !publicId.trim() ||
+        !publicId.startsWith('digital-gifts/')
+    ) {
+        return null
+    }
 
-        if (!result.public_id.startsWith('digital-gifts/')) {
+    try {
+        const result = await cloudinary.api.resource(publicId, {
+            resource_type: 'image',
+        })
+
+        if (
+            !result ||
+            typeof result.public_id !== 'string' ||
+            result.public_id !== publicId ||
+            !result.public_id.startsWith('digital-gifts/') ||
+            !result.secure_url
+        ) {
             return null
         }
 
