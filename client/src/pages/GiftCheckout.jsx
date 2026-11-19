@@ -350,27 +350,33 @@ function GiftCheckout() {
                             Order Summary
                         </h2>
 
+                        
+
                         {/* Gift Details */}
                         <div className="flex items-center gap-4 pb-6 border-b border-border">
 
-                            {templateThumbnail ? (
-                                <img
-                                    src={templateThumbnail}
-                                    alt={templateTitle}
-                                    className="w-full h-full object-cover rounded-xl"
-                                />
-                            ) : photos.length > 0 ? (
-                                <img
-                                    src={photos[0].url}
-                                    alt="Gift"
-                                    className="w-full h-full object-cover rounded-xl"
-                                />
-                            ) : (
-                                <div>🎁</div>
-                            )}
+                            <div className="w-28 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+                                {templateThumbnail ? (
+                                    <img
+                                        src={templateThumbnail}
+                                        alt={templateTitle}
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : photos.length > 0 ? (
+                                    <img
+                                        src={photos[0].url}
+                                        alt="Gift"
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-3xl">
+                                        🎁
+                                    </div>
+                                )}
+                            </div>
 
-                            <div>
-                                <h3 className="font-semibold text-secondary">
+                            <div className="min-w-0 flex-1">
+                                <h3 className="font-semibold text-secondary wrap-break-word">
                                     Personalized {templateTitle}
                                 </h3>
 
@@ -384,6 +390,7 @@ function GiftCheckout() {
                             </div>
 
                         </div>
+
 
                         {/* Price Details */}
                         <div className="py-6 space-y-4">

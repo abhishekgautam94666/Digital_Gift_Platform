@@ -69,13 +69,23 @@ function GiftDetails() {
       <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
 
         {/* Gift Image */}
-        <div className="h-96 rounded-3xl overflow-hidden bg-soft-rose">
+
+        {/* Gift Image */}
+
+        {/* Gift Image */}
+
+        {/* Gift Image */}
+        <div className="w-full aspect-square rounded-3xl overflow-hidden bg-soft-rose flex items-center justify-center">
           <img
             src={gift.thumbnail}
             alt={gift.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
+            loading="lazy"
           />
         </div>
+
+
+
 
         {/* Gift Details */}
         <div>

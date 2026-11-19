@@ -20,6 +20,7 @@ import Login from './pages/auth/login'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import VerifyResetOtp from './pages/auth/VerifyResetOtp'
 import ResetPassword from './pages/auth/ResetPassword'
+import BirthdayMemoryBook from './templates/birthday/BirthdayMemoryBook'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -47,11 +48,15 @@ function AppLayout() {
     location.pathname === '/anniversary-preview' ||
     location.pathname.startsWith('/anniversary/')
 
+  const isBirthdayMemoryPage =
+    location.pathname === '/birthday-3-preview' ||
+    location.pathname.startsWith('/birthday-3/')
+
   return (
 
     <div className="min-h-screen bg-background text-secondary">
 
-      {!isBirthdayPage && !isAnniversaryPage && <Navbar />}
+      {!isBirthdayPage && !isBirthdayMemoryPage && !isAnniversaryPage && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -64,6 +69,11 @@ function AppLayout() {
         <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route path="/birthday-preview" element={<BirthdaySurprise />} />
+        <Route
+          path="/birthday/:shareToken"
+          element={<BirthdaySurprise />}
+        />
+
 
         <Route
           path="/anniversary-preview"
@@ -71,13 +81,18 @@ function AppLayout() {
         />
 
         <Route
-          path="/birthday/:shareToken"
-          element={<BirthdaySurprise />}
+          path="/anniversary/:shareToken"
+          element={<AnniversarySurprise />}
         />
 
         <Route
-          path="/anniversary/:shareToken"
-          element={<AnniversarySurprise />}
+          path="/birthday-3-preview"
+          element={<BirthdayMemoryBook />}
+        />
+
+        <Route
+          path="/birthday-3/:shareToken"
+          element={<BirthdayMemoryBook />}
         />
 
         <Route path="/checkout" element={<GiftCheckout />} />
@@ -94,7 +109,7 @@ function AppLayout() {
 
         <Route
           path="/account"
-          
+
           element={
             <ProtectedRoute>
               <MyAccount />
@@ -104,7 +119,7 @@ function AppLayout() {
 
       </Routes>
 
-      {!isBirthdayPage && !isAnniversaryPage && <Footer />}
+      {!isBirthdayPage && !isBirthdayMemoryPage && !isAnniversaryPage && <Footer />}
 
     </div>
 

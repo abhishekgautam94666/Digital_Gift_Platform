@@ -1,84 +1,201 @@
 
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 function Navbar() {
-  const { user, logout, loading } = useAuth()
-  const navigate = useNavigate()
+    const { user, logout, loading } = useAuth()
+    const navigate = useNavigate()
+    const [menuOpen, setMenuOpen] = useState(false)
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login')
-  }
+    const handleLogout = async () => {
+        await logout()
+        setMenuOpen(false)
+        navigate('/login')
+    }
 
-  return (
-    <nav className="flex items-center justify-between px-6 md:px-16 py-5 border-b border-border">
+    const closeMenu = () => setMenuOpen(false)
 
-      {/* Brand Logo */}
-      <Link to="/" className="text-2xl font-bold tracking-tight">
-        made<span className="text-primary">with</span>love.
-      </Link>
+    return (
+        <nav className="relative z-50 bg-background border-b border-border">
+            <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 md:px-8 py-4">
 
-      {/* Navigation Links */}
-      <div className="hidden md:flex gap-9 text-sm font-medium">
-        <Link to="/" className="hover:text-primary">
-          Home
-        </Link>
+                {/* Brand Logo */}
+                <Link
+                    to="/"
+                    onClick={closeMenu}
+                    className="text-2xl font-bold tracking-tight text-secondary"
+                >
+                    made<span className="text-primary">with</span>love.
+                </Link>
 
-        <Link to="/gifts" className="hover:text-primary">
-          Explore Gifts
-        </Link>
+                {/* Desktop Navigation */}
+                <div className="hidden md:flex items-center gap-7 text-sm font-medium text-secondary">
+                    <Link to="/" className="hover:text-primary transition">
+                        Home
+                    </Link>
 
-        <Link to="/about" className="hover:text-primary">
-          About
-        </Link>
+                    <Link to="/gifts" className="hover:text-primary transition">
+                        Explore Gifts
+                    </Link>
 
-        <Link to="/how-it-works" className="hover:text-primary">
-          How It Works
-        </Link>
-      </div>
+                    <Link to="/about" className="hover:text-primary transition">
+                        About
+                    </Link>
 
-      {/* Authentication Buttons */}
-      <div className="flex items-center gap-3">
-        {!loading && (
-          user ? (
-            <>
-              <Link
-                to="/account"
-                className="text-sm font-semibold text-secondary hover:text-primary transition"
-              >
-                My Account
-              </Link>
+                    <Link to="/how-it-works" className="hover:text-primary transition">
+                        How It Works
+                    </Link>
+                </div>
 
-              <button
-                onClick={handleLogout}
-                className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="text-sm font-semibold text-secondary hover:text-primary transition"
-              >
-                Login
-              </Link>
+                {/* Desktop Authentication */}
+                <div className="hidden md:flex items-center gap-4">
+                    {!loading && (
+                        user ? (
+                            <>
+                                <Link
+                                    to="/account"
+                                    className="text-sm font-semibold text-secondary hover:text-primary transition"
+                                >
+                                    My Account
+                                </Link>
 
-              <Link
-                to="/register"
-                className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
-              >
-                Sign Up
-              </Link>
-            </>
-          )
-        )}
-      </div>
+                                <button
+                                    onClick={handleLogout}
+                                    className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
+                                >
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    to="/login"
+                                    className="text-sm font-semibold text-secondary hover:text-primary transition"
+                                >
+                                    Login
+                                </Link>
 
-    </nav>
-  )
+                                <Link
+                                    to="/register"
+                                    className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
+                                >
+                                    Sign Up
+                                </Link>
+                            </>
+                        )
+                    )}
+                </div>
+
+                {/* Mobile Hamburger Button */}
+                <button
+                    type="button"
+                    onClick={() => setMenuOpen(!menuOpen)}
+                    aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                    aria-expanded={menuOpen}
+                    className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-secondary hover:bg-soft-rose transition"
+                >
+                    {menuOpen ? (
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="25"
+                            height="25"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                        >
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    ) : (
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="25"
+                            height="25"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                        >
+                            <path d="M4 6h16" />
+                            <path d="M4 12h16" />
+                            <path d="M4 18h16" />
+                        </svg>
+                    )}
+                </button>
+            </div>
+
+            {/* Mobile Menu */}
+            {menuOpen && (
+                <div className="md:hidden absolute top-full left-0 w-full bg-background border-b border-border shadow-lg px-5 py-5">
+                    <div className="flex flex-col gap-5 text-sm font-medium text-secondary">
+
+                        <Link to="/" onClick={closeMenu} className="hover:text-primary">
+                            Home
+                        </Link>
+
+                        <Link to="/gifts" onClick={closeMenu} className="hover:text-primary">
+                            Explore Gifts
+                        </Link>
+
+                        <Link to="/about" onClick={closeMenu} className="hover:text-primary">
+                            About
+                        </Link>
+
+                        <Link to="/how-it-works" onClick={closeMenu} className="hover:text-primary">
+                            How It Works
+                        </Link>
+
+                        {!loading && (
+                            <>
+                                <div className="border-t border-border pt-4 flex flex-col gap-4">
+                                    {user ? (
+                                        <>
+                                            <Link
+                                                to="/account"
+                                                onClick={closeMenu}
+                                                className="hover:text-primary"
+                                            >
+                                                My Account
+                                            </Link>
+
+                                            <button
+                                                onClick={handleLogout}
+                                                className="w-full rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
+                                            >
+                                                Logout
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Link
+                                                to="/login"
+                                                onClick={closeMenu}
+                                                className="hover:text-primary"
+                                            >
+                                                Login
+                                            </Link>
+
+                                            <Link
+                                                to="/register"
+                                                onClick={closeMenu}
+                                                className="w-full text-center rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
+                                            >
+                                                Sign Up
+                                            </Link>
+                                        </>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            )}
+        </nav>
+    )
 }
 
 export default Navbar

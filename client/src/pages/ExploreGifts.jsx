@@ -98,11 +98,10 @@ function ExploreGifts() {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${
-                selectedCategory === category
-                  ? 'bg-primary text-white'
-                  : 'border border-border bg-surface text-secondary hover:border-primary hover:text-primary'
-              }`}
+              className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${selectedCategory === category
+                ? 'bg-primary text-white'
+                : 'border border-border bg-surface text-secondary hover:border-primary hover:text-primary'
+                }`}
             >
               {category}
             </button>
@@ -164,15 +163,20 @@ function ExploreGifts() {
                     key={template.templateId}
                     className="group overflow-hidden rounded-2xl border border-border bg-surface transition hover:-translate-y-1 hover:shadow-lg"
                   >
+
+
                     <Link to={`/gift/${template.templateId}`}>
-                      <div className="overflow-hidden bg-soft-rose">
+                      <div className="h-72 bg-soft-rose flex items-center justify-center overflow-hidden p-2">
                         <img
                           src={template.thumbnail}
                           alt={template.title}
-                          className="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
+                          className="w-full h-full object-contain"
+                          loading="lazy"
                         />
                       </div>
                     </Link>
+
+
 
                     <div className="p-5">
                       <p className="text-xs font-medium uppercase tracking-wide text-primary">

@@ -12,32 +12,36 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  console.log('Search value:', search)
-  console.log('Selected category:', selectedCategory)
-  console.log('Total gifts:', gifts.length)
-
-
   useEffect(() => {
+    const controller = new AbortController()
+
     const fetchTemplates = async () => {
       try {
         setLoading(true)
         setError('')
 
-        const response = await axios.get(`${API_URL}/api/templates`)
+        const response = await axios.get(
+          `${API_URL}/api/templates`,
+          { signal: controller.signal }
+        )
 
-        setGifts(response.data.templates || [])
+        setGifts(response.data?.templates || [])
       } catch (err) {
+        if (err.code === 'ERR_CANCELED') return
+
         console.error('Templates fetch error:', err)
         setError('Unable to load gift templates.')
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }
 
     fetchTemplates()
-  }, [])
 
-  // Search and category filtering
+    return () => controller.abort()
+  }, [])
 
   const filteredGifts = gifts.filter((gift) => {
     const searchText = search.trim().toLowerCase()
@@ -46,14 +50,12 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
     const description = gift.description?.toLowerCase() || ''
     const category = gift.category?.toLowerCase() || ''
 
-    // Search by title, description or category
     const matchesSearch =
       !searchText ||
       title.includes(searchText) ||
       description.includes(searchText) ||
       category.includes(searchText)
 
-    // Filter by selected category
     const matchesCategory =
       selectedCategory === 'All' ||
       category === selectedCategory.toLowerCase()
@@ -61,11 +63,9 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
     return matchesSearch && matchesCategory
   })
 
-
   return (
     <section id="popular" className="px-6 md:px-16 py-16">
 
-      {/* Section Heading */}
       <div className="flex flex-wrap justify-between items-end mb-10 gap-4">
         <div>
           <p className="text-primary text-sm font-semibold">
@@ -93,21 +93,18 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
         )}
       </div>
 
-      {/* Loading */}
       {loading && (
         <p className="text-center text-muted-text py-10">
           Loading gift templates...
         </p>
       )}
 
-      {/* Error */}
       {!loading && error && (
         <p className="text-center text-red-500 py-10">
           {error}
         </p>
       )}
 
-      {/* Empty State */}
       {!loading && !error && filteredGifts.length === 0 && (
         <div className="text-center py-16">
           <p className="text-4xl mb-3">🔍</p>
@@ -122,7 +119,6 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
         </div>
       )}
 
-      {/* Gift Cards */}
       {!loading && !error && filteredGifts.length > 0 && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
           {filteredGifts.map((gift) => (
@@ -130,11 +126,12 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
               key={gift._id}
               className="gift-item bg-surface rounded-2xl overflow-hidden border border-border"
             >
-              <div className="h-64 bg-soft-rose flex items-center justify-center overflow-hidden">
+              {/* Full image without cropping */}
+              <div className="h-72 bg-soft-rose flex items-center justify-center overflow-hidden p-2">
                 <img
                   src={gift.thumbnail}
                   alt={gift.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                   loading="lazy"
                 />
               </div>
