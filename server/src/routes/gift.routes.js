@@ -2,10 +2,10 @@
 import express from 'express'
 import { createGift, getGiftByToken, activateGift, getMyGifts } from '../controllers/gift.controller.js'
 import isAuth from '../middlewares/isAuth.js'
+import isMaintenanceMode from '../middlewares/isMaintenanceMode.js'
 
 const router = express.Router()
-
-router.post('/', isAuth, createGift)
+router.post('/', isAuth, isMaintenanceMode, createGift)
 // My Gifts - must come before /:shareToken
 router.get('/my-gifts', isAuth, getMyGifts)
 router.get('/:shareToken', getGiftByToken)

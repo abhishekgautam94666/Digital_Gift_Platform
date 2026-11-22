@@ -3,6 +3,7 @@ import Gift from '../models/gift.model.js'
 import verifyCloudinaryPhoto from '../utils/verifyCloudinaryPhoto.js'
 import crypto from 'crypto'
 import GiftTemplate from '../models/giftTemplate.model.js'
+import PlatformSettings from '../models/platformSettings.model.js'
 
 export const createGift = async (req, res) => {
     try {
@@ -27,10 +28,24 @@ export const createGift = async (req, res) => {
         }
 
         // Check photos count
-        if (!Array.isArray(photos) || photos.length < 1 || photos.length > 4) {
+        // Get maximum photo limit from platform settings
+        const settings = await PlatformSettings.findOne({
+            key: 'global',
+        })
+            .select('maxPhotosPerGift')
+            .lean()
+
+        const maxPhotos = settings?.maxPhotosPerGift ?? 4
+
+        // Validate photos count
+        if (
+            !Array.isArray(photos) ||
+            photos.length < 1 ||
+            photos.length > maxPhotos
+        ) {
             return res.status(400).json({
                 success: false,
-                message: 'Please provide 1 to 4 photos',
+                message: `Please provide 1 to ${maxPhotos} photos.`,
             })
         }
 
@@ -144,8 +159,18 @@ export const activateGift = async (req, res) => {
 
         gift.paymentStatus = 'paid'
         gift.giftStatus = 'active'
+
+        // Get expiry days from platform settings
+        const settings = await PlatformSettings.findOne({
+            key: 'global',
+        })
+            .select('giftExpiryDays')
+            .lean()
+
+        const expiryDays = settings?.giftExpiryDays ?? 30
+
         gift.expiresAt = new Date(
-            Date.now() + 30 * 24 * 60 * 60 * 1000
+            Date.now() + expiryDays * 24 * 60 * 60 * 1000
         )
 
         await gift.save()

@@ -4,6 +4,7 @@ import crypto from 'crypto'
 import Gift from '../models/gift.model.js'
 import GiftTemplate from '../models/giftTemplate.model.js'
 import Payment from '../models/payment.model.js'
+import PlatformSettings from '../models/platformSettings.model.js'
 
 
 
@@ -380,6 +381,16 @@ export const verifyPayment = async (req, res) => {
                 throw new Error('Payment is not eligible for verification')
             }
 
+            // Get gift expiry duration from platform settings
+            const settings = await PlatformSettings.findOne({
+                key: 'global',
+            })
+                .select('giftExpiryDays')
+                .session(session)
+                .lean()
+
+            const expiryDays = settings?.giftExpiryDays ?? 30
+
             // 10. Atomically claim the unpaid gift
             const activatedGift = await Gift.findOneAndUpdate(
                 {
@@ -392,7 +403,7 @@ export const verifyPayment = async (req, res) => {
                         paymentStatus: 'paid',
                         giftStatus: 'active',
                         expiresAt: new Date(
-                            Date.now() + 30 * 24 * 60 * 60 * 1000
+                            Date.now() + expiryDays * 24 * 60 * 60 * 1000
                         ),
                     },
                 },
@@ -623,6 +634,15 @@ export const handleRazorpayWebhook = async (req, res) => {
 
             // 11. Handle successful payment
             if (isCaptured) {
+                // Get gift expiry duration from platform settings
+                const settings = await PlatformSettings.findOne({
+                    key: 'global',
+                })
+                    .select('giftExpiryDays')
+                    .session(session)
+                    .lean()
+
+                const expiryDays = settings?.giftExpiryDays ?? 30
                 // Atomically activate only an unpaid gift
                 const activatedGift = await Gift.findOneAndUpdate(
                     {
@@ -635,8 +655,7 @@ export const handleRazorpayWebhook = async (req, res) => {
                             paymentStatus: 'paid',
                             giftStatus: 'active',
                             expiresAt: new Date(
-                                Date.now() +
-                                30 * 24 * 60 * 60 * 1000
+                                Date.now() + expiryDays * 24 * 60 * 60 * 1000
                             ),
                         },
                     },
@@ -760,3 +779,32 @@ export const handleRazorpayWebhook = async (req, res) => {
     }
 }
 
+// Get logged-in user's payment history
+export const getMyOrders = async (req, res) => {
+    try {
+        const payments = await Payment.find({
+            userId: req.userId,
+        })
+            .select(
+                'giftId amount currency status razorpayOrderId razorpayPaymentId createdAt'
+            )
+            .populate({
+                path: 'giftId',
+                select: 'templateId recipientName yourName giftStatus paymentStatus shareToken expiresAt previewPath',
+            })
+            .sort({ createdAt: -1 })
+            .lean()
+
+        return res.status(200).json({
+            success: true,
+            orders: payments,
+        })
+    } catch (error) {
+        console.error('Get My Orders Error:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch your orders.',
+        })
+    }
+}

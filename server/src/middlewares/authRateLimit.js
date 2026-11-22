@@ -95,3 +95,27 @@ export const resendResetPasswordOtpLimiter = rateLimit({
     message: 'Too many resend requests. Please try again later.',
   },
 })
+
+// Photo Upload: 5 requests per 15 minutes
+export const uploadPhotosLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many photo upload requests. Please try again after 15 minutes.',
+  },
+})
+
+// Admin APIs: maximum 120 requests per 15 minutes per IP
+export const adminApiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many admin requests. Please try again after 15 minutes.',
+  },
+})

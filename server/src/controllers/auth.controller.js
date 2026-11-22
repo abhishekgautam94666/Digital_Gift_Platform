@@ -1016,7 +1016,7 @@ export const verifyResetPasswordOtp = async (req, res) => {
                     $inc: { resetPasswordOtpAttempts: 1 },
                 },
                 {
-                    new: true,
+                    returnDocument: 'after'
                 }
             ).select('+resetPasswordOtpAttempts')
 
@@ -1099,7 +1099,7 @@ export const verifyResetPasswordOtp = async (req, res) => {
                 },
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true,
             }
         )
