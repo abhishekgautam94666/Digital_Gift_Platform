@@ -1,50 +1,65 @@
 
 import {
   BrowserRouter,
-  Route,
   Routes,
+  Route,
   useLocation,
   Navigate,
-  Outlet,
 } from 'react-router-dom'
+
+import { lazy, Suspense } from 'react'
 
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import Home from './pages/Home'
-import ExploreGifts from './pages/ExploreGifts'
-import GiftDetails from './pages/GiftDetails'
-import CustomizeGift from './pages/CustomizeGift'
-import MyAccount from './pages/MyAccount'
 import { useAuth } from './context/AuthContext'
 import './App.css'
 
-import BirthdaySurprise from './templates/birthday/BirthdaySurprise'
-import AnniversarySurprise from './templates/anniversary/anniversary-01/AnniversarySurprise'
-import GiftCheckout from './pages/GiftCheckout'
-import About from './pages/About'
-import HowItWorks from './pages/HowItWorks'
+// Customer pages - Lazy Loading
+const Home = lazy(() => import('./pages/Home'))
+const ExploreGifts = lazy(() => import('./pages/ExploreGifts'))
+const GiftDetails = lazy(() => import('./pages/GiftDetails'))
+const CustomizeGift = lazy(() => import('./pages/CustomizeGift'))
+const MyAccount = lazy(() => import('./pages/MyAccount'))
+const GiftCheckout = lazy(() => import('./pages/GiftCheckout'))
+const About = lazy(() => import('./pages/About'))
+const HowItWorks = lazy(() => import('./pages/HowItWorks'))
 
-import Register from './pages/auth/Register'
-import VerifyEmail from './pages/auth/verifyEmail'
-import Login from './pages/auth/login'
-import ForgotPassword from './pages/auth/ForgotPassword'
-import VerifyResetOtp from './pages/auth/VerifyResetOtp'
-import ResetPassword from './pages/auth/ResetPassword'
-import BirthdayMemoryBook from './templates/birthday/BirthdayMemoryBook'
+// Gift templates - Lazy Loading
+const BirthdaySurprise = lazy(
+  () => import('./templates/birthday/BirthdaySurprise')
+)
 
-// Admin imports
-import AdminLogin from './admin/pages/AdminLogin'
-import AdminLayout from './admin/components/AdminLayout'
+const AnniversarySurprise = lazy(
+  () => import('./templates/anniversary/anniversary-01/AnniversarySurprise')
+)
+
+const BirthdayMemoryBook = lazy(
+  () => import('./templates/birthday/BirthdayMemoryBook')
+)
+
+// Authentication pages - Lazy Loading
+const Register = lazy(() => import('./pages/auth/Register'))
+const VerifyEmail = lazy(() => import('./pages/auth/verifyEmail'))
+const Login = lazy(() => import('./pages/auth/login'))
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
+const VerifyResetOtp = lazy(() => import('./pages/auth/VerifyResetOtp'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
+
+// Admin pages and components - Lazy Loading
+const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'))
+const AdminLayout = lazy(() => import('./admin/components/AdminLayout'))
+const Dashboard = lazy(() => import('./admin/pages/Dashboard'))
+const Users = lazy(() => import('./admin/pages/Users'))
+const Orders = lazy(() => import('./admin/pages/Orders'))
+const Gifts = lazy(() => import('./admin/pages/Gifts'))
+const Templates = lazy(() => import('./admin/pages/Templates'))
+const Payments = lazy(() => import('./admin/pages/Payments'))
+const Analytics = lazy(() => import('./admin/pages/Analytics'))
+const Settings = lazy(() => import('./admin/pages/Settings'))
+
 import AdminProtectedRoute from './admin/components/AdminProtectedRoute'
-import Dashboard from './admin/pages/Dashboard'
-import Users from './admin/pages/Users'
-import Orders from './admin/pages/Orders'
-import Gifts from './admin/pages/Gifts'
-import Templates from './admin/pages/Templates'
-import Payments from './admin/pages/Payments'
-import Analytics from './admin/pages/Analytics'
-import Settings from './admin/pages/Settings'
 
+// Protected customer route
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
 
@@ -57,6 +72,18 @@ function ProtectedRoute({ children }) {
   }
 
   return children
+}
+
+// Loading fallback
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-9 h-9 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm text-muted-text">Loading...</p>
+      </div>
+    </div>
+  )
 }
 
 function AppLayout() {
@@ -87,118 +114,105 @@ function AppLayout() {
 
       {!hideCustomerLayout && <Navbar />}
 
-      <Routes>
-        {/* Customer Routes */}
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
 
-        <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route path="/login" element={<Login />} />
+          {/* Customer Routes */}
 
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/" element={<Home />} />
 
-        <Route path="/birthday-preview" element={<BirthdaySurprise />} />
-        <Route
-          path="/birthday/:shareToken"
-          element={<BirthdaySurprise />}
-        />
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/anniversary-preview"
-          element={<AnniversarySurprise />}
-        />
-        <Route
-          path="/anniversary/:shareToken"
-          element={<AnniversarySurprise />}
-        />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
-        <Route
-          path="/birthday-3-preview"
-          element={<BirthdayMemoryBook />}
-        />
-        <Route
-          path="/birthday-3/:shareToken"
-          element={<BirthdayMemoryBook />}
-        />
+          {/* Birthday Templates */}
 
-        <Route path="/checkout" element={<GiftCheckout />} />
-        <Route path="/gifts" element={<ExploreGifts />} />
-        <Route path="/gift/:id" element={<GiftDetails />} />
-        <Route path="/customize/:id" element={<CustomizeGift />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
-
-        <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <MyAccount />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Admin Routes */}
-
-        <Route path="/admin/login" element={<AdminLogin />} />
-
-        <Route
-          path="/admin"
-          element={
-            <AdminProtectedRoute>
-              <AdminLayout />
-            </AdminProtectedRoute>
-          }
-        >
           <Route
-            index
-            element={<Navigate to="/admin/dashboard" replace />}
+            path="/birthday-preview"
+            element={<BirthdaySurprise />}
           />
 
           <Route
-            path="dashboard"
-            element={<Dashboard />}
+            path="/birthday/:shareToken"
+            element={<BirthdaySurprise />}
+          />
+
+          {/* Anniversary Templates */}
+
+          <Route
+            path="/anniversary-preview"
+            element={<AnniversarySurprise />}
           />
 
           <Route
-            path="users"
-            element={<Users />}
+            path="/anniversary/:shareToken"
+            element={<AnniversarySurprise />}
+          />
+
+          {/* Birthday Memory Book */}
+
+          <Route
+            path="/birthday-3-preview"
+            element={<BirthdayMemoryBook />}
           />
 
           <Route
-            path="orders"
-            element={<Orders />}
+            path="/birthday-3/:shareToken"
+            element={<BirthdayMemoryBook />}
           />
+
+          {/* Gift Routes */}
+
+          <Route path="/checkout" element={<GiftCheckout />} />
+          <Route path="/gifts" element={<ExploreGifts />} />
+          <Route path="/gift/:id" element={<GiftDetails />} />
+          <Route path="/customize/:id" element={<CustomizeGift />} />
+
+          <Route path="/about" element={<About />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
 
           <Route
-            path="gifts"
-            element={<Gifts />}
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <MyAccount />
+              </ProtectedRoute>
+            }
           />
+
+          {/* Admin Routes */}
+
+          <Route path="/admin/login" element={<AdminLogin />} />
 
           <Route
-            path="templates"
-            element={<Templates />}
-          />
+            path="/admin"
+            element={
+              <AdminProtectedRoute>
+                <AdminLayout />
+              </AdminProtectedRoute>
+            }
+          >
+            <Route
+              index
+              element={<Navigate to="/admin/dashboard" replace />}
+            />
 
-          <Route
-            path="payments"
-            element={<Payments />}
-          />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="users" element={<Users />} />
+            <Route path="orders" element={<Orders />} />
+            <Route path="gifts" element={<Gifts />} />
+            <Route path="templates" element={<Templates />} />
+            <Route path="payments" element={<Payments />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
 
-          <Route
-            path="analytics"
-            element={<Analytics />}
-          />
-
-          <Route
-            path="settings"
-            element={<Settings />}
-          />
-        </Route>
-
-
-      </Routes>
+        </Routes>
+      </Suspense>
 
       {!hideCustomerLayout && <Footer />}
 
