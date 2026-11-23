@@ -486,7 +486,7 @@ function CustomizeGift() {
             className="w-full bg-secondary text-white py-3 rounded-full hover:bg-primary transition"
           >
             {isProcessingPhoto
-              ? 'Processing Photo...'
+              ? 'Uploading Photo...'
               : isSubmitting
                 ? 'Creating Your Gift...'
                 : 'Continue →'}
