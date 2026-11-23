@@ -17,6 +17,7 @@ function CustomizeGift() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [giftTemplate, setGiftTemplate] = useState(null)
   const [templateLoading, setTemplateLoading] = useState(true)
+  const [isProcessingPhoto, setIsProcessingPhoto] = useState(false)
 
   const previewUrls = useRef(new Set())
 
@@ -135,8 +136,10 @@ function CustomizeGift() {
   }
 
   //photo upload
+
   const handlePhotoUpload = async (e) => {
-    const selectedFiles = Array.from(e.target.files)
+    const input = e.currentTarget
+    const selectedFiles = Array.from(input.files || [])
 
     const validTypes = [
       'image/jpeg',
@@ -150,16 +153,9 @@ function CustomizeGift() {
     ]
 
     const validExtensions = [
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.webp',
-      '.heic',
-      '.heif',
-      '.avif',
-      '.bmp',
-      '.tif',
-      '.tiff',
+      '.jpg', '.jpeg', '.png', '.webp',
+      '.heic', '.heif', '.avif', '.bmp',
+      '.tif', '.tiff',
     ]
 
     const validPhotos = selectedFiles.filter((file) => {
@@ -185,9 +181,16 @@ function CustomizeGift() {
 
     if (photos.length + validPhotos.length > 4) {
       alert('You can upload maximum 4 photos')
-      e.target.value = ''
+      input.value = ''
       return
     }
+
+    if (validPhotos.length === 0) {
+      input.value = ''
+      return
+    }
+
+    setIsProcessingPhoto(true)
 
     try {
       const newPhotos = await Promise.all(
@@ -202,7 +205,7 @@ function CustomizeGift() {
             ['.heic', '.heif'].includes(extension) ||
             ['image/heic', 'image/heif'].includes(file.type)
 
-          // Convert HEIC to JPEG for browser preview only
+          // Convert HEIC to JPEG for preview only
           if (isHeic) {
             const convertedBlob = await heic2any({
               blob: file,
@@ -216,28 +219,29 @@ function CustomizeGift() {
           }
 
           const previewUrl = URL.createObjectURL(previewFile)
-
           previewUrls.current.add(previewUrl)
 
           return {
             id: crypto.randomUUID(),
-            file, // Original file goes to backend
-            previewUrl, // Converted file is used only for preview
+            file, // Original file uploaded to backend
+            previewUrl, // JPEG preview for HEIC
           }
         })
       )
 
       setPhotos((prev) => [...prev, ...newPhotos])
+
     } catch (error) {
       console.error('Photo preview conversion error:', error)
 
-      alert(
-        'Unable to preview this photo. Please try another image.'
-      )
+      alert('Unable to preview this photo. Please try another image.')
+
     } finally {
-      e.target.value = ''
+      setIsProcessingPhoto(false)
+      input.value = ''
     }
   }
+
   // const handlePhotoUpload = (e) => {
   //   const selectedFiles = Array.from(e.target.files)
 
@@ -478,10 +482,14 @@ function CustomizeGift() {
 
           <button
             onClick={handleContinue}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isProcessingPhoto}
             className="w-full bg-secondary text-white py-3 rounded-full hover:bg-primary transition"
           >
-            {isSubmitting ? 'Creating Your Gift...' : 'Continue →'}
+            {isProcessingPhoto
+              ? 'Processing Photo...'
+              : isSubmitting
+                ? 'Creating Your Gift...'
+                : 'Continue →'}
           </button>
 
         </div>
