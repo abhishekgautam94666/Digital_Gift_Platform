@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import heic2any from 'heic2any'
 import api from '../services/api'
 
 
@@ -134,7 +135,7 @@ function CustomizeGift() {
   }
 
   //photo upload
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const selectedFiles = Array.from(e.target.files)
 
     const validTypes = [
@@ -148,8 +149,28 @@ function CustomizeGift() {
       'image/tiff',
     ]
 
+    const validExtensions = [
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.webp',
+      '.heic',
+      '.heif',
+      '.avif',
+      '.bmp',
+      '.tif',
+      '.tiff',
+    ]
+
     const validPhotos = selectedFiles.filter((file) => {
-      if (!validTypes.includes(file.type)) {
+      const extension = file.name
+        .slice(file.name.lastIndexOf('.'))
+        .toLowerCase()
+
+      if (
+        !validTypes.includes(file.type) &&
+        !validExtensions.includes(extension)
+      ) {
         alert(`${file.name}: Unsupported image format`)
         return false
       }
@@ -168,21 +189,104 @@ function CustomizeGift() {
       return
     }
 
-    const newPhotos = validPhotos.map((file) => {
-      const previewUrl = URL.createObjectURL(file)
+    try {
+      const newPhotos = await Promise.all(
+        validPhotos.map(async (file) => {
+          let previewFile = file
 
-      previewUrls.current.add(previewUrl)
+          const extension = file.name
+            .slice(file.name.lastIndexOf('.'))
+            .toLowerCase()
 
-      return {
-        id: crypto.randomUUID(),
-        file,
-        previewUrl,
-      }
-    })
+          const isHeic =
+            ['.heic', '.heif'].includes(extension) ||
+            ['image/heic', 'image/heif'].includes(file.type)
 
-    setPhotos((prev) => [...prev, ...newPhotos])
-    e.target.value = ''
+          // Convert HEIC to JPEG for browser preview only
+          if (isHeic) {
+            const convertedBlob = await heic2any({
+              blob: file,
+              toType: 'image/jpeg',
+              quality: 0.85,
+            })
+
+            previewFile = Array.isArray(convertedBlob)
+              ? convertedBlob[0]
+              : convertedBlob
+          }
+
+          const previewUrl = URL.createObjectURL(previewFile)
+
+          previewUrls.current.add(previewUrl)
+
+          return {
+            id: crypto.randomUUID(),
+            file, // Original file goes to backend
+            previewUrl, // Converted file is used only for preview
+          }
+        })
+      )
+
+      setPhotos((prev) => [...prev, ...newPhotos])
+    } catch (error) {
+      console.error('Photo preview conversion error:', error)
+
+      alert(
+        'Unable to preview this photo. Please try another image.'
+      )
+    } finally {
+      e.target.value = ''
+    }
   }
+  // const handlePhotoUpload = (e) => {
+  //   const selectedFiles = Array.from(e.target.files)
+
+  //   const validTypes = [
+  //     'image/jpeg',
+  //     'image/png',
+  //     'image/webp',
+  //     'image/heic',
+  //     'image/heif',
+  //     'image/avif',
+  //     'image/bmp',
+  //     'image/tiff',
+  //   ]
+
+  //   const validPhotos = selectedFiles.filter((file) => {
+  //     if (!validTypes.includes(file.type)) {
+  //       alert(`${file.name}: Unsupported image format`)
+  //       return false
+  //     }
+
+  //     if (file.size > 3 * 1024 * 1024) {
+  //       alert(`${file.name}: Maximum photo size is 3 MB`)
+  //       return false
+  //     }
+
+  //     return true
+  //   })
+
+  //   if (photos.length + validPhotos.length > 4) {
+  //     alert('You can upload maximum 4 photos')
+  //     e.target.value = ''
+  //     return
+  //   }
+
+  //   const newPhotos = validPhotos.map((file) => {
+  //     const previewUrl = URL.createObjectURL(file)
+
+  //     previewUrls.current.add(previewUrl)
+
+  //     return {
+  //       id: crypto.randomUUID(),
+  //       file,
+  //       previewUrl,
+  //     }
+  //   })
+
+  //   setPhotos((prev) => [...prev, ...newPhotos])
+  //   e.target.value = ''
+  // }
 
   const handleRemovePhoto = (photoId) => {
     const photoToRemove = photos.find(
