@@ -1,41 +1,25 @@
 
-import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import axios from 'axios'
-
-const API_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
+import { useQuery } from '@tanstack/react-query'
+import api from '../services/api'
 
 function GiftDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const [gift, setGift] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const {
+    data: gift = null,
+    isLoading: loading,
+    error,
+  } = useQuery({
+    queryKey: ['template', id],
+    queryFn: async () => {
+      const response = await api.get(`/api/templates/${id}`)
+      return response.data.template
+    },
+    enabled: Boolean(id),
+  })
 
-  useEffect(() => {
-    const fetchGift = async () => {
-      try {
-        setLoading(true)
-        setError('')
-
-        const response = await axios.get(
-          `${API_URL}/api/templates/${id}`
-        )
-
-        setGift(response.data.template)
-      } catch (error) {
-        setError(
-          error.response?.data?.message || 'Failed to load gift'
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchGift()
-  }, [id])
 
   if (loading) {
     return (
@@ -51,7 +35,7 @@ function GiftDetails() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4">
         <h1 className="text-2xl font-bold">
-          {error || 'Gift not found!'}
+          {error?.response?.data?.message || 'Gift not found!'}
         </h1>
 
         <button
@@ -67,12 +51,6 @@ function GiftDetails() {
   return (
     <section className="min-h-screen bg-background px-6 md:px-16 py-16">
       <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-
-        {/* Gift Image */}
-
-        {/* Gift Image */}
-
-        {/* Gift Image */}
 
         {/* Gift Image */}
         <div className="w-full aspect-square rounded-3xl overflow-hidden bg-soft-rose flex items-center justify-center">

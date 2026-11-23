@@ -1,8 +1,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import heic2any from 'heic2any'
 import api from '../services/api'
+import { useQuery } from '@tanstack/react-query'
 
 
 function CustomizeGift() {
@@ -15,8 +15,6 @@ function CustomizeGift() {
   const [photos, setPhotos] = useState([])
   const [birthdayDate, setBirthdayDate] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [giftTemplate, setGiftTemplate] = useState(null)
-  const [templateLoading, setTemplateLoading] = useState(true)
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false)
 
   const previewUrls = useRef(new Set())
@@ -30,25 +28,17 @@ function CustomizeGift() {
     }
   }, [])
 
-  useEffect(() => {
-    const fetchTemplate = async () => {
-      try {
-        setTemplateLoading(true)
-
-        const response = await api.get(`/api/templates/${id}`)
-
-        setGiftTemplate(response.data.template)
-      } catch (error) {
-        console.error('Template fetch error:', error)
-        setGiftTemplate(null)
-      } finally {
-        setTemplateLoading(false)
-      }
-    }
-
-    fetchTemplate()
-  }, [id])
-
+  const {
+    data: giftTemplate = null,
+    isLoading: templateLoading,
+  } = useQuery({
+    queryKey: ['template', id],
+    queryFn: async () => {
+      const response = await api.get(`/api/templates/${id}`)
+      return response.data.template
+    },
+    enabled: Boolean(id),
+  })
 
   const handleContinue = async () => {
     if (
@@ -207,6 +197,7 @@ function CustomizeGift() {
 
           // Convert HEIC to JPEG for preview only
           if (isHeic) {
+            const { default: heic2any } = await import('heic2any')
             const convertedBlob = await heic2any({
               blob: file,
               toType: 'image/jpeg',

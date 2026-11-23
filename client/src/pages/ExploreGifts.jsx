@@ -1,54 +1,43 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import api from '../services/api'
 
 function ExploreGifts() {
-  const [templates, setTemplates] = useState([])
-  const [categories, setCategories] = useState(['All'])
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
 
-  const fetchTemplates = async () => {
-    try {
-      setLoading(true)
-      setError('')
-
+  // Fetch and cache gift templates
+  const {
+    data: templates = [],
+    isLoading: loading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['templates'],
+    queryFn: async () => {
       const { data } = await api.get('/api/templates')
+      return data.templates || []
+    },
+  })
 
-      const allTemplates = data.templates || []
-      setTemplates(allTemplates)
+  // Generate categories from templates
+  const categories = [
+    'All',
+    ...new Set(
+      templates
+        .map((template) => template.category)
+        .filter(Boolean)
+    ),
+  ]
 
-      const uniqueCategories = [
-        ...new Set(
-          allTemplates
-            .map((template) => template.category)
-            .filter(Boolean)
-        ),
-      ]
-
-      setCategories(['All', ...uniqueCategories])
-    } catch (error) {
-      console.error('Fetch templates error:', error)
-      setError(
-        error.response?.data?.message ||
-        'Unable to load gift templates.'
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchTemplates()
-  }, [])
-
+  // Filter templates by category and search
   const filteredTemplates = templates.filter((template) => {
     const matchesCategory =
       selectedCategory === 'All' ||
-      template.category?.toLowerCase() === selectedCategory.toLowerCase()
+      template.category?.toLowerCase() ===
+        selectedCategory.toLowerCase()
 
     const matchesSearch =
       template.title?.toLowerCase().includes(search.toLowerCase()) ||
@@ -98,10 +87,11 @@ function ExploreGifts() {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${selectedCategory === category
-                ? 'bg-primary text-white'
-                : 'border border-border bg-surface text-secondary hover:border-primary hover:text-primary'
-                }`}
+              className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${
+                selectedCategory === category
+                  ? 'bg-primary text-white'
+                  : 'border border-border bg-surface text-secondary hover:border-primary hover:text-primary'
+              }`}
             >
               {category}
             </button>
@@ -118,10 +108,13 @@ function ExploreGifts() {
         {/* Error */}
         {!loading && error && (
           <div className="py-20 text-center">
-            <p className="text-red-500">{error}</p>
+            <p className="text-red-500">
+              {error?.response?.data?.message ||
+                'Unable to load gift templates.'}
+            </p>
 
             <button
-              onClick={fetchTemplates}
+              onClick={() => refetch()}
               className="mt-5 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white"
             >
               Try Again
@@ -163,20 +156,16 @@ function ExploreGifts() {
                     key={template.templateId}
                     className="group overflow-hidden rounded-2xl border border-border bg-surface transition hover:-translate-y-1 hover:shadow-lg"
                   >
-
-
                     <Link to={`/gift/${template.templateId}`}>
-                      <div className="h-72 bg-soft-rose flex items-center justify-center overflow-hidden p-2">
+                      <div className="flex h-72 items-center justify-center overflow-hidden bg-soft-rose p-2">
                         <img
                           src={template.thumbnail}
                           alt={template.title}
-                          className="w-full h-full object-contain"
+                          className="h-full w-full object-contain"
                           loading="lazy"
                         />
                       </div>
                     </Link>
-
-
 
                     <div className="p-5">
                       <p className="text-xs font-medium uppercase tracking-wide text-primary">
