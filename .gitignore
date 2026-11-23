@@ -10,4 +10,4 @@ node_modules/
 dist/
 
 # Logs
-*.log
+*.logOnly JPG, PNG and WebP images are allowed
