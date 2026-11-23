@@ -1,5 +1,6 @@
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
@@ -7,17 +8,54 @@ import api from '../services/api'
 function MyAccount() {
     const { user, logout } = useAuth()
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
 
     const [activeSection, setActiveSection] = useState('dashboard')
 
-    const [gifts, setGifts] = useState([])
-    const [orders, setOrders] = useState([])
+    // User-specific cache key
+    const userCacheId = user?._id || user?.id || user?.email
 
-    const [giftsLoading, setGiftsLoading] = useState(false)
-    const [ordersLoading, setOrdersLoading] = useState(false)
+    // Fetch and cache My Gifts
+    const {
+        data: gifts = [],
+        isLoading: giftsLoading,
+        error: giftsQueryError,
+        refetch: fetchMyGifts,
+    } = useQuery({
+        queryKey: ['my-gifts', userCacheId],
+        queryFn: async () => {
+            const { data } = await api.get('/api/gifts/my-gifts')
+            return data.gifts || []
+        },
+        enabled: activeSection === 'gifts' && Boolean(userCacheId),
+    })
 
-    const [giftsError, setGiftsError] = useState('')
-    const [ordersError, setOrdersError] = useState('')
+    // Fetch and cache My Orders
+    const {
+        data: orders = [],
+        isLoading: ordersLoading,
+        error: ordersQueryError,
+        refetch: fetchMyOrders,
+    } = useQuery({
+        queryKey: ['my-orders', userCacheId],
+        queryFn: async () => {
+            const { data } = await api.get('/api/payments/my-orders')
+            return data.orders || []
+        },
+        enabled: activeSection === 'orders' && Boolean(userCacheId),
+    })
+
+    // Error messages
+    const giftsError = giftsQueryError
+        ? giftsQueryError.response?.data?.message ||
+        'Unable to fetch your gifts.'
+        : ''
+
+    const ordersError = ordersQueryError
+        ? ordersQueryError.response?.data?.message ||
+        'Unable to fetch your orders.'
+        : ''
+
 
     const [copiedId, setCopiedId] = useState('')
     const [copyError, setCopyError] = useState('')
@@ -105,59 +143,16 @@ function MyAccount() {
     // Fetch My Gifts
     // --------------------------------
 
-    const fetchMyGifts = useCallback(async () => {
-        try {
-            setGiftsLoading(true)
-            setGiftsError('')
-
-            const { data } = await api.get('/api/gifts/my-gifts')
-
-            setGifts(data.gifts || [])
-        } catch (error) {
-            setGiftsError(
-                error.response?.data?.message ||
-                'Unable to fetch your gifts.'
-            )
-        } finally {
-            setGiftsLoading(false)
-        }
-    }, [])
 
     // --------------------------------
     // Fetch My Orders
     // --------------------------------
 
-    const fetchMyOrders = useCallback(async () => {
-        try {
-            setOrdersLoading(true)
-            setOrdersError('')
-
-            const { data } = await api.get('/api/payments/my-orders')
-
-            setOrders(data.orders || [])
-        } catch (error) {
-            setOrdersError(
-                error.response?.data?.message ||
-                'Unable to fetch your orders.'
-            )
-        } finally {
-            setOrdersLoading(false)
-        }
-    }, [])
 
     // --------------------------------
     // Load section data
     // --------------------------------
 
-    useEffect(() => {
-        if (activeSection === 'gifts') {
-            fetchMyGifts()
-        }
-
-        if (activeSection === 'orders') {
-            fetchMyOrders()
-        }
-    }, [activeSection, fetchMyGifts, fetchMyOrders])
 
     // --------------------------------
     // Retry Payment
@@ -192,6 +187,17 @@ function MyAccount() {
 
     const handleLogout = async () => {
         await logout()
+
+        queryClient.removeQueries({
+            queryKey: ['my-gifts', userCacheId],
+            exact: true,
+        })
+
+        queryClient.removeQueries({
+            queryKey: ['my-orders', userCacheId],
+            exact: true,
+        })
+
         navigate('/login')
     }
 
@@ -349,11 +355,10 @@ function MyAccount() {
                 {/* Copy Feedback */}
 
                 {(copiedId || copyError) && (
-                    <div className={`mb-5 rounded-xl p-3 text-center text-sm font-medium ${
-                        copyError
-                            ? 'bg-red-50 text-red-600'
-                            : 'bg-green-50 text-green-700'
-                    }`}>
+                    <div className={`mb-5 rounded-xl p-3 text-center text-sm font-medium ${copyError
+                        ? 'bg-red-50 text-red-600'
+                        : 'bg-green-50 text-green-700'
+                        }`}>
                         {copyError || 'Gift link copied successfully!'}
                     </div>
                 )}
@@ -492,15 +497,14 @@ function MyAccount() {
                                             <div className="mb-5 flex items-center justify-between gap-3">
                                                 <span className="text-3xl">🎁</span>
 
-                                                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                                                    active
-                                                        ? 'bg-green-100 text-green-700'
-                                                        : gift.paymentStatus === 'failed'
+                                                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize ${active
+                                                    ? 'bg-green-100 text-green-700'
+                                                    : gift.paymentStatus === 'failed'
+                                                        ? 'bg-red-100 text-red-600'
+                                                        : gift.giftStatus === 'expired' || (expiryDate && !active)
                                                             ? 'bg-red-100 text-red-600'
-                                                            : gift.giftStatus === 'expired' || (expiryDate && !active)
-                                                                ? 'bg-red-100 text-red-600'
-                                                                : 'bg-yellow-100 text-yellow-700'
-                                                }`}>
+                                                            : 'bg-yellow-100 text-yellow-700'
+                                                    }`}>
                                                     {active
                                                         ? 'Active'
                                                         : gift.giftStatus === 'expired' || (expiryDate && !active)
@@ -537,7 +541,7 @@ function MyAccount() {
 
                                             <div className="mt-5 border-t border-border pt-4">
                                                 {gift.paymentStatus === 'failed' ||
-                                                gift.paymentStatus === 'pending' ? (
+                                                    gift.paymentStatus === 'pending' ? (
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRetryPayment(gift)}
@@ -755,14 +759,14 @@ function MyAccount() {
 
                                                 {(order.status === 'failed' ||
                                                     order.status === 'created') && (
-                                                    <div className="mt-5 border-t border-border pt-4">
-                                                        <p className="text-center text-xs text-muted-text">
-                                                            {order.status === 'failed'
-                                                                ? 'This payment was not successful.'
-                                                                : 'Payment is awaiting confirmation.'}
-                                                        </p>
-                                                    </div>
-                                                )}
+                                                        <div className="mt-5 border-t border-border pt-4">
+                                                            <p className="text-center text-xs text-muted-text">
+                                                                {order.status === 'failed'
+                                                                    ? 'This payment was not successful.'
+                                                                    : 'Payment is awaiting confirmation.'}
+                                                            </p>
+                                                        </div>
+                                                    )}
                                             </div>
                                         )
                                     })}
@@ -844,3 +848,6 @@ function MyAccount() {
 }
 
 export default MyAccount
+
+
+
