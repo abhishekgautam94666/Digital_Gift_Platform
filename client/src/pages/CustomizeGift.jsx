@@ -141,11 +141,16 @@ function CustomizeGift() {
       'image/jpeg',
       'image/png',
       'image/webp',
+      'image/heic',
+      'image/heif',
+      'image/avif',
+      'image/bmp',
+      'image/tiff',
     ]
 
     const validPhotos = selectedFiles.filter((file) => {
       if (!validTypes.includes(file.type)) {
-        alert(`${file.name}: Only JPG, PNG and WebP allowed`)
+        alert(`${file.name}: Unsupported image format`)
         return false
       }
 
