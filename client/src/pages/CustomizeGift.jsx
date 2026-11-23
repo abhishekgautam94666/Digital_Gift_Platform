@@ -134,76 +134,55 @@ function CustomizeGift() {
   }
 
   //photo upload
- const handlePhotoUpload = (e) => {
-  const selectedFiles = Array.from(e.target.files)
+  const handlePhotoUpload = (e) => {
+    const selectedFiles = Array.from(e.target.files)
 
-  const validTypes = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/heic',
-    'image/heif',
-    'image/avif',
-    'image/bmp',
-    'image/tiff',
-  ]
+    const validTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+      'image/heif',
+      'image/avif',
+      'image/bmp',
+      'image/tiff',
+    ]
 
-  const validExtensions = [
-    '.jpg',
-    '.jpeg',
-    '.png',
-    '.webp',
-    '.heic',
-    '.heif',
-    '.avif',
-    '.bmp',
-    '.tif',
-    '.tiff',
-  ]
+    const validPhotos = selectedFiles.filter((file) => {
+      if (!validTypes.includes(file.type)) {
+        alert(`${file.name}: Unsupported image format`)
+        return false
+      }
 
-  const validPhotos = selectedFiles.filter((file) => {
-    const extension = file.name
-      .slice(file.name.lastIndexOf('.'))
-      .toLowerCase()
+      if (file.size > 3 * 1024 * 1024) {
+        alert(`${file.name}: Maximum photo size is 3 MB`)
+        return false
+      }
 
-    if (
-      !validTypes.includes(file.type) &&
-      !validExtensions.includes(extension)
-    ) {
-      alert(`${file.name}: Unsupported image format`)
-      return false
+      return true
+    })
+
+    if (photos.length + validPhotos.length > 4) {
+      alert('You can upload maximum 4 photos')
+      e.target.value = ''
+      return
     }
 
-    if (file.size > 3 * 1024 * 1024) {
-      alert(`${file.name}: Maximum photo size is 3 MB`)
-      return false
-    }
+    const newPhotos = validPhotos.map((file) => {
+      const previewUrl = URL.createObjectURL(file)
 
-    return true
-  })
+      previewUrls.current.add(previewUrl)
 
-  if (photos.length + validPhotos.length > 4) {
-    alert('You can upload maximum 4 photos')
+      return {
+        id: crypto.randomUUID(),
+        file,
+        previewUrl,
+      }
+    })
+
+    setPhotos((prev) => [...prev, ...newPhotos])
     e.target.value = ''
-    return
   }
-
-  const newPhotos = validPhotos.map((file) => {
-    const previewUrl = URL.createObjectURL(file)
-
-    previews.current.add(previewUrl)
-
-    return {
-      id: crypto.randomUUID(),
-      file,
-      previewUrl,
-    }
-  })
-
-  setPhotos((prev) => [...prev, ...newPhotos])
-
-  e.target.value = ''
-}
 
   const handleRemovePhoto = (photoId) => {
     const photoToRemove = photos.find(
