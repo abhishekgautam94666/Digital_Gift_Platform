@@ -52,12 +52,12 @@ function Hero() {
       {/* Right Visual - Smartphone Template Showcase */}
 
       {/* Right Visual - Premium Smartphone Showcase */}
-      <div className="hero-visual relative min-h-[580px] md:min-h-[640px] rounded-[36px] overflow-hidden flex items-center justify-center">
+      <div className="hero-visual relative min-h-145 md:min-h-160 rounded-[36px] overflow-hidden flex items-center justify-center">
 
         {/* Background Glow */}
         <div className="absolute w-80 h-80 bg-white/50 rounded-full blur-3xl" />
         <div className="absolute top-10 right-10 w-40 h-40 bg-[#E9B6C1]/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-5 w-48 h-48 bg-[#F5D9CA]/60 rounded-full blur-3xl" />
+        <div className="absolute bottom-10 left-5 w-48 h-48 bg-accent/60 rounded-full blur-3xl" />
 
         {/* Decorative Elements */}
         <span className="absolute top-14 left-12 text-4xl text-primary animate-pulse">♡</span>
@@ -66,13 +66,13 @@ function Hero() {
         <span className="absolute bottom-32 left-12 text-2xl">♡</span>
 
         {/* Main Smartphone */}
-        <div className="relative z-10 w-[275px] h-[510px] bg-[#241D25] rounded-[42px] p-[9px] shadow-[0_35px_80px_rgba(56,43,53,0.35)] rotate-[-5deg] hover:rotate-0 hover:scale-[1.03] transition-all duration-700">
+        <div className="relative z-10 w-68.75 h-127.5 bg-[#241D25] rounded-[42px] p-2.25 shadow-[0_35px_80px_rgba(56,43,53,0.35)] rotate-[-5deg] hover:rotate-0 hover:scale-[1.03] transition-all duration-700">
 
           {/* Phone Frame */}
-          <div className="relative h-full w-full bg-[#FFFAF6] rounded-[34px] overflow-hidden">
+          <div className="relative h-full w-full bg-background rounded-[34px] overflow-hidden">
 
             {/* Dynamic Island */}
-            <div className="absolute z-30 top-2 left-1/2 -translate-x-1/2 w-[85px] h-[23px] bg-[#241D25] rounded-full" />
+            <div className="absolute z-30 top-2 left-1/2 -translate-x-1/2 w-21.25 h-5.75 bg-[#241D25] rounded-full" />
 
             {/* Status Bar */}
             <div className="flex justify-between px-5 pt-3 text-[9px] font-bold text-secondary">
@@ -81,7 +81,7 @@ function Hero() {
             </div>
 
             {/* Website Navbar */}
-            <div className="px-4 pt-7 pb-3 flex items-center justify-between border-b border-[#F1E8E2]">
+            <div className="px-4 pt-7 pb-3 flex items-center justify-between border-b border-border">
               <h3 className="text-[15px] font-extrabold text-secondary">
                 made<span className="text-primary">withlove.</span>
               </h3>
@@ -107,7 +107,7 @@ function Hero() {
               </div>
 
               {/* Featured Template */}
-              <div className="relative mt-4 rounded-2xl overflow-hidden h-[145px] bg-gradient-to-br from-[#EABBC5] via-[#F8DDE0] to-[#F5D9CA] p-3">
+              <div className="relative mt-4 rounded-2xl overflow-hidden h-36.25 bg-linear-to-br from-[#EABBC5] via-[#F8DDE0] to-accent p-3">
                 <div className="absolute right-2 top-1 text-7xl opacity-90">💐</div>
 
                 <div className="relative z-10 w-[65%]">
@@ -138,8 +138,8 @@ function Hero() {
               {/* Template Cards */}
               <div className="grid grid-cols-2 gap-3">
 
-                <div className="bg-white rounded-xl p-2 shadow-sm border border-[#F1E8E2]">
-                  <div className="h-[75px] rounded-lg bg-[#FCE5E8] flex items-center justify-center relative overflow-hidden">
+                <div className="bg-white rounded-xl p-2 shadow-sm border border-border">
+                  <div className="h-1.75 rounded-lg bg-[#FCE5E8] flex items-center justify-center relative overflow-hidden">
                     <span className="text-4xl">🎂</span>
                     <span className="absolute top-1 right-2 text-xs">♡</span>
                   </div>
@@ -147,8 +147,8 @@ function Hero() {
                   <p className="text-[8px] text-muted-text">Make them smile</p>
                 </div>
 
-                <div className="bg-white rounded-xl p-2 shadow-sm border border-[#F1E8E2]">
-                  <div className="h-[75px] rounded-lg bg-[#F8E9E1] flex items-center justify-center relative overflow-hidden">
+                <div className="bg-white rounded-xl p-2 shadow-sm border border-border">
+                  <div className="h-18.75 rounded-lg bg-[#F8E9E1] flex items-center justify-center relative overflow-hidden">
                     <span className="text-4xl">💑</span>
                     <span className="absolute top-1 right-2 text-xs">♡</span>
                   </div>
@@ -156,16 +156,16 @@ function Hero() {
                   <p className="text-[8px] text-muted-text">Celebrate love</p>
                 </div>
 
-                <div className="bg-white rounded-xl p-2 shadow-sm border border-[#F1E8E2]">
-                  <div className="h-[75px] rounded-lg bg-[#F5E7F1] flex items-center justify-center">
+                <div className="bg-white rounded-xl p-2 shadow-sm border border-border">
+                  <div className="h-18.75 rounded-lg bg-[#F5E7F1] flex items-center justify-center">
                     <span className="text-4xl">💌</span>
                   </div>
                   <p className="text-[10px] font-bold text-secondary mt-2">Love Letter</p>
                   <p className="text-[8px] text-muted-text">Say it with love</p>
                 </div>
 
-                <div className="bg-white rounded-xl p-2 shadow-sm border border-[#F1E8E2]">
-                  <div className="h-[75px] rounded-lg bg-[#EDE9F8] flex items-center justify-center">
+                <div className="bg-white rounded-xl p-2 shadow-sm border border-border">
+                  <div className="h-18.75 rounded-lg bg-[#EDE9F8] flex items-center justify-center">
                     <span className="text-4xl">📸</span>
                   </div>
                   <p className="text-[10px] font-bold text-secondary mt-2">Memory Book</p>
@@ -176,7 +176,7 @@ function Hero() {
             </div>
 
             {/* Bottom Navigation */}
-            <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-[#F1E8E2] px-5 py-3 flex justify-between text-[9px] text-muted-text">
+            <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-border px-5 py-3 flex justify-between text-[9px] text-muted-text">
               <span className="text-primary font-bold">⌂ Home</span>
               <span>♡ Gifts</span>
               <span>▢ Orders</span>
@@ -186,8 +186,8 @@ function Hero() {
         </div>
 
         {/* Floating Left Card */}
-        <div className="absolute z-20 bottom-12 left-3 md:left-8 bg-white rounded-2xl p-3 shadow-xl w-[135px] rotate-[8deg] hover:rotate-0 transition duration-500">
-          <div className="h-[85px] rounded-xl bg-gradient-to-br from-[#F7DDE2] to-[#F5D9CA] flex items-center justify-center text-5xl">
+        <div className="absolute z-20 bottom-12 left-3 md:left-8 bg-white rounded-2xl p-3 shadow-xl w-33.75 rotate-[8deg] hover:rotate-0 transition duration-500">
+          <div className="h-21.25 rounded-xl bg-linear-to-br from-[#F7DDE2] to-accent flex items-center justify-center text-5xl">
             🎁
           </div>
           <p className="text-[10px] font-bold text-secondary mt-2">Made with love</p>
