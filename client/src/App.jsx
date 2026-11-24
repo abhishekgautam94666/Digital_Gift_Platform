@@ -23,6 +23,9 @@ const MyAccount = lazy(() => import('./pages/MyAccount'))
 const GiftCheckout = lazy(() => import('./pages/GiftCheckout'))
 const About = lazy(() => import('./pages/About'))
 const HowItWorks = lazy(() => import('./pages/HowItWorks'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
+const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'))
+const RefundPolicy = lazy(() => import('./pages/RefundPolicy'))
 
 // Gift templates - Lazy Loading
 const BirthdaySurprise = lazy(
@@ -194,6 +197,9 @@ function AppLayout() {
 
           <Route path="/about" element={<About />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/refund-policy" element={<RefundPolicy />} />
 
           <Route
             path="/account"
