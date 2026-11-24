@@ -167,7 +167,7 @@ function About() {
           </div>
 
           <div className="relative">
-            <div className="rounded-[2rem] bg-soft-rose p-8 md:p-12">
+            <div className="rounded-4xl bg-soft-rose p-8 md:p-12">
               <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
 
                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-soft-rose text-primary">
@@ -306,7 +306,7 @@ function About() {
 
       {/* Final CTA */}
       <section className="px-6 py-20 md:py-24">
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-secondary px-7 py-14 text-center sm:px-12">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-4xl bg-secondary px-7 py-14 text-center sm:px-12">
 
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-primary">
             <WandSparkles size={30} />
