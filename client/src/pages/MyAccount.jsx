@@ -18,7 +18,8 @@ function MyAccount() {
     // Fetch and cache My Gifts
     const {
         data: gifts = [],
-        isLoading: giftsLoading,
+        isLoading: 
+        giftsLoading,
         error: giftsQueryError,
         refetch: fetchMyGifts,
     } = useQuery({
