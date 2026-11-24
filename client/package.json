@@ -15,6 +15,7 @@
     "axios": "^1.21.1",
     "canvas-confetti": "^1.9.4",
     "heic2any": "^0.0.4",
+    "lucide-react": "^1.79.0",
     "motion": "^14.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
