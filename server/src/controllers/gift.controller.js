@@ -5,6 +5,7 @@ import crypto from 'crypto'
 import GiftTemplate from '../models/giftTemplate.model.js'
 import PlatformSettings from '../models/platformSettings.model.js'
 
+
 export const createGift = async (req, res) => {
     try {
         const {
@@ -14,21 +15,51 @@ export const createGift = async (req, res) => {
             birthdayDate,
             templateId,
             photos,
+            customData,
         } = req.body
 
-        // Check required fields
-        if (!yourName ||
-            !recipientName ||
-            !message ||
-            !templateId) {
+        // Validate common required fields
+        if (
+            typeof yourName !== 'string' ||
+            !yourName.trim() ||
+            typeof recipientName !== 'string' ||
+            !recipientName.trim() ||
+            typeof templateId !== 'string' ||
+            !templateId.trim()
+        ) {
             return res.status(400).json({
                 success: false,
-                message: 'All fields are required',
+                message: 'Your name, recipient name and template are required.',
             })
         }
 
-        // Check photos count
-        // Get maximum photo limit from platform settings
+        const isSorryTemplate = templateId.trim() === 'sorry'
+
+        // Personal message is not required for Sorry template
+        if (
+            !isSorryTemplate &&
+            (typeof message !== 'string' || !message.trim())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Personal message is required.',
+            })
+        }
+
+        // Find active template
+        const template = await GiftTemplate.findOne({
+            templateId: templateId.trim(),
+            isActive: true,
+        })
+
+        if (!template) {
+            return res.status(404).json({
+                success: false,
+                message: 'Gift template not found or inactive.',
+            })
+        }
+
+        // Validate photos
         const settings = await PlatformSettings.findOne({
             key: 'global',
         })
@@ -37,11 +68,18 @@ export const createGift = async (req, res) => {
 
         const maxPhotos = settings?.maxPhotosPerGift ?? 4
 
-        // Validate photos count
+        const giftPhotos = photos ?? []
+
+        if (!Array.isArray(giftPhotos)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid photos data.',
+            })
+        }
+
         if (
-            !Array.isArray(photos) ||
-            photos.length < 1 ||
-            photos.length > maxPhotos
+            !isSorryTemplate &&
+            (giftPhotos.length < 1 || giftPhotos.length > maxPhotos)
         ) {
             return res.status(400).json({
                 success: false,
@@ -49,33 +87,26 @@ export const createGift = async (req, res) => {
             })
         }
 
+        if (isSorryTemplate && giftPhotos.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Sorry template does not accept photos.',
+            })
+        }
+
         // Validate each photo
-        const invalidPhoto = photos.some((photo) => {
-            return !photo.url || !photo.publicId
+        const invalidPhoto = giftPhotos.some((photo) => {
+            return !photo?.url || !photo?.publicId
         })
 
         if (invalidPhoto) {
             return res.status(400).json({
                 success: false,
-                message: 'Invalid photo details',
+                message: 'Invalid photo details.',
             })
         }
 
-
-        // Validate template from MongoDB
-        const template = await GiftTemplate.findOne({
-            templateId,
-            isActive: true,
-        })
-
-        if (!template) {
-            return res.status(404).json({
-                success: false,
-                message: 'Gift template not found or inactive',
-            })
-        }
-
-        // Validate date if template requires it
+        // Validate occasion date only when required
         if (template.occasion?.showDate) {
             const selectedDate = new Date(birthdayDate)
 
@@ -86,45 +117,98 @@ export const createGift = async (req, res) => {
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: 'Please provide a valid future date',
+                    message: 'Please provide a valid future date.',
                 })
             }
         }
 
+        // Verify uploaded photos with Cloudinary
+        let verifiedPhotos = []
 
+        if (giftPhotos.length > 0) {
+            verifiedPhotos = await Promise.all(
+                giftPhotos.map(async (photo) => {
+                    return await verifyCloudinaryPhoto(photo.publicId)
+                })
+            )
 
-        // Verify photos from Cloudinary
-        const verifiedPhotos = await Promise.all(
-            photos.map(async (photo) => {
-                return await verifyCloudinaryPhoto(photo.publicId)
-            })
-        )
-
-        // Check if any photo is invalid
-        if (verifiedPhotos.some((photo) => photo === null)) {
-            return res.status(400).json({
-                success: false,
-                message: 'One or more photos are invalid',
-            })
+            if (verifiedPhotos.some((photo) => photo === null)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'One or more photos are invalid.',
+                })
+            }
         }
 
+        // Validate and prepare Sorry customization data
+        let savedCustomData
+
+        if (isSorryTemplate) {
+            const data = customData || {}
+
+            if (
+                typeof data !== 'object' ||
+                Array.isArray(data)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid customization data.',
+                })
+            }
+
+            const msgs = data.msgs ?? []
+            const mis = data.mis ?? []
+            const pro = data.pro ?? []
+            const opt = data.opt ?? []
+
+            if (
+                !Array.isArray(msgs) ||
+                !Array.isArray(mis) ||
+                !Array.isArray(pro) ||
+                !Array.isArray(opt) ||
+                msgs.length > 10 ||
+                mis.length > 4 ||
+                pro.length > 6 ||
+                opt.length > 3
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Sorry customization data.',
+                })
+            }
+
+            savedCustomData = {
+                th: data.th ?? 0,
+                msgs,
+                mis,
+                pro,
+                opt,
+                q: data.q ?? 'Maaf kar do na?',
+                ty: data.ty ?? 'Ab kabhi nahi rulaunga. Promise.',
+            }
+        }
+
+        // Generate unique public gift token
         const shareToken = crypto.randomBytes(16).toString('hex')
 
-
+        // Save gift in database
         const newGift = await Gift.create({
             userId: req.userId,
-            yourName,
-            recipientName,
-            message,
-            birthdayDate,
-            templateId,
+            yourName: yourName.trim(),
+            recipientName: recipientName.trim(),
+            message: isSorryTemplate ? '' : message.trim(),
+            birthdayDate: isSorryTemplate
+                ? undefined
+                : birthdayDate || undefined,
+            templateId: templateId.trim(),
             photos: verifiedPhotos,
+            customData: savedCustomData,
             shareToken,
         })
 
         return res.status(201).json({
             success: true,
-            message: 'Gift created successfully',
+            message: 'Gift created successfully.',
             gift: newGift,
         })
     } catch (error) {
@@ -132,10 +216,11 @@ export const createGift = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: 'Failed to create gift',
+            message: 'Failed to create gift.',
         })
     }
 }
+
 
 export const activateGift = async (req, res) => {
     try {

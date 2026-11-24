@@ -5,7 +5,7 @@ import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
-function PopularGifts({ search = '', selectedCategory = 'All' }) {
+function PopularGifts({ search = '', selectedCategory = 'All', setSelectedCategory, }) {
   const navigate = useNavigate()
 
   const [gifts, setGifts] = useState([])
@@ -85,7 +85,7 @@ function PopularGifts({ search = '', selectedCategory = 'All' }) {
 
         {(search || selectedCategory !== 'All') && (
           <button
-            onClick={() => navigate('/')}
+            onClick={() => setSelectedCategory('All')}
             className="text-primary-dark font-semibold text-sm"
           >
             Back to all gifts ↑

@@ -33,6 +33,10 @@ const AnniversarySurprise = lazy(
   () => import('./templates/anniversary/anniversary-01/AnniversarySurprise')
 )
 
+const SorryPlease = lazy(
+  () => import('./templates/sorry/SorryPlease')
+)
+
 const BirthdayMemoryBook = lazy(
   () => import('./templates/birthday/BirthdayMemoryBook')
 )
@@ -99,6 +103,10 @@ function AppLayout() {
     location.pathname === '/anniversary-preview' ||
     location.pathname.startsWith('/anniversary/')
 
+  const isSorryPage =
+    location.pathname === '/sorry-preview' ||
+    location.pathname.startsWith('/sorry/')
+
   const isBirthdayMemoryPage =
     location.pathname === '/birthday-3-preview' ||
     location.pathname.startsWith('/birthday-3/')
@@ -107,7 +115,7 @@ function AppLayout() {
     isAdminPage ||
     isBirthdayPage ||
     isBirthdayMemoryPage ||
-    isAnniversaryPage
+    isAnniversaryPage || isSorryPage
 
   return (
     <div className="min-h-screen bg-background text-secondary">
@@ -151,6 +159,18 @@ function AppLayout() {
           <Route
             path="/anniversary/:shareToken"
             element={<AnniversarySurprise />}
+          />
+
+          {/* Sorry Please Template */}
+
+          <Route
+            path="/sorry-preview"
+            element={<SorryPlease />}
+          />
+
+          <Route
+            path="/sorry/:shareToken"
+            element={<SorryPlease />}
           />
 
           {/* Birthday Memory Book */}

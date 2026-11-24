@@ -132,38 +132,56 @@ function Templates() {
         setSearch(searchInput.trim())
     }
 
-    const handleSave = async (e) => {
-        e.preventDefault()
-        const { templateId, ...editableFields } = form
-        try {
-            setSaving(true)
-            setActionError('')
 
-            const payload = {
-                ...editableFields,
-                price: Number(form.price),
-                sortOrder: Number(form.sortOrder),
-            }
+   
+const handleSave = async (e) => {
+    e.preventDefault()
 
-            if (editingId) {
-                await api.put(`/api/admin/templates/${editingId}`, payload)
-            } else {
-                await api.post('/api/admin/templates', payload)
-            }
+    try {
+        setSaving(true)
+        setActionError('')
 
-            setShowForm(false)
-            setForm(initialForm)
-            setEditingId(null)
-            await fetchTemplates()
-        } catch (err) {
-            setActionError(
-                err.response?.data?.message ||
-                'Unable to save template. Please try again.'
-            )
-        } finally {
-            setSaving(false)
+        const payload = {
+            title: form.title.trim(),
+            category: form.category.trim(),
+            description: form.description.trim(),
+            price: Number(form.price),
+            thumbnail: form.thumbnail.trim(),
+            previewPath: form.previewPath.trim(),
+            isActive: form.isActive,
+            sortOrder: Number(form.sortOrder),
+            occasion: form.occasion,
         }
+
+        if (editingId) {
+            // Update: templateId intentionally excluded
+            await api.put(
+                `/api/admin/templates/${editingId}`,
+                payload
+            )
+        } else {
+            // Create: templateId required
+            await api.post('/api/admin/templates', {
+                ...payload,
+                templateId: form.templateId.trim(),
+            })
+        }
+
+        setShowForm(false)
+        setForm(initialForm)
+        setEditingId(null)
+
+        await fetchTemplates()
+    } catch (err) {
+        setActionError(
+            err.response?.data?.message ||
+            'Unable to save template. Please try again.'
+        )
+    } finally {
+        setSaving(false)
     }
+}
+
 
     const handleDelete = async (template) => {
         const confirmed = window.confirm(

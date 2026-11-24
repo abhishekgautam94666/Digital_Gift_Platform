@@ -1,6 +1,86 @@
 
 import mongoose from 'mongoose'
 
+const sorryOptionSchema = new mongoose.Schema(
+  {
+    emoji: {
+      type: String,
+      trim: true,
+      maxlength: 10,
+      default: '❤️',
+    },
+    name: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+      default: 'Surprise',
+    },
+    message: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: '',
+    },
+  },
+  { _id: false }
+)
+
+const customDataSchema = new mongoose.Schema(
+  {
+    th: {
+      type: Number,
+      min: 0,
+      max: 2,
+      default: 0,
+    },
+    msgs: {
+      type: [{ type: String, trim: true, maxlength: 200 }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 10,
+        message: 'Maximum 10 sorry messages allowed',
+      },
+    },
+    mis: {
+      type: [{ type: String, trim: true, maxlength: 200 }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 4,
+        message: 'Maximum 4 mistakes allowed',
+      },
+    },
+    pro: {
+      type: [{ type: String, trim: true, maxlength: 200 }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 6,
+        message: 'Maximum 6 promises allowed',
+      },
+    },
+    opt: {
+      type: [sorryOptionSchema],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 3,
+        message: 'Maximum 3 options allowed',
+      },
+    },
+    q: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: 'Maaf kar do na?',
+    },
+    ty: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: 'Ab kabhi nahi rulaunga. Promise.',
+    },
+  },
+  { _id: false }
+)
+
 const giftSchema = new mongoose.Schema(
   {
     userId: {
@@ -24,8 +104,11 @@ const giftSchema = new mongoose.Schema(
 
     message: {
       type: String,
-      required: true,
+      required: function () {
+        return this.templateId !== 'sorry'
+      },
       trim: true,
+      default: '',
     },
 
     birthdayDate: {
@@ -52,14 +135,18 @@ const giftSchema = new mongoose.Schema(
       },
     ],
 
-    // Selected gift template
+    // Sorry template customization data
+    customData: {
+      type: customDataSchema,
+      default: undefined,
+    },
+
     templateId: {
       type: String,
       required: true,
       default: 'birthday',
     },
 
-    // Unique public gift link token
     shareToken: {
       type: String,
       unique: true,
@@ -78,13 +165,11 @@ const giftSchema = new mongoose.Schema(
       default: 'draft',
     },
 
-    // Gift expiry date (30 days after successful payment)
     expiresAt: {
       type: Date,
       default: null,
     },
 
-    // Payment order creation lock
     paymentOrderLockToken: {
       type: String,
       default: null,
@@ -97,7 +182,6 @@ const giftSchema = new mongoose.Schema(
       select: false,
     },
 
-    // Automatic cleanup tracking
     cleanupStatus: {
       type: String,
       enum: ['pending', 'retry', 'completed'],
@@ -125,7 +209,6 @@ const giftSchema = new mongoose.Schema(
       default: null,
     },
 
-    // Prevent multiple cleanup workers processing the same gift
     cleanupLockToken: {
       type: String,
       default: null,
@@ -143,7 +226,7 @@ const giftSchema = new mongoose.Schema(
   }
 )
 
-// Helps find expired gifts for automatic cleanup
+// Index for expired gift cleanup
 giftSchema.index({
   expiresAt: 1,
   cleanupStatus: 1,

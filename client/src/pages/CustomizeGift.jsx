@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { useQuery } from '@tanstack/react-query'
-
+import SorryCustomizeFields from '../templates/sorry/components/SorryCustomizeFields'
 
 function CustomizeGift() {
   const { id } = useParams()
@@ -16,18 +16,22 @@ function CustomizeGift() {
   const [birthdayDate, setBirthdayDate] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false)
+  const [customData, setCustomData] = useState({})
 
   const previewUrls = useRef(new Set())
 
+  // Cleanup photo preview URLs when component unmounts
   useEffect(() => {
     return () => {
       previewUrls.current.forEach((url) => {
         URL.revokeObjectURL(url)
       })
+
       previewUrls.current.clear()
     }
   }, [])
 
+  // Fetch selected gift template
   const {
     data: giftTemplate = null,
     isLoading: templateLoading,
@@ -40,78 +44,111 @@ function CustomizeGift() {
     enabled: Boolean(id),
   })
 
+  // Identify Sorry Please template
+  const isSorryTemplate = giftTemplate?.previewPath
+    ?.toLowerCase()
+    .includes('sorry') || false
+
+  // Create gift and continue to checkout
   const handleContinue = async () => {
-    if (
-      !yourName ||
-      !recipientName ||
-      !message ||
-      (giftTemplate?.occasion?.showDate && !birthdayDate)
-    ) {
-      alert('Please fill all required fields')
+    if (!yourName.trim() || !recipientName.trim()) {
+      alert('Please enter your name and recipient name')
       return
     }
 
-    if (photos.length < 1 || photos.length > 4) {
+    if (!isSorryTemplate && !message.trim()) {
+      alert('Please enter your personal message')
+      return
+    }
+
+    if (
+      !isSorryTemplate &&
+      giftTemplate?.occasion?.showDate &&
+      !birthdayDate
+    ) {
+      alert('Please select the occasion date')
+      return
+    }
+
+    if (
+      !isSorryTemplate &&
+      (photos.length < 1 || photos.length > 4)
+    ) {
       alert('Please upload 1 to 4 photos')
+      return
+    }
+
+    if (!giftTemplate) {
+      alert('Template details not found')
       return
     }
 
     try {
       setIsSubmitting(true)
 
-      // Upload photos
-      const formData = new FormData()
+      // Sorry Please does not require photo upload
+      let uploadedPhotos = []
 
-      photos.forEach((photo) => {
-        formData.append('photos', photo.file)
-      })
+      if (!isSorryTemplate && photos.length > 0) {
+        const formData = new FormData()
 
-      const uploadResponse = await api.post(
-        '/api/upload/photos',
-        formData
-      )
+        photos.forEach((photo) => {
+          formData.append('photos', photo.file)
+        })
 
-      const uploadedPhotos = uploadResponse.data.photos
+        const uploadResponse = await api.post(
+          '/api/upload/photos',
+          formData
+        )
+
+        uploadedPhotos = uploadResponse.data.photos
+      }
 
       // Create gift
-      const giftResponse = await api.post(
-        '/api/gifts',
-        {
-          yourName,
-          recipientName,
-          message,
-          birthdayDate: birthdayDate || null,
-          templateId: id,
-          photos: uploadedPhotos,
-        }
-      )
+      const giftResponse = await api.post('/api/gifts', {
+        yourName: yourName.trim(),
+        recipientName: recipientName.trim(),
+        message: isSorryTemplate ? '' : message.trim(),
+        birthdayDate: isSorryTemplate
+          ? null
+          : birthdayDate || null,
+        templateId: id,
+        photos: uploadedPhotos,
+        customData: isSorryTemplate ? customData : {},
+      })
 
       const giftData = giftResponse.data
 
-      const previewPath = giftTemplate?.previewPath
+      const previewPath = giftTemplate.previewPath
 
       const shareUrl = `${window.location.origin}${previewPath}/${giftData.gift.shareToken}`
 
-      // Navigate to preview
+      // Navigate to checkout
       navigate('/checkout', {
         state: {
-          yourName,
-          recipientName,
-          message,
-          birthdayDate,
-          photos: photos.map((photo) => photo.file),
+          yourName: yourName.trim(),
+          recipientName: recipientName.trim(),
+          message: isSorryTemplate ? '' : message.trim(),
+          birthdayDate: isSorryTemplate
+            ? ''
+            : birthdayDate,
+          photos: isSorryTemplate
+            ? []
+            : photos.map((photo) => photo.file),
+          customData: isSorryTemplate ? customData : {},
+
           gift: {
             ...giftData.gift,
-            previewPath: giftTemplate?.previewPath,
-            templateTitle: giftTemplate?.title,
-            price: giftTemplate?.price,
-            thumbnail: giftTemplate?.thumbnail,
+            previewPath: giftTemplate.previewPath,
+            templateTitle: giftTemplate.title,
+            price: giftTemplate.price,
+            thumbnail: giftTemplate.thumbnail,
           },
-          occasion: giftTemplate?.occasion || {},
+
+          occasion: giftTemplate.occasion || {},
           shareUrl,
         },
       })
-
     } catch (error) {
       console.error('Gift Creation Error:', error)
 
@@ -119,14 +156,12 @@ function CustomizeGift() {
         error.response?.data?.message ||
         'Something went wrong'
       )
-
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  //photo upload
-
+  // Handle photo selection for other templates
   const handlePhotoUpload = async (e) => {
     const input = e.currentTarget
     const selectedFiles = Array.from(input.files || [])
@@ -143,9 +178,16 @@ function CustomizeGift() {
     ]
 
     const validExtensions = [
-      '.jpg', '.jpeg', '.png', '.webp',
-      '.heic', '.heif', '.avif', '.bmp',
-      '.tif', '.tiff',
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.webp',
+      '.heic',
+      '.heif',
+      '.avif',
+      '.bmp',
+      '.tif',
+      '.tiff',
     ]
 
     const validPhotos = selectedFiles.filter((file) => {
@@ -198,6 +240,7 @@ function CustomizeGift() {
           // Convert HEIC to JPEG for preview only
           if (isHeic) {
             const { default: heic2any } = await import('heic2any')
+
             const convertedBlob = await heic2any({
               blob: file,
               toType: 'image/jpeg',
@@ -214,75 +257,26 @@ function CustomizeGift() {
 
           return {
             id: crypto.randomUUID(),
-            file, // Original file uploaded to backend
-            previewUrl, // JPEG preview for HEIC
+            file,
+            previewUrl,
           }
         })
       )
 
       setPhotos((prev) => [...prev, ...newPhotos])
-
     } catch (error) {
       console.error('Photo preview conversion error:', error)
 
-      alert('Unable to preview this photo. Please try another image.')
-
+      alert(
+        'Unable to preview this photo. Please try another image.'
+      )
     } finally {
       setIsProcessingPhoto(false)
       input.value = ''
     }
   }
 
-  // const handlePhotoUpload = (e) => {
-  //   const selectedFiles = Array.from(e.target.files)
-
-  //   const validTypes = [
-  //     'image/jpeg',
-  //     'image/png',
-  //     'image/webp',
-  //     'image/heic',
-  //     'image/heif',
-  //     'image/avif',
-  //     'image/bmp',
-  //     'image/tiff',
-  //   ]
-
-  //   const validPhotos = selectedFiles.filter((file) => {
-  //     if (!validTypes.includes(file.type)) {
-  //       alert(`${file.name}: Unsupported image format`)
-  //       return false
-  //     }
-
-  //     if (file.size > 3 * 1024 * 1024) {
-  //       alert(`${file.name}: Maximum photo size is 3 MB`)
-  //       return false
-  //     }
-
-  //     return true
-  //   })
-
-  //   if (photos.length + validPhotos.length > 4) {
-  //     alert('You can upload maximum 4 photos')
-  //     e.target.value = ''
-  //     return
-  //   }
-
-  //   const newPhotos = validPhotos.map((file) => {
-  //     const previewUrl = URL.createObjectURL(file)
-
-  //     previewUrls.current.add(previewUrl)
-
-  //     return {
-  //       id: crypto.randomUUID(),
-  //       file,
-  //       previewUrl,
-  //     }
-  //   })
-
-  //   setPhotos((prev) => [...prev, ...newPhotos])
-  //   e.target.value = ''
-  // }
-
+  // Remove selected photo
   const handleRemovePhoto = (photoId) => {
     const photoToRemove = photos.find(
       (photo) => photo.id === photoId
@@ -300,9 +294,7 @@ function CustomizeGift() {
 
   return (
     <main className="min-h-screen bg-background px-6 py-12 md:px-16">
-
       <div className="max-w-3xl mx-auto">
-
         <p className="text-primary font-semibold text-sm">
           PERSONALIZE YOUR GIFT
         </p>
@@ -316,7 +308,6 @@ function CustomizeGift() {
         </p>
 
         <div className="bg-surface border border-border rounded-2xl p-6 md:p-8 mt-10">
-
           <p className="text-sm text-muted-text mb-6">
             Gift ID: {id}
           </p>
@@ -351,47 +342,68 @@ function CustomizeGift() {
             </p>
           )}
 
+          {/* Your Name */}
           <div className="mb-6">
             <label className="block font-medium mb-2">
               Your Name
             </label>
+
             <input
               type="text"
               value={yourName}
               onChange={(e) => setYourName(e.target.value)}
               placeholder="Enter your name"
+              maxLength={100}
               className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary"
             />
           </div>
 
+          {/* Recipient Name */}
           <div className="mb-6">
             <label className="block font-medium mb-2">
               Recipient's Name
             </label>
+
             <input
               type="text"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
               placeholder="Enter recipient's name"
+              maxLength={100}
               className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary"
             />
           </div>
 
-          <div className="mb-6">
-            <label className="block font-medium mb-2">
-              Personal Message
-            </label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write something special..."
-              rows="5"
-              className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary resize-none"
-            />
-          </div>
+          {/* Sorry Please Customization */}
+          {isSorryTemplate && (
+            <div className="mb-8">
+              <SorryCustomizeFields
+                value={customData}
+                onChange={setCustomData}
+              />
+            </div>
+          )}
 
-          {/* Birthday Date Section */}
-          {giftTemplate?.occasion?.showDate && (
+          {/* Personal Message - Other Templates */}
+          {!isSorryTemplate && (
+            <div className="mb-6">
+              <label className="block font-medium mb-2">
+                Personal Message
+              </label>
+
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Write something special..."
+                rows={5}
+                maxLength={2000}
+                className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary resize-none"
+              />
+            </div>
+          )}
+
+          {/* Birthday Date Section - Other Templates */}
+          {!isSorryTemplate && giftTemplate?.occasion?.showDate && (
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-soft-rose flex items-center justify-center">
@@ -406,7 +418,8 @@ function CustomizeGift() {
                   </h3>
 
                   <p className="text-xs text-muted-text">
-                    {giftTemplate?.occasion?.description || 'Make this day memorable.'}
+                    {giftTemplate?.occasion?.description ||
+                      'Make this day memorable.'}
                   </p>
                 </div>
               </div>
@@ -423,58 +436,67 @@ function CustomizeGift() {
               <p className="text-xs text-muted-text mt-2 ml-1">
                 ✨ We'll make this date extra special.
               </p>
-            </div>)}
+            </div>
+          )}
 
-          {/* Photo Upload */}
-          <div className="mb-6">
-            <label className="block font-medium mb-2">
-              Upload Photos (Maximum 4)
-            </label>
+          {/* Photo Upload - Other Templates */}
+          {!isSorryTemplate && (
+            <div className="mb-6">
+              <label className="block font-medium mb-2">
+                Upload Photos (Maximum 4)
+              </label>
 
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handlePhotoUpload}
-              disabled={photos.length >= 4}
-              className="w-full border border-border rounded-xl p-3"
-            />
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handlePhotoUpload}
+                disabled={photos.length >= 4}
+                className="w-full border border-border rounded-xl p-3"
+              />
 
-            {/* Photo Preview */}
-            {photos.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
-                {photos.map((photo) => (
-                  <div
-                    key={photo.id}
-                    className="relative group rounded-xl overflow-hidden border border-border"
-                  >
-                    <img
-                      src={photo.previewUrl}
-                      alt="Uploaded photo"
-                      className="w-full h-32 object-cover"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemovePhoto(photo.id)}
-                      className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center hover:bg-red-600 transition"
+              {/* Photo Preview */}
+              {photos.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
+                  {photos.map((photo) => (
+                    <div
+                      key={photo.id}
+                      className="relative group rounded-xl overflow-hidden border border-border"
                     >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+                      <img
+                        src={photo.previewUrl}
+                        alt="Uploaded photo"
+                        className="w-full h-32 object-cover"
+                      />
 
-            <p className="text-sm text-muted-text mt-2">
-              You can upload {4 - photos.length} more photo(s).
-            </p>
-          </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePhoto(photo.id)}
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center hover:bg-red-600 transition"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
+              <p className="text-sm text-muted-text mt-2">
+                You can upload {4 - photos.length} more photo(s).
+              </p>
+            </div>
+          )}
+
+          {/* Continue Button */}
           <button
             onClick={handleContinue}
-            disabled={isSubmitting || isProcessingPhoto}
-            className="w-full bg-secondary text-white py-3 rounded-full hover:bg-primary transition"
+            disabled={
+              isSubmitting ||
+              isProcessingPhoto ||
+              templateLoading ||
+              !giftTemplate
+            }
+            className="w-full bg-secondary text-white py-3 rounded-full hover:bg-primary transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isProcessingPhoto
               ? 'Uploading Photo...'
@@ -482,7 +504,6 @@ function CustomizeGift() {
                 ? 'Creating Your Gift...'
                 : 'Continue →'}
           </button>
-
         </div>
       </div>
     </main>
