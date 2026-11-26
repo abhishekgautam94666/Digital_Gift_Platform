@@ -258,17 +258,17 @@ const giftSchema = new mongoose.Schema(
       maxlength: 100,
     },
 
-   message: {
-    type: String,
-    required: function () {
+    message: {
+      type: String,
+      required: function () {
         return !['sorry', 'sorry-garden', 'miss-you'].includes(
-            this.templateId
+          this.templateId
         )
+      },
+      trim: true,
+      default: '',
+      maxlength: 2000,
     },
-    trim: true,
-    default: '',
-    maxlength: 2000,
-},
 
     birthdayDate: {
       type: Date,

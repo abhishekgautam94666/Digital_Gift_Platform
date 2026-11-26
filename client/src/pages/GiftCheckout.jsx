@@ -351,6 +351,8 @@ function GiftCheckout() {
 
                     </div>
 
+
+
                     {/* RIGHT SIDE - PAYMENT SUMMARY */}
                     <div className="bg-white rounded-3xl p-5 md:p-8 shadow-sm border border-border lg:sticky lg:top-8">
 

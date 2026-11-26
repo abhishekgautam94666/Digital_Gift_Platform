@@ -66,22 +66,19 @@ function MyAccount() {
     // --------------------------------
 
     const getGiftLink = (gift) => {
-        if (!gift?.shareToken) return null
+    if (!gift?.shareToken || !gift?.templateId) return null
 
-        let previewPath = gift.previewPath
+    const templateId = gift.templateId
 
-        if (!previewPath) {
-            if (gift.templateId === 'birthday-memory-03') {
-                previewPath = '/birthday-3'
-            } else if (gift.templateId?.startsWith('anniversary')) {
-                previewPath = '/anniversary'
-            } else {
-                previewPath = '/birthday'
-            }
-        }
+    const routePath =
+        templateId === 'birthday-memory-03'
+            ? '/birthday-3'
+            : templateId.startsWith('anniversary')
+                ? '/anniversary'
+                : `/${templateId}`
 
-        return `${window.location.origin}${previewPath}/${gift.shareToken}`
-    }
+    return `${window.location.origin}${routePath}/${encodeURIComponent(gift.shareToken)}`
+}
 
     // --------------------------------
     // Check gift expiry
