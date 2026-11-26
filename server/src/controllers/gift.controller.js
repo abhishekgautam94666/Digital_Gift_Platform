@@ -6,7 +6,6 @@ import GiftTemplate from '../models/giftTemplate.model.js'
 import PlatformSettings from '../models/platformSettings.model.js'
 
 
-
 export const createGift = async (req, res) => {
     try {
         const {
@@ -17,37 +16,56 @@ export const createGift = async (req, res) => {
             templateId,
             photos,
             customData,
-        } = req.body
+        } = req.body;
 
-        // 1. Validate common required fields
+        // 1. Validate template ID first
         if (
-            typeof yourName !== 'string' ||
-            !yourName.trim() ||
-            yourName.trim().length > 100 ||
-            typeof recipientName !== 'string' ||
-            !recipientName.trim() ||
-            recipientName.trim().length > 100 ||
             typeof templateId !== 'string' ||
             !templateId.trim()
         ) {
             return res.status(400).json({
                 success: false,
-                message: 'Your name, recipient name and template are required.',
-            })
+                message: 'Gift template is required.',
+            });
         }
 
-        const normalizedTemplateId = templateId.trim()
+        const normalizedTemplateId = templateId.trim();
 
         // 2. Identify special templates
-        const isSorryTemplate = normalizedTemplateId === 'sorry'
-        const isSorryGarden = normalizedTemplateId === 'sorry-garden'
+        const isSorryTemplate = normalizedTemplateId === 'sorry';
+        const isSorryGarden = normalizedTemplateId === 'sorry-garden';
+        const isMissYouTemplate = normalizedTemplateId === 'miss-you';
 
         const isSpecialSorryTemplate =
-            isSorryTemplate || isSorryGarden
+            isSorryTemplate || isSorryGarden;
+
+
+        // 3. Validate common names
+        // Miss You names are validated inside customData below.
+        if (
+            !isMissYouTemplate &&
+            (
+                typeof yourName !== 'string' ||
+                !yourName.trim() ||
+                yourName.trim().length > 100 ||
+                typeof recipientName !== 'string' ||
+                !recipientName.trim() ||
+                recipientName.trim().length > 100
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Your name and recipient name are required.',
+            });
+        }
+
+        const isPhotoOptionalTemplate =
+            isSpecialSorryTemplate || isMissYouTemplate
 
         // 3. Validate personal message for normal templates
         if (
             !isSpecialSorryTemplate &&
+            !isMissYouTemplate &&
             (
                 typeof message !== 'string' ||
                 !message.trim() ||
@@ -90,7 +108,7 @@ export const createGift = async (req, res) => {
             })
         }
 
-        if (!isSpecialSorryTemplate) {
+        if (!isPhotoOptionalTemplate) {
             const settings = await PlatformSettings.findOne({
                 key: 'global',
             })
@@ -137,6 +155,7 @@ export const createGift = async (req, res) => {
         // 7. Validate occasion date for normal templates only
         if (
             !isSpecialSorryTemplate &&
+            !isMissYouTemplate &&
             template.occasion?.showDate
         ) {
             const selectedDate = new Date(birthdayDate)
@@ -174,7 +193,165 @@ export const createGift = async (req, res) => {
         // 9. Validate customization data
         let savedCustomData
 
-        if (isSpecialSorryTemplate) {
+        // MISS YOU TEMPLATE
+        if (isMissYouTemplate) {
+            const data = customData ?? {}
+
+            if (
+                typeof data !== 'object' ||
+                data === null ||
+                Array.isArray(data)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Miss You customization data.',
+                })
+            }
+
+            const {
+                recipientName: customRecipientName,
+                senderName,
+                letter,
+                distanceKm,
+                memories,
+                reasons,
+                voiceMessage,
+                meetDate,
+                finalLine,
+                theme,
+            } = data
+
+            const allowedThemes = [
+                'laal-ishq',
+                'laal-gulaab',
+                'blush-pastel',
+                'gulabi-aurora',
+            ]
+
+            if (
+                typeof customRecipientName !== 'string' ||
+                !customRecipientName.trim() ||
+                customRecipientName.trim().length > 50 ||
+
+                typeof senderName !== 'string' ||
+                !senderName.trim() ||
+                senderName.trim().length > 50 ||
+
+                typeof letter !== 'string' ||
+                !letter.trim() ||
+                letter.trim().length > 2000
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Miss You names or letter.',
+                })
+            }
+
+            if (
+                !Number.isInteger(Number(distanceKm)) ||
+                Number(distanceKm) < 1 ||
+                Number(distanceKm) > 50000
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Distance must be between 1 and 50000 km.',
+                })
+            }
+
+            const validTextArray = (items, maxItems) => {
+                return (
+                    Array.isArray(items) &&
+                    items.length <= maxItems &&
+                    items.every(
+                        (item) =>
+                            typeof item === 'string' &&
+                            item.trim().length > 0 &&
+                            item.trim().length <= 200
+                    )
+                )
+            }
+
+            if (
+                !validTextArray(memories, 5) ||
+                !validTextArray(reasons, 6)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid memories or reasons.',
+                })
+            }
+
+            if (
+                typeof voiceMessage !== 'string' ||
+                voiceMessage.length > 1000
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid voice message.',
+                })
+            }
+
+
+            // Validate meet date (timezone-safe)
+            if (
+                typeof meetDate !== 'string' ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(meetDate)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid meet date.',
+                })
+            }
+
+            const [year, month, day] = meetDate.split('-').map(Number)
+
+            const validDate = new Date(Date.UTC(year, month - 1, day))
+
+            if (
+                validDate.getUTCFullYear() !== year ||
+                validDate.getUTCMonth() !== month - 1 ||
+                validDate.getUTCDate() !== day
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid meet date.',
+                })
+            }
+
+
+            if (
+                typeof finalLine !== 'string' ||
+                finalLine.length > 500
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid final message.',
+                })
+            }
+
+            if (!allowedThemes.includes(theme)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Miss You theme.',
+                })
+            }
+
+            savedCustomData = {
+                recipientName: customRecipientName.trim(),
+                senderName: senderName.trim(),
+                letter: letter.trim(),
+                distanceKm: Number(distanceKm),
+                memories: memories.map((item) => item.trim()),
+                reasons: reasons.map((item) => item.trim()),
+                voiceMessage: voiceMessage.trim(),
+                meetDate,
+                finalLine: finalLine.trim(),
+                theme,
+            }
+        }
+
+        // SORRY PLEASE AND SORRY GARDEN TEMPLATES
+        else if (isSpecialSorryTemplate) {
             const data = customData ?? {}
 
             if (
@@ -288,7 +465,8 @@ export const createGift = async (req, res) => {
                     data.bm ?? 'Phool khil gaya! Meri maafi bhi aise hi khilti rahe'
                 const balloonPhrase = data.ph ?? 'MAAF KAR DO'
                 const question = data.q ?? 'Maaf kar do na?'
-                const thankYou = data.ty ?? 'Ab kabhi nahi rulaunga. Promise.'
+                const thankYou =
+                    data.ty ?? 'Ab kabhi nahi rulaunga. Promise.'
 
                 if (
                     !Number.isInteger(gender) ||
@@ -371,16 +549,30 @@ export const createGift = async (req, res) => {
         // 11. Save gift in database
         const newGift = await Gift.create({
             userId: req.userId,
+
             yourName: isSorryGarden
                 ? savedCustomData.me
-                : yourName.trim(),
+                : isMissYouTemplate
+                    ? savedCustomData.senderName
+                    : yourName.trim(),
+
             recipientName: isSorryGarden
                 ? savedCustomData.name
-                : recipientName.trim(),
-            message: isSpecialSorryTemplate ? '' : message.trim(),
-            birthdayDate: isSpecialSorryTemplate
-                ? undefined
-                : birthdayDate || undefined,
+                : isMissYouTemplate
+                    ? savedCustomData.recipientName
+                    : recipientName.trim(),
+
+            message: isSpecialSorryTemplate
+                ? ''
+                : isMissYouTemplate
+                    ? savedCustomData.letter
+                    : message.trim(),
+
+            birthdayDate:
+                isSpecialSorryTemplate || isMissYouTemplate
+                    ? undefined
+                    : birthdayDate || undefined,
+
             templateId: normalizedTemplateId,
             photos: verifiedPhotos,
             customData: savedCustomData,
@@ -401,6 +593,7 @@ export const createGift = async (req, res) => {
         })
     }
 }
+
 
 
 export const activateGift = async (req, res) => {

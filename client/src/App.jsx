@@ -44,6 +44,11 @@ const SorryGarden = lazy(
   () => import('./templates/sorry-garden/SorryGarden')
 )
 
+// Miss You Template - Lazy Loading
+const MissYou = lazy(
+  () => import('./templates/miss-you/MissYou')
+)
+
 const BirthdayMemoryBook = lazy(
   () => import('./templates/birthday/BirthdayMemoryBook')
 )
@@ -118,6 +123,10 @@ function AppLayout() {
     location.pathname === '/sorry-garden-preview' ||
     location.pathname.startsWith('/sorry-garden/')
 
+  const isMissYouPage =
+    location.pathname === '/miss-you-preview' ||
+    location.pathname.startsWith('/miss-you/')
+
   const isBirthdayMemoryPage =
     location.pathname === '/birthday-3-preview' ||
     location.pathname.startsWith('/birthday-3/')
@@ -126,7 +135,7 @@ function AppLayout() {
     isAdminPage ||
     isBirthdayPage ||
     isBirthdayMemoryPage ||
-    isAnniversaryPage || isSorryPage || isSorryGardenPage
+    isAnniversaryPage || isSorryPage || isSorryGardenPage || isMissYouPage
 
   return (
     <div className="min-h-screen bg-background text-secondary">
@@ -194,6 +203,18 @@ function AppLayout() {
           <Route
             path="/sorry-garden/:shareToken"
             element={<SorryGarden />}
+          />
+
+          {/* Miss You Template */}
+
+          <Route
+            path="/miss-you-preview"
+            element={<MissYou />}
+          />
+
+          <Route
+            path="/miss-you/:shareToken"
+            element={<MissYou />}
           />
 
           {/* Birthday Memory Book */}

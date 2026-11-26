@@ -8,6 +8,12 @@ import SorryGardenCustomizeFields from '../templates/sorry-garden/components/Sor
 import { defaultGardenData } from '../templates/sorry-garden/data/defaultGardenData'
 import SorryCustomizeFields from '../templates/sorry/components/SorryCustomizeFields'
 
+// Miss You template customization component and default data
+import MissYouCustomizeFields from '../templates/miss-you/components/MissYouCustomizeFields'
+import { defaultMissYouData } from '../templates/miss-you/data/defaultMissYouData'
+// Load Miss You customization styles
+import '../templates/miss-you/MissYou.css'
+
 function CustomizeGift() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -62,13 +68,21 @@ function CustomizeGift() {
   const isSpecialSorryTemplate =
     isSorryTemplate || isSorryGarden
 
-    console.log('Template Debug:', {
-  templateId: giftTemplate?.templateId,
-  previewPath: giftTemplate?.previewPath,
-  isSorryTemplate,
-  isSorryGarden,
-  isSpecialSorryTemplate,
-})
+  // Identify Miss You template
+  const isMissYouTemplate =
+    giftTemplate?.templateId === 'miss-you'
+
+  // Identify all special templates
+  const isSpecialTemplate =
+    isSpecialSorryTemplate || isMissYouTemplate
+
+  console.log('Template Debug:', {
+    templateId: giftTemplate?.templateId,
+    previewPath: giftTemplate?.previewPath,
+    isSorryTemplate,
+    isSorryGarden,
+    isSpecialSorryTemplate,
+  })
 
   // Initialize Sorry Garden customization data
   useEffect(() => {
@@ -81,12 +95,38 @@ function CustomizeGift() {
     }
   }, [isSorryGarden])
 
+  // Initialize Miss You customization data
+  useEffect(() => {
+    if (isMissYouTemplate) {
+      setCustomData((prev) =>
+        Object.keys(prev).length > 0
+          ? prev
+          : structuredClone(defaultMissYouData)
+      )
+    }
+  }, [isMissYouTemplate])
+
+
   // Create gift and continue to checkout
   const handleContinue = async () => {
 
+    // Validate names according to the selected template
     if (isSorryGarden) {
       if (!customData.me?.trim() || !customData.name?.trim()) {
         alert('Please enter sender and recipient name')
+        return
+      }
+    } else if (isMissYouTemplate) {
+      if (
+        !customData.senderName?.trim() ||
+        !customData.recipientName?.trim()
+      ) {
+        alert('Please enter sender and recipient name')
+        return
+      }
+
+      if (!customData.letter?.trim()) {
+        alert('Please write your personal letter')
         return
       }
     } else {
@@ -97,14 +137,14 @@ function CustomizeGift() {
     }
 
     // Personal message is required only for normal templates
-    if (!isSpecialSorryTemplate && !message.trim()) {
+    if (!isSpecialTemplate && !message.trim()) {
       alert('Please enter your personal message')
       return
     }
 
     // Birthday date validation for normal templates
     if (
-      !isSpecialSorryTemplate &&
+      !isSpecialTemplate &&
       giftTemplate?.occasion?.showDate &&
       !birthdayDate
     ) {
@@ -114,7 +154,8 @@ function CustomizeGift() {
 
     // Photo validation for normal templates
     if (
-      !isSpecialSorryTemplate &&
+      !isSpecialTemplate &&
+      !isMissYouTemplate &&
       (photos.length < 1 || photos.length > 4)
     ) {
       alert('Please upload 1 to 4 photos')
@@ -149,29 +190,36 @@ function CustomizeGift() {
 
       // Create gift
       const giftResponse = await api.post('/api/gifts', {
+        // Map sender name according to the selected template
         yourName: isSorryGarden
           ? customData.me.trim()
-          : yourName.trim(),
+          : isMissYouTemplate
+            ? customData.senderName.trim()
+            : yourName.trim(),
 
+        // Map recipient name according to the selected template
         recipientName: isSorryGarden
           ? customData.name.trim()
-          : recipientName.trim(),
+          : isMissYouTemplate
+            ? customData.recipientName.trim()
+            : recipientName.trim(),
 
-        message: isSpecialSorryTemplate
-          ? ''
-          : message.trim(),
+        // Miss You letter is saved in the existing message field
+        message: isMissYouTemplate
+          ? customData.letter.trim()
+          : isSpecialSorryTemplate
+            ? ''
+            : message.trim(),
 
-        birthdayDate: isSpecialSorryTemplate
+        birthdayDate: isSpecialTemplate
           ? null
           : birthdayDate || null,
 
-        templateId: id,
+        templateId: giftTemplate.templateId,
         photos: uploadedPhotos,
 
-        // Save customization data for both Sorry templates
-        customData: isSpecialSorryTemplate
-          ? customData
-          : {},
+        // Save customization data for all special templates
+        customData: isSpecialTemplate ? customData : {},
       })
 
       const giftData = giftResponse.data
@@ -187,28 +235,35 @@ function CustomizeGift() {
       // Navigate to checkout
       navigate('/checkout', {
         state: {
+          // Pass sender name to checkout
           yourName: isSorryGarden
             ? customData.me.trim()
-            : yourName.trim(),
+            : isMissYouTemplate
+              ? customData.senderName.trim()
+              : yourName.trim(),
 
+          // Pass recipient name to checkout
           recipientName: isSorryGarden
             ? customData.name.trim()
-            : recipientName.trim(),
-          message: isSpecialSorryTemplate
-            ? ''
-            : message.trim(),
+            : isMissYouTemplate
+              ? customData.recipientName.trim()
+              : recipientName.trim(),
 
-          birthdayDate: isSpecialSorryTemplate
+          message: isMissYouTemplate
+            ? customData.letter.trim()
+            : isSpecialSorryTemplate
+              ? ''
+              : message.trim(),
+
+          birthdayDate: isSpecialTemplate
             ? ''
             : birthdayDate,
 
-          photos: isSpecialSorryTemplate
+          photos: isSpecialTemplate
             ? []
             : photos.map((photo) => photo.file),
 
-          customData: isSpecialSorryTemplate
-            ? customData
-            : {},
+          customData: isSpecialTemplate ? customData : {},
 
           gift: {
             ...giftData.gift,
@@ -420,7 +475,7 @@ function CustomizeGift() {
             </p>
           )}
 
-          {!isSpecialSorryTemplate  && (
+          {!isSpecialTemplate && (
             <>
               {/* Your Name */}
               < div className="mb-6">
@@ -477,8 +532,18 @@ function CustomizeGift() {
             </div>
           )}
 
+          {/* Miss You Customization */}
+          {isMissYouTemplate && (
+            <div className="mb-8">
+              <MissYouCustomizeFields
+                data={customData}
+                onChange={setCustomData}
+              />
+            </div>
+          )}
+
           {/* Personal Message - Normal Templates Only */}
-          {!isSpecialSorryTemplate && (
+          {!isSpecialTemplate && (
             <div className="mb-6">
               <label className="block font-medium mb-2">
                 Personal Message
@@ -496,7 +561,7 @@ function CustomizeGift() {
           )}
 
           {/* Birthday Date Section - Normal Templates */}
-          {!isSpecialSorryTemplate &&
+          {!isSpecialTemplate &&
             giftTemplate?.occasion?.showDate && (
               <div className="mb-8">
 
@@ -536,7 +601,7 @@ function CustomizeGift() {
             )}
 
           {/* Photo Upload - Normal Templates */}
-          {!isSpecialSorryTemplate && (
+          {!isSpecialTemplate && (
             <div className="mb-6">
 
               <label className="block font-medium mb-2">

@@ -150,6 +150,87 @@ const customDataSchema = new mongoose.Schema(
       maxlength: 500,
       default: 'Ab kabhi nahi rulaunga. Promise.',
     },
+    // Miss You template customization
+    recipientName: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+    },
+
+    senderName: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+    },
+
+    letter: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+    },
+
+    distanceKm: {
+      type: Number,
+      min: 1,
+      max: 50000,
+      default: 1,
+    },
+
+    memories: {
+      type: [{
+        type: String,
+        trim: true,
+        maxlength: 200,
+      }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 5,
+        message: 'Maximum 5 memories allowed',
+      },
+    },
+
+    reasons: {
+      type: [{
+        type: String,
+        trim: true,
+        maxlength: 200,
+      }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 6,
+        message: 'Maximum 6 reasons allowed',
+      },
+    },
+
+    voiceMessage: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: '',
+    },
+
+    meetDate: {
+      type: String,
+      match: /^\d{4}-\d{2}-\d{2}$/,
+    },
+
+    finalLine: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
+
+    theme: {
+      type: String,
+      enum: [
+        'laal-ishq',
+        'laal-gulaab',
+        'blush-pastel',
+        'gulabi-aurora',
+      ],
+      default: 'laal-ishq',
+    },
   },
   { _id: false }
 )
@@ -177,15 +258,17 @@ const giftSchema = new mongoose.Schema(
       maxlength: 100,
     },
 
-    message: {
-      type: String,
-      required: function () {
-        return !['sorry', 'sorry-garden'].includes(this.templateId)
-      },
-      trim: true,
-      default: '',
-      maxlength: 2000,
+   message: {
+    type: String,
+    required: function () {
+        return !['sorry', 'sorry-garden', 'miss-you'].includes(
+            this.templateId
+        )
     },
+    trim: true,
+    default: '',
+    maxlength: 2000,
+},
 
     birthdayDate: {
       type: Date,
