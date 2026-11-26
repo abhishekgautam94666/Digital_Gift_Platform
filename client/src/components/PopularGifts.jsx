@@ -120,61 +120,72 @@ function PopularGifts({ search = '', selectedCategory = 'All', setSelectedCatego
       )}
 
      
-
 {!loading && !error && filteredGifts.length > 0 && (
-  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
     {filteredGifts.map((gift) => (
       <div
         key={gift._id}
-        className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300"
+        className="group bg-white rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
       >
         {/* Image Section */}
-        <div className="relative h-32 sm:h-48 bg-[#FFF5F3] overflow-hidden">
+        <div className="relative h-72 bg-linear-to-br from-[#FFF0F2] via-[#FFF9F6] to-soft-rose p-4 flex items-center justify-center overflow-hidden">
+
           <img
             src={gift.thumbnail}
             alt={gift.title}
             loading="lazy"
-            className="w-full h-full object-contain p-0.5 sm:p-2 group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
           />
 
-          <span className="absolute top-2 left-2 bg-white/95 text-primary-dark text-[9px] sm:text-xs font-bold px-2 py-1 rounded-full shadow-sm max-w-[85%] truncate">
+          {/* Category Badge */}
+          <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-primary-dark text-xs font-bold px-4 py-2 rounded-full shadow-sm">
             {gift.category}
+          </span>
+
+          {/* Decorative Badge */}
+          <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center shadow-sm text-xl">
+            🎁
           </span>
         </div>
 
-        {/* Card Details */}
-        <div className="p-2.5 sm:p-5">
-          <h3 className="text-sm sm:text-lg font-bold text-secondary line-clamp-1">
+        {/* Card Content */}
+        <div className="p-6">
+
+          <h3 className="text-xl font-extrabold text-secondary group-hover:text-primary transition-colors">
             {gift.title}
           </h3>
 
-          <p className="text-[10px] sm:text-sm text-muted-text mt-1 leading-4 sm:leading-5 line-clamp-2">
+          <p className="text-sm text-muted-text leading-6 mt-3 min-h-12">
             {gift.description}
           </p>
 
-          {/* Price */}
-          <div className="flex items-center justify-between gap-1 mt-2 sm:mt-4">
-            <span className="text-base sm:text-xl font-extrabold text-primary">
-              ₹{gift.price}
-            </span>
+          {/* Price & Button */}
+          <div className="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-border">
+
+            <div>
+              <p className="text-xs text-muted-text mb-1">
+                Starting at
+              </p>
+              <p className="text-2xl font-extrabold text-primary">
+                ₹{gift.price}
+              </p>
+            </div>
+
+            <button
+              onClick={() =>
+                navigate(`/gift/${gift.templateId}`)
+              }
+              className="bg-secondary text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-primary transition-all duration-300 shadow-md hover:shadow-lg"
+            >
+              Explore Gift <span className="ml-1">→</span>
+            </button>
 
           </div>
-
-          {/* Button */}
-          <button
-            onClick={() =>
-              navigate(`/gift/${gift.templateId}`)
-            }
-            className="w-full mt-2.5 sm:mt-4 bg-secondary text-white rounded-lg sm:rounded-xl py-2 sm:py-3 text-[11px] sm:text-sm font-semibold hover:bg-primarytransition-colors duration-300"
-          >
-            View Gift →
-          </button>
         </div>
       </div>
     ))}
   </div>
 )}
-
 
     </section>
   )
