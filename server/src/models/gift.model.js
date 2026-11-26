@@ -1,6 +1,7 @@
 
 import mongoose from 'mongoose'
 
+// Shared wheel option schema for Sorry Please and Sorry Garden
 const sorryOptionSchema = new mongoose.Schema(
   {
     emoji: {
@@ -25,52 +26,124 @@ const sorryOptionSchema = new mongoose.Schema(
   { _id: false }
 )
 
+// Customization schema for Sorry Please and Sorry Garden
 const customDataSchema = new mongoose.Schema(
   {
+    // Shared theme selection
     th: {
       type: Number,
       min: 0,
       max: 2,
       default: 0,
     },
+
+    // Sorry Garden: gender selection (0 = boy, 1 = girl)
+    g: {
+      type: Number,
+      min: 0,
+      max: 1,
+      default: 0,
+    },
+
+    // Sorry Garden: recipient and sender names
+    name: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: 'Jaan',
+    },
+
+    me: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: 'Tumhara apna',
+    },
+
+    // Sorry Please customization
     msgs: {
-      type: [{ type: String, trim: true, maxlength: 200 }],
+      type: [
+        {
+          type: String,
+          trim: true,
+          maxlength: 200,
+        },
+      ],
       default: [],
       validate: {
         validator: (value) => value.length <= 10,
         message: 'Maximum 10 sorry messages allowed',
       },
     },
+
+    // Shared mistakes
     mis: {
-      type: [{ type: String, trim: true, maxlength: 200 }],
+      type: [
+        {
+          type: String,
+          trim: true,
+          maxlength: 200,
+        },
+      ],
       default: [],
       validate: {
         validator: (value) => value.length <= 4,
         message: 'Maximum 4 mistakes allowed',
       },
     },
+
+    // Shared promises
     pro: {
-      type: [{ type: String, trim: true, maxlength: 200 }],
+      type: [
+        {
+          type: String,
+          trim: true,
+          maxlength: 200,
+        },
+      ],
       default: [],
       validate: {
         validator: (value) => value.length <= 6,
-        message: 'Maximum 6 promises allowed',
+        message: 'Maximum 5 promises allowed',
       },
     },
+
+    // Wheel options: maximum 6 for Sorry Garden
     opt: {
       type: [sorryOptionSchema],
       default: [],
       validate: {
-        validator: (value) => value.length <= 3,
-        message: 'Maximum 3 options allowed',
+        validator: (value) => value.length <= 6,
+        message: 'Maximum 6 wheel options allowed',
       },
     },
+
+    // Sorry Garden: flower bloom message
+    bm: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default:
+        'Phool khil gaya! Meri maafi bhi aise hi khilti rahe',
+    },
+
+    // Sorry Garden: balloon phrase
+    ph: {
+      type: String,
+      trim: true,
+      maxlength: 14,
+      default: 'MAAF KAR DO',
+    },
+
+    // Final forgiveness question
     q: {
       type: String,
       trim: true,
       maxlength: 150,
       default: 'Maaf kar do na?',
     },
+
+    // Thank-you message
     ty: {
       type: String,
       trim: true,
@@ -94,21 +167,24 @@ const giftSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
 
     recipientName: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
 
     message: {
       type: String,
       required: function () {
-        return this.templateId !== 'sorry'
+        return !['sorry', 'sorry-garden'].includes(this.templateId)
       },
       trim: true,
       default: '',
+      maxlength: 2000,
     },
 
     birthdayDate: {
@@ -135,7 +211,7 @@ const giftSchema = new mongoose.Schema(
       },
     ],
 
-    // Sorry template customization data
+    // Customization data for Sorry templates
     customData: {
       type: customDataSchema,
       default: undefined,

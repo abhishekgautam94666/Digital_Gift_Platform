@@ -55,19 +55,19 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
   const selectedTheme = sorryThemes[data.th] || sorryThemes[0]
 
   return (
-    <div className="space-y-5 rounded-3xl border border-[#F1E8E2] bg-[#FFFAF6] p-4 sm:p-6">
+    <div className="space-y-5 rounded-3xl border border-border bg-background p-4 sm:p-6">
 
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F8E8E9] text-2xl">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-soft-rose text-2xl">
           💌
         </div>
 
         <div>
-          <h2 className="text-xl font-extrabold text-[#382B35] sm:text-2xl">
+          <h2 className="text-xl font-extrabold text-secondary sm:text-2xl">
             Sorry Please Customization
           </h2>
-          <p className="mt-1 text-sm text-[#81747B]">
+          <p className="mt-1 text-sm text-muted-text">
             Is special gift ko apne emotions aur feelings ke saath customize karo.
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
 
       {/* Names */}
       <section className={sectionClass}>
-        <h3 className="mb-4 font-bold text-[#382B35]">
+        <h3 className="mb-4 font-bold text-secondary">
           💗 Personal Details
         </h3>
 
@@ -106,11 +106,11 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
 
       {/* Sorry messages */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           🥺 Sorry Messages
         </h3>
 
-        <p className="mb-4 text-xs text-[#81747B]">
+        <p className="mb-4 text-xs text-muted-text">
           Teddy ke saath dikhne wale emotional messages.
         </p>
 
@@ -122,18 +122,18 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
           placeholder={'Please maaf kar do\nMain bahut udaas hoon'}
         />
 
-        <p className="mt-2 text-xs text-[#81747B]">
+        <p className="mt-2 text-xs text-muted-text">
           Maximum 10 messages · Har message alag line mein
         </p>
       </section>
 
       {/* Mistakes */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           💔 Meri Galtiyan
         </h3>
 
-        <p className="mb-4 text-xs text-[#81747B]">
+        <p className="mb-4 text-xs text-muted-text">
           Apni mistakes likho jinhe recipient tick karke remove kar sakega.
         </p>
 
@@ -145,18 +145,18 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
           placeholder={'Maine tumhari baat nahi suni\nMaine late reply kiya'}
         />
 
-        <p className="mt-2 text-xs text-[#81747B]">
+        <p className="mt-2 text-xs text-muted-text">
           Maximum 4 mistakes · Har mistake alag line mein
         </p>
       </section>
 
       {/* Promises */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           🤝 Mere Wade
         </h3>
 
-        <p className="mb-4 text-xs text-[#81747B]">
+        <p className="mb-4 text-xs text-muted-text">
           Apne special promises add karo.
         </p>
 
@@ -168,18 +168,18 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
           placeholder={'Tumhari baat dhyan se sununga\nTime par reply karunga'}
         />
 
-        <p className="mt-2 text-xs text-[#81747B]">
+        <p className="mt-2 text-xs text-muted-text">
           Maximum 6 promises · Har promise alag line mein
         </p>
       </section>
 
       {/* Options */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           🎁 Manaane ke Options
         </h3>
 
-        <p className="mb-4 text-xs text-[#81747B]">
+        <p className="mb-4 text-xs text-muted-text">
           Recipient ko choose karne ke liye cute surprises do.
         </p>
 
@@ -191,18 +191,18 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
           placeholder={'🍫|Chocolate|Chocolate pakki!\n🍽️|Dinner|Dinner date pakki!\n🤗|Tight hug|Ek tight hug!'}
         />
 
-        <p className="mt-2 text-xs text-[#81747B]">
+        <p className="mt-2 text-xs text-muted-text">
           Maximum 3 options · Format: Emoji | Name | Message
         </p>
       </section>
 
       {/* Final question */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           ❤️ Final Question
         </h3>
 
-        <p className="mb-4 text-xs text-[#81747B]">
+        <p className="mb-4 text-xs text-muted-text">
           Last screen par recipient se kya poochna chahte ho?
         </p>
 
@@ -217,11 +217,11 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
 
       {/* Thank you */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           🥰 Thank-you Message
         </h3>
 
-        <p className="mb-4 text-xs text-[#81747B]">
+        <p className="mb-4 text-xs text-muted-text">
           Recipient ke maan jaane ke baad ye message dikhega.
         </p>
 
@@ -237,11 +237,11 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
 
       {/* Theme selection */}
       <section className={sectionClass}>
-        <h3 className="mb-1 font-bold text-[#382B35]">
+        <h3 className="mb-1 font-bold text-secondary">
           🎨 Choose Your Theme
         </h3>
 
-        <p className="mb-5 text-xs text-[#81747B]">
+        <p className="mb-5 text-xs text-muted-text">
           Apne Sorry gift ka favourite colour choose karo.
         </p>
 
@@ -256,8 +256,8 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
                 onClick={() => update('th', index)}
                 className={`rounded-2xl border-2 p-3 text-center transition ${
                   isSelected
-                    ? 'border-[#D66B83] shadow-md'
-                    : 'border-[#F1E8E2] hover:border-[#D66B83]/50'
+                    ? 'border-primary shadow-md'
+                    : 'border-border hover:border-primary/50'
                 }`}
                 style={{ backgroundColor: theme.bg }}
               >
@@ -266,12 +266,12 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
                   style={{ backgroundColor: theme.primary }}
                 />
 
-                <span className="text-sm font-bold text-[#382B35]">
+                <span className="text-sm font-bold text-secondary">
                   {theme.name}
                 </span>
 
                 {isSelected && (
-                  <div className="mt-1 text-xs font-bold text-[#B84F6C]">
+                  <div className="mt-1 text-xs font-bold text-primary-dark">
                     ✓ Selected
                   </div>
                 )}
@@ -295,7 +295,7 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
             >
               Sorry Please 🥺
             </p>
-            <p className="mt-1 text-xs text-[#81747B]">
+            <p className="mt-1 text-xs text-muted-text">
               Preview of your selected theme
             </p>
           </div>

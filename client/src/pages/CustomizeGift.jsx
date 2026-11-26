@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { useQuery } from '@tanstack/react-query'
+import SorryGardenCustomizeFields from '../templates/sorry-garden/components/SorryGardenCustomizeFields'
+
+import { defaultGardenData } from '../templates/sorry-garden/data/defaultGardenData'
 import SorryCustomizeFields from '../templates/sorry/components/SorryCustomizeFields'
 
 function CustomizeGift() {
@@ -44,25 +47,64 @@ function CustomizeGift() {
     enabled: Boolean(id),
   })
 
-  // Identify Sorry Please template
-  const isSorryTemplate = giftTemplate?.previewPath
-    ?.toLowerCase()
-    .includes('sorry') || false
+  // Identify Sorry Garden template
+  const isSorryGarden =
+    giftTemplate?.templateId === 'sorry-garden'
+
+  // Identify Sorry Please template separately
+  const isSorryTemplate =
+    !isSorryGarden &&
+    giftTemplate?.previewPath
+      ?.toLowerCase()
+      .includes('sorry') === true
+
+  // Both Sorry templates are special templates
+  const isSpecialSorryTemplate =
+    isSorryTemplate || isSorryGarden
+
+    console.log('Template Debug:', {
+  templateId: giftTemplate?.templateId,
+  previewPath: giftTemplate?.previewPath,
+  isSorryTemplate,
+  isSorryGarden,
+  isSpecialSorryTemplate,
+})
+
+  // Initialize Sorry Garden customization data
+  useEffect(() => {
+    if (isSorryGarden) {
+      setCustomData((prev) =>
+        Object.keys(prev).length > 0
+          ? prev
+          : defaultGardenData()
+      )
+    }
+  }, [isSorryGarden])
 
   // Create gift and continue to checkout
   const handleContinue = async () => {
-    if (!yourName.trim() || !recipientName.trim()) {
-      alert('Please enter your name and recipient name')
-      return
+
+    if (isSorryGarden) {
+      if (!customData.me?.trim() || !customData.name?.trim()) {
+        alert('Please enter sender and recipient name')
+        return
+      }
+    } else {
+      if (!yourName.trim() || !recipientName.trim()) {
+        alert('Please enter your name and recipient name')
+        return
+      }
     }
 
-    if (!isSorryTemplate && !message.trim()) {
+    // Personal message is required only for normal templates
+    if (!isSpecialSorryTemplate && !message.trim()) {
       alert('Please enter your personal message')
       return
     }
 
+    // Birthday date validation for normal templates
     if (
-      !isSorryTemplate &&
+      !isSpecialSorryTemplate &&
       giftTemplate?.occasion?.showDate &&
       !birthdayDate
     ) {
@@ -70,8 +112,9 @@ function CustomizeGift() {
       return
     }
 
+    // Photo validation for normal templates
     if (
-      !isSorryTemplate &&
+      !isSpecialSorryTemplate &&
       (photos.length < 1 || photos.length > 4)
     ) {
       alert('Please upload 1 to 4 photos')
@@ -86,10 +129,10 @@ function CustomizeGift() {
     try {
       setIsSubmitting(true)
 
-      // Sorry Please does not require photo upload
+      // Upload photos only for normal templates
       let uploadedPhotos = []
 
-      if (!isSorryTemplate && photos.length > 0) {
+      if (!isSpecialSorryTemplate && photos.length > 0) {
         const formData = new FormData()
 
         photos.forEach((photo) => {
@@ -106,18 +149,36 @@ function CustomizeGift() {
 
       // Create gift
       const giftResponse = await api.post('/api/gifts', {
-        yourName: yourName.trim(),
-        recipientName: recipientName.trim(),
-        message: isSorryTemplate ? '' : message.trim(),
-        birthdayDate: isSorryTemplate
+        yourName: isSorryGarden
+          ? customData.me.trim()
+          : yourName.trim(),
+
+        recipientName: isSorryGarden
+          ? customData.name.trim()
+          : recipientName.trim(),
+
+        message: isSpecialSorryTemplate
+          ? ''
+          : message.trim(),
+
+        birthdayDate: isSpecialSorryTemplate
           ? null
           : birthdayDate || null,
+
         templateId: id,
         photos: uploadedPhotos,
-        customData: isSorryTemplate ? customData : {},
+
+        // Save customization data for both Sorry templates
+        customData: isSpecialSorryTemplate
+          ? customData
+          : {},
       })
 
       const giftData = giftResponse.data
+
+      if (!giftData?.gift?.shareToken) {
+        throw new Error('Gift creation response is invalid')
+      }
 
       const previewPath = giftTemplate.previewPath
 
@@ -126,16 +187,28 @@ function CustomizeGift() {
       // Navigate to checkout
       navigate('/checkout', {
         state: {
-          yourName: yourName.trim(),
-          recipientName: recipientName.trim(),
-          message: isSorryTemplate ? '' : message.trim(),
-          birthdayDate: isSorryTemplate
+          yourName: isSorryGarden
+            ? customData.me.trim()
+            : yourName.trim(),
+
+          recipientName: isSorryGarden
+            ? customData.name.trim()
+            : recipientName.trim(),
+          message: isSpecialSorryTemplate
+            ? ''
+            : message.trim(),
+
+          birthdayDate: isSpecialSorryTemplate
             ? ''
             : birthdayDate,
-          photos: isSorryTemplate
+
+          photos: isSpecialSorryTemplate
             ? []
             : photos.map((photo) => photo.file),
-          customData: isSorryTemplate ? customData : {},
+
+          customData: isSpecialSorryTemplate
+            ? customData
+            : {},
 
           gift: {
             ...giftData.gift,
@@ -154,6 +227,7 @@ function CustomizeGift() {
 
       alert(
         error.response?.data?.message ||
+        error.message ||
         'Something went wrong'
       )
     } finally {
@@ -161,7 +235,7 @@ function CustomizeGift() {
     }
   }
 
-  // Handle photo selection for other templates
+  // Handle photo selection for normal templates
   const handlePhotoUpload = async (e) => {
     const input = e.currentTarget
     const selectedFiles = Array.from(input.files || [])
@@ -253,6 +327,7 @@ function CustomizeGift() {
           }
 
           const previewUrl = URL.createObjectURL(previewFile)
+
           previewUrls.current.add(previewUrl)
 
           return {
@@ -285,6 +360,7 @@ function CustomizeGift() {
     if (!photoToRemove) return
 
     URL.revokeObjectURL(photoToRemove.previewUrl)
+
     previewUrls.current.delete(photoToRemove.previewUrl)
 
     setPhotos((prev) =>
@@ -295,6 +371,7 @@ function CustomizeGift() {
   return (
     <main className="min-h-screen bg-background px-6 py-12 md:px-16">
       <div className="max-w-3xl mx-auto">
+
         <p className="text-primary font-semibold text-sm">
           PERSONALIZE YOUR GIFT
         </p>
@@ -308,6 +385,7 @@ function CustomizeGift() {
         </p>
 
         <div className="bg-surface border border-border rounded-2xl p-6 md:p-8 mt-10">
+
           <p className="text-sm text-muted-text mb-6">
             Gift ID: {id}
           </p>
@@ -342,37 +420,42 @@ function CustomizeGift() {
             </p>
           )}
 
-          {/* Your Name */}
-          <div className="mb-6">
-            <label className="block font-medium mb-2">
-              Your Name
-            </label>
+          {!isSpecialSorryTemplate  && (
+            <>
+              {/* Your Name */}
+              < div className="mb-6">
+                <label className="block font-medium mb-2">
+                  Your Name
+                </label>
 
-            <input
-              type="text"
-              value={yourName}
-              onChange={(e) => setYourName(e.target.value)}
-              placeholder="Enter your name"
-              maxLength={100}
-              className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary"
-            />
-          </div>
+                <input
+                  type="text"
+                  value={yourName}
+                  onChange={(e) => setYourName(e.target.value)}
+                  placeholder="Enter your name"
+                  maxLength={100}
+                  className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary"
+                />
+              </div>
 
-          {/* Recipient Name */}
-          <div className="mb-6">
-            <label className="block font-medium mb-2">
-              Recipient's Name
-            </label>
+              {/* Recipient Name */}
+              <div className="mb-6">
+                <label className="block font-medium mb-2">
+                  Recipient's Name
+                </label>
 
-            <input
-              type="text"
-              value={recipientName}
-              onChange={(e) => setRecipientName(e.target.value)}
-              placeholder="Enter recipient's name"
-              maxLength={100}
-              className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary"
-            />
-          </div>
+                <input
+                  type="text"
+                  value={recipientName}
+                  onChange={(e) => setRecipientName(e.target.value)}
+                  placeholder="Enter recipient's name"
+                  maxLength={100}
+                  className="w-full border border-border rounded-xl px-4 py-3 outline-none focus:border-primary"
+                />
+              </div>
+            </>
+
+          )}
 
           {/* Sorry Please Customization */}
           {isSorryTemplate && (
@@ -384,8 +467,18 @@ function CustomizeGift() {
             </div>
           )}
 
-          {/* Personal Message - Other Templates */}
-          {!isSorryTemplate && (
+          {/* Sorry Garden Customization */}
+          {isSorryGarden && (
+            <div className="mb-8">
+              <SorryGardenCustomizeFields
+                value={customData}
+                onChange={setCustomData}
+              />
+            </div>
+          )}
+
+          {/* Personal Message - Normal Templates Only */}
+          {!isSpecialSorryTemplate && (
             <div className="mb-6">
               <label className="block font-medium mb-2">
                 Personal Message
@@ -402,46 +495,50 @@ function CustomizeGift() {
             </div>
           )}
 
-          {/* Birthday Date Section - Other Templates */}
-          {!isSorryTemplate && giftTemplate?.occasion?.showDate && (
-            <div className="mb-8">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-soft-rose flex items-center justify-center">
-                  <span className="text-xl">
-                    {giftTemplate?.occasion?.icon || '🎁'}
-                  </span>
+          {/* Birthday Date Section - Normal Templates */}
+          {!isSpecialSorryTemplate &&
+            giftTemplate?.occasion?.showDate && (
+              <div className="mb-8">
+
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-soft-rose flex items-center justify-center">
+                    <span className="text-xl">
+                      {giftTemplate?.occasion?.icon || '🎁'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold text-secondary">
+                      {giftTemplate?.occasion?.title || 'Special Occasion'}
+                    </h3>
+
+                    <p className="text-xs text-muted-text">
+                      {giftTemplate?.occasion?.description ||
+                        'Make this day memorable.'}
+                    </p>
+                  </div>
                 </div>
 
-                <div>
-                  <h3 className="font-semibold text-secondary">
-                    {giftTemplate?.occasion?.title || 'Special Occasion'}
-                  </h3>
-
-                  <p className="text-xs text-muted-text">
-                    {giftTemplate?.occasion?.description ||
-                      'Make this day memorable.'}
-                  </p>
+                <div className="relative">
+                  <input
+                    type="date"
+                    value={birthdayDate}
+                    onChange={(e) => setBirthdayDate(e.target.value)}
+                    className="w-full appearance-none bg-background border border-[#F1DCE2] rounded-2xl px-5 py-4 text-secondary font-medium outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-primary/50 cursor-pointer"
+                  />
                 </div>
+
+                <p className="text-xs text-muted-text mt-2 ml-1">
+                  ✨ We'll make this date extra special.
+                </p>
+
               </div>
+            )}
 
-              <div className="relative">
-                <input
-                  type="date"
-                  value={birthdayDate}
-                  onChange={(e) => setBirthdayDate(e.target.value)}
-                  className="w-full appearance-none bg-background border border-[#F1DCE2] rounded-2xl px-5 py-4 text-secondary font-medium outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-primary/50 cursor-pointer"
-                />
-              </div>
-
-              <p className="text-xs text-muted-text mt-2 ml-1">
-                ✨ We'll make this date extra special.
-              </p>
-            </div>
-          )}
-
-          {/* Photo Upload - Other Templates */}
-          {!isSorryTemplate && (
+          {/* Photo Upload - Normal Templates */}
+          {!isSpecialSorryTemplate && (
             <div className="mb-6">
+
               <label className="block font-medium mb-2">
                 Upload Photos (Maximum 4)
               </label>
@@ -458,6 +555,7 @@ function CustomizeGift() {
               {/* Photo Preview */}
               {photos.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
+
                   {photos.map((photo) => (
                     <div
                       key={photo.id}
@@ -478,12 +576,14 @@ function CustomizeGift() {
                       </button>
                     </div>
                   ))}
+
                 </div>
               )}
 
               <p className="text-sm text-muted-text mt-2">
                 You can upload {4 - photos.length} more photo(s).
               </p>
+
             </div>
           )}
 
@@ -504,9 +604,10 @@ function CustomizeGift() {
                 ? 'Creating Your Gift...'
                 : 'Continue →'}
           </button>
+
         </div>
       </div>
-    </main>
+    </main >
   )
 }
 

@@ -1,0 +1,471 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Pacifico&family=Caveat:wght@600&display=swap');
+
+.sorry-garden-root {
+  --garden-accent: #f2680c;
+  --garden-text: #3b2411;
+  --garden-card: rgba(255, 255, 255, 0.3);
+  --garden-line: rgba(59, 36, 17, 0.2);
+
+  min-height: 100svh;
+  width: 100%;
+  padding: 24px 16px;
+  color: var(--garden-text);
+  font-family: 'Baloo 2', system-ui, sans-serif;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.sorry-garden-root *,
+.sorry-garden-root *::before,
+.sorry-garden-root *::after {
+  box-sizing: border-box;
+}
+
+.sorry-garden-root h1,
+.sorry-garden-root h2 {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.sorry-garden-root p {
+  line-height: 1.55;
+}
+
+.sorry-garden-root button {
+  font-family: 'Baloo 2', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sorry-garden-root button:focus-visible {
+  outline: 3px solid var(--garden-accent);
+  outline-offset: 4px;
+}
+
+.sorry-garden-root .garden-handwritten {
+  font-family: 'Caveat', cursive;
+}
+
+/* Main experience card */
+
+.sorry-garden-root .garden-shell {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 14px 40px rgba(59, 36, 17, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+/* Stage transition */
+
+.sorry-garden-root .garden-stage {
+  animation: garden-stage-enter 0.7s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+@keyframes garden-stage-enter {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Floating elements */
+
+.sorry-garden-root .garden-float {
+  animation: garden-float 2.6s ease-in-out infinite;
+}
+
+@keyframes garden-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.sorry-garden-root .garden-twinkle {
+  animation: garden-twinkle 2s ease-in-out infinite;
+}
+
+@keyframes garden-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.8) rotate(0);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.2) rotate(30deg);
+  }
+}
+
+/* Flower and watering */
+
+.sorry-garden-root .garden-flower {
+  position: relative;
+  width: min(34vh, 230px);
+  height: min(34vh, 230px);
+  margin: 0 auto;
+}
+
+.sorry-garden-root .garden-water-drop {
+  position: absolute;
+  top: -6px;
+  width: 9px;
+  height: 13px;
+  border-radius: 50% 50% 50% 50%;
+  background: #6fd58f;
+  animation: garden-drop 0.9s ease-in forwards;
+}
+
+@keyframes garden-drop {
+  to {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+}
+
+.sorry-garden-root .garden-water-button {
+  padding: 13px 28px;
+  border: 0;
+  border-radius: 40px;
+  background: var(--garden-accent);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.2s;
+}
+
+.sorry-garden-root .garden-water-button:active {
+  transform: scale(0.94);
+}
+
+/* Scratch card */
+
+.sorry-garden-root .garden-scratch-card {
+  position: relative;
+  width: min(310px, 86vw);
+  aspect-ratio: 3 / 2;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+.sorry-garden-root .garden-scratch-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 16px;
+  background: #fff3c4;
+  font-family: 'Caveat', cursive;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.sorry-garden-root .garden-scratch-content strong {
+  color: var(--garden-accent);
+  font-size: 1.4rem;
+}
+
+.sorry-garden-root .garden-scratch-content .garden-success {
+  margin-top: 4px;
+  color: #1b9e5a;
+}
+
+.sorry-garden-root .garden-scratch-card canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Promise ring */
+
+.sorry-garden-root .garden-ring {
+  position: relative;
+  width: min(30vh, 190px);
+  height: min(30vh, 190px);
+  margin: auto;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.sorry-garden-root .garden-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.sorry-garden-root .garden-ring circle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.sorry-garden-root .garden-ring .garden-ring-track {
+  stroke: var(--garden-line);
+}
+
+.sorry-garden-root .garden-ring .garden-ring-progress {
+  stroke: var(--garden-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 427;
+  stroke-dashoffset: 427;
+}
+
+.sorry-garden-root .garden-ring-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 62px;
+  transition: transform 0.2s;
+}
+
+.sorry-garden-root .garden-ring.holding .garden-ring-icon {
+  transform: scale(1.25);
+}
+
+/* Promise chips */
+
+.sorry-garden-root .garden-promise-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 380px;
+  margin: auto;
+}
+
+.sorry-garden-root .garden-promise-list span {
+  padding: 3px 10px;
+  border: 1px solid var(--garden-line);
+  border-radius: 20px;
+  background: var(--garden-card);
+  font-size: 0.8rem;
+  animation: garden-stage-enter 0.5s both;
+}
+
+/* Heart puzzle */
+
+.sorry-garden-root .garden-heart-stage {
+  position: relative;
+  width: min(320px, 90vw);
+  min-height: 210px;
+  margin: auto;
+}
+
+.sorry-garden-root .garden-heart-stage svg {
+  position: absolute;
+  top: 10px;
+  width: 160px;
+  height: 144px;
+  touch-action: none;
+}
+
+.sorry-garden-root .garden-heart-left {
+  left: calc(50% - 80px);
+}
+
+.sorry-garden-root .garden-heart-right {
+  left: calc(50% - 80px);
+  cursor: grab;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2));
+}
+
+.sorry-garden-root .garden-heart-stage.complete {
+  animation: garden-heart-beat 1s 2;
+}
+
+@keyframes garden-heart-beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.2); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+}
+
+/* Spin wheel */
+
+.sorry-garden-root .garden-wheel {
+  position: relative;
+  width: min(34vh, 250px);
+  height: min(34vh, 250px);
+  margin: 12px auto;
+}
+
+.sorry-garden-root .garden-wheel svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.2));
+}
+
+.sorry-garden-root .garden-wheel-pointer {
+  position: absolute;
+  z-index: 2;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 12px solid transparent;
+  border-top: 22px solid var(--garden-accent);
+}
+
+.sorry-garden-root .garden-wheel-message {
+  min-height: 28px;
+  color: var(--garden-accent);
+  font-weight: 700;
+}
+
+/* Balloons */
+
+.sorry-garden-root .garden-balloon-letters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.sorry-garden-root .garden-balloon-letters b {
+  min-width: 26px;
+  color: var(--garden-accent);
+  font: 400 1.9rem 'Pacifico', cursive;
+  text-align: center;
+}
+
+.sorry-garden-root .garden-balloon-area {
+  position: relative;
+  width: min(100%, 420px);
+  height: 190px;
+  margin: auto;
+}
+
+.sorry-garden-root .garden-balloon {
+  position: absolute;
+  width: 42px;
+  height: 52px;
+  border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+  cursor: pointer;
+  animation: garden-balloon-float 2.6s ease-in-out infinite;
+}
+
+.sorry-garden-root .garden-balloon::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 34px;
+  background: var(--garden-line);
+}
+
+@keyframes garden-balloon-float {
+  50% {
+    transform: translateY(-16px) rotate(4deg);
+  }
+}
+
+.sorry-garden-root .garden-balloon.popped {
+  animation: garden-balloon-pop 0.35s forwards;
+  pointer-events: none;
+}
+
+@keyframes garden-balloon-pop {
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* Final question */
+
+.sorry-garden-root .garden-answer-area {
+  position: relative;
+  width: min(100%, 360px);
+  height: 110px;
+  margin: auto;
+}
+
+.sorry-garden-root .garden-yes-button,
+.sorry-garden-root .garden-no-button {
+  position: absolute;
+  top: 18px;
+  padding: 11px 22px;
+  border-radius: 30px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.3s, left 0.35s, top 0.35s;
+}
+
+.sorry-garden-root .garden-yes-button {
+  left: 50%;
+  transform: translateX(-120%);
+  border: 0;
+  background: var(--garden-accent);
+  color: #fff;
+}
+
+.sorry-garden-root .garden-no-button {
+  left: 58%;
+  border: 2px solid var(--garden-accent);
+  background: var(--garden-card);
+  color: var(--garden-text);
+  white-space: nowrap;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .sorry-garden-root {
+    padding: 14px 12px;
+  }
+
+  .sorry-garden-root .garden-shell {
+    padding: 18px 15px;
+    border-radius: 23px;
+  }
+
+  .sorry-garden-root .garden-wheel {
+    width: min(78vw, 250px);
+    height: min(78vw, 250px);
+  }
+
+  .sorry-garden-root .garden-heart-stage {
+    min-height: 190px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .sorry-garden-root *,
+  .sorry-garden-root *::before,
+  .sorry-garden-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

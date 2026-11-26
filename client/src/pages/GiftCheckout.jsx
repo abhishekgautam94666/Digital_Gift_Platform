@@ -111,12 +111,20 @@ function GiftCheckout() {
 
                         const token = data.shareToken
 
+                        const isSorryGarden = gift?.templateId === 'sorry-garden'
+
                         const previewPath =
-                            gift.previewPath ||
-                            (isAnniversary ? '/anniversary' : '/birthday')
+                            gift?.previewPath ||
+                            (isSorryGarden
+                                ? '/sorry-garden'
+                                : isAnniversary
+                                    ? '/anniversary'
+                                    : '/birthday')
 
                         const generatedLink =
                             `${window.location.origin}${previewPath}/${token}`
+
+                     
 
                         setShareUrl(generatedLink)
                         setPaymentSuccess(true)
@@ -350,7 +358,7 @@ function GiftCheckout() {
                             Order Summary
                         </h2>
 
-                        
+
 
                         {/* Gift Details */}
                         <div className="flex items-center gap-4 pb-6 border-b border-border">

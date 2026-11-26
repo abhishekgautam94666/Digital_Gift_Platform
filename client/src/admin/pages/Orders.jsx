@@ -276,7 +276,8 @@ function Orders() {
                     <td className="px-6 py-4">
                       <p
                         title={order.razorpayOrderId}
-                        className="max-w-37.5 truncate text-xs font-medium text-secondary"
+                        className="max-w-37.5
+                         truncate text-xs font-medium text-secondary"
                       >
                         {order.razorpayOrderId || '—'}
                       </p>
