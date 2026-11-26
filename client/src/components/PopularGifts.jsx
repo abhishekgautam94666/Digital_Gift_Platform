@@ -120,72 +120,61 @@ function PopularGifts({ search = '', selectedCategory = 'All', setSelectedCatego
       )}
 
      
+
 {!loading && !error && filteredGifts.length > 0 && (
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
     {filteredGifts.map((gift) => (
       <div
         key={gift._id}
-        className="group bg-white rounded-3xl overflow-hidden border border-[#F1E8E2] shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+        className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300"
       >
         {/* Image Section */}
-        <div className="relative h-72 bg-gradient-to-br from-[#FFF0F2] via-[#FFF9F6] to-[#F8E8E9] p-4 flex items-center justify-center overflow-hidden">
-
+        <div className="relative h-32 sm:h-48 bg-[#FFF5F3] overflow-hidden">
           <img
             src={gift.thumbnail}
             alt={gift.title}
             loading="lazy"
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-contain p-0.5 sm:p-2 group-hover:scale-105 transition-transform duration-300"
           />
 
-          {/* Category Badge */}
-          <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-[#B84F6C] text-xs font-bold px-4 py-2 rounded-full shadow-sm">
+          <span className="absolute top-2 left-2 bg-white/95 text-primary-dark text-[9px] sm:text-xs font-bold px-2 py-1 rounded-full shadow-sm max-w-[85%] truncate">
             {gift.category}
-          </span>
-
-          {/* Decorative Badge */}
-          <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center shadow-sm text-xl">
-            🎁
           </span>
         </div>
 
-        {/* Card Content */}
-        <div className="p-6">
-
-          <h3 className="text-xl font-extrabold text-[#382B35] group-hover:text-[#B84F6C] transition-colors">
+        {/* Card Details */}
+        <div className="p-2.5 sm:p-5">
+          <h3 className="text-sm sm:text-lg font-bold text-secondary line-clamp-1">
             {gift.title}
           </h3>
 
-          <p className="text-sm text-[#81747B] leading-6 mt-3 min-h-[48px]">
+          <p className="text-[10px] sm:text-sm text-muted-text mt-1 leading-4 sm:leading-5 line-clamp-2">
             {gift.description}
           </p>
 
-          {/* Price & Button */}
-          <div className="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-[#F1E8E2]">
-
-            <div>
-              <p className="text-xs text-[#81747B] mb-1">
-                Starting at
-              </p>
-              <p className="text-2xl font-extrabold text-[#D66B83]">
-                ₹{gift.price}
-              </p>
-            </div>
-
-            <button
-              onClick={() =>
-                navigate(`/gift/${gift.templateId}`)
-              }
-              className="bg-[#382B35] text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-[#D66B83] transition-all duration-300 shadow-md hover:shadow-lg"
-            >
-              Explore Gift <span className="ml-1">→</span>
-            </button>
+          {/* Price */}
+          <div className="flex items-center justify-between gap-1 mt-2 sm:mt-4">
+            <span className="text-base sm:text-xl font-extrabold text-primary">
+              ₹{gift.price}
+            </span>
 
           </div>
+
+          {/* Button */}
+          <button
+            onClick={() =>
+              navigate(`/gift/${gift.templateId}`)
+            }
+            className="w-full mt-2.5 sm:mt-4 bg-secondary text-white rounded-lg sm:rounded-xl py-2 sm:py-3 text-[11px] sm:text-sm font-semibold hover:bg-primarytransition-colors duration-300"
+          >
+            View Gift →
+          </button>
         </div>
       </div>
     ))}
   </div>
 )}
+
 
     </section>
   )
