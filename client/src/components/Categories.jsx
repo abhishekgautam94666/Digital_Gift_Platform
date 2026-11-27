@@ -1,5 +1,5 @@
 
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 function Categories({
   templates = [],
@@ -32,21 +32,49 @@ function Categories({
     return Array.from(categoryMap.values())
   }, [templates])
 
+  // Smoothly scroll to gift results
+  const scrollToGifts = () => {
+    document.getElementById('popular')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+
+  // Search complete hone ke baad results tak scroll
+  useEffect(() => {
+    if (!search.trim()) return
+
+    const timer = setTimeout(() => {
+      scrollToGifts()
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [search])
+
   const handleSearchChange = (e) => {
     setSearch(e.target.value)
 
     // Search karte waqt category filter reset
     setSelectedCategory('All')
   }
+  const handleViewAll = () => {
+    setSelectedCategory('All')
+
+    setTimeout(() => {
+      scrollToGifts()
+    }, 100)
+  }
 
   const handleCategoryClick = (categoryName) => {
+    setSearch('')
+
     setSelectedCategory(
       selectedCategory === categoryName ? 'All' : categoryName
     )
-  }
 
-  const handleViewAll = () => {
-    setSelectedCategory('All')
+    setTimeout(() => {
+      scrollToGifts()
+    }, 100)
   }
 
   return (
@@ -137,22 +165,20 @@ function Categories({
                   type="button"
                   key={category.name}
                   onClick={() => handleCategoryClick(category.name)}
-                  className={`group flex flex-col items-center justify-center gap-3 p-5 md:p-7 rounded-2xl border transition-all duration-300 ${
-                    isSelected
-                      ? 'bg-soft-rose border-primary shadow-md'
-                      : 'bg-white border-border hover:border-primary hover:shadow-md hover:-translate-y-1'
-                  }`}
+                  className={`group flex flex-col items-center justify-center gap-3 p-5 md:p-7 rounded-2xl border transition-all duration-300 ${isSelected
+                    ? 'bg-soft-rose border-primary shadow-md'
+                    : 'bg-white border-border hover:border-primary hover:shadow-md hover:-translate-y-1'
+                    }`}
                 >
                   <span className="text-4xl md:text-5xl transition-transform duration-300 group-hover:scale-110">
                     {category.icon}
                   </span>
 
                   <h3
-                    className={`font-semibold text-sm md:text-base ${
-                      isSelected
-                        ? 'text-primary'
-                        : 'text-secondary'
-                    }`}
+                    className={`font-semibold text-sm md:text-base ${isSelected
+                      ? 'text-primary'
+                      : 'text-secondary'
+                      }`}
                   >
                     {category.name}
                   </h3>
@@ -166,18 +192,17 @@ function Categories({
           </p>
         )}
 
-        
+
 
         {/* View All Gifts */}
         <div className="text-center mt-9">
           <button
             type="button"
             onClick={handleViewAll}
-            className={`inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold transition-all duration-300 ${
-              selectedCategory === 'All'
-                ? 'bg-primary text-white shadow-md'
-                : 'bg-white border border-primary text-primary hover:bg-primary hover:text-white'
-            }`}
+            className={`inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold transition-all duration-300 ${selectedCategory === 'All'
+              ? 'bg-primary text-white shadow-md'
+              : 'bg-white border border-primary text-primary hover:bg-primary hover:text-white'
+              }`}
           >
             View All Gifts
 

@@ -64,7 +64,10 @@ function PopularGifts({ search = '', selectedCategory = 'All', setSelectedCatego
   })
 
   return (
-    <section id="popular" className="px-6 md:px-16 py-16">
+    <section
+      id="popular"
+      className="scroll-mt-24 px-6 md:px-16 py-16"
+    >
 
       <div className="flex flex-wrap justify-between items-end mb-10 gap-4">
         <div>
@@ -119,73 +122,73 @@ function PopularGifts({ search = '', selectedCategory = 'All', setSelectedCatego
         </div>
       )}
 
-     
-{!loading && !error && filteredGifts.length > 0 && (
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-    {filteredGifts.map((gift) => (
-      <div
-        key={gift._id}
-        className="group bg-white rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
-      >
-        {/* Image Section */}
-        <div className="relative h-72 bg-linear-to-br from-[#FFF0F2] via-[#FFF9F6] to-soft-rose p-4 flex items-center justify-center overflow-hidden">
 
-          <img
-            src={gift.thumbnail}
-            alt={gift.title}
-            loading="lazy"
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-          />
-
-          {/* Category Badge */}
-          <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-primary-dark text-xs font-bold px-4 py-2 rounded-full shadow-sm">
-            {gift.category}
-          </span>
-
-          {/* Decorative Badge */}
-          <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center shadow-sm text-xl">
-            🎁
-          </span>
-        </div>
-
-        {/* Card Content */}
-        <div className="p-6">
-
-          <h3 className="text-xl font-extrabold text-secondary group-hover:text-primary transition-colors">
-            {gift.title}
-          </h3>
-
-          <p className="text-sm text-muted-text leading-6 mt-3 min-h-12">
-            {gift.description}
-          </p>
-
-          {/* Price & Button */}
-          <div className="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-border">
-
-            <div>
-              <p className="text-xs text-muted-text mb-1">
-                Starting at
-              </p>
-              <p className="text-2xl font-extrabold text-primary">
-                ₹{gift.price}
-              </p>
-            </div>
-
-            <button
-              onClick={() =>
-                navigate(`/gift/${gift.templateId}`)
-              }
-              className="bg-secondary text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-primary transition-all duration-300 shadow-md hover:shadow-lg"
+      {!loading && !error && filteredGifts.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filteredGifts.map((gift) => (
+            <div
+              key={gift._id}
+              className="group bg-white rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
             >
-              Explore Gift <span className="ml-1">→</span>
-            </button>
+              {/* Image Section */}
+              <div className="relative h-72 bg-linear-to-br from-[#FFF0F2] via-[#FFF9F6] to-soft-rose p-4 flex items-center justify-center overflow-hidden">
 
-          </div>
+                <img
+                  src={gift.thumbnail}
+                  alt={gift.title}
+                  loading="lazy"
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                />
+
+                {/* Category Badge */}
+                <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-primary-dark text-xs font-bold px-4 py-2 rounded-full shadow-sm">
+                  {gift.category}
+                </span>
+
+                {/* Decorative Badge */}
+                <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center shadow-sm text-xl">
+                  🎁
+                </span>
+              </div>
+
+              {/* Card Content */}
+              <div className="p-6">
+
+                <h3 className="text-xl font-extrabold text-secondary group-hover:text-primary transition-colors">
+                  {gift.title}
+                </h3>
+
+                <p className="text-sm text-muted-text leading-6 mt-3 min-h-12">
+                  {gift.description}
+                </p>
+
+                {/* Price & Button */}
+                <div className="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-border">
+
+                  <div>
+                    <p className="text-xs text-muted-text mb-1">
+                      Starting at
+                    </p>
+                    <p className="text-2xl font-extrabold text-primary">
+                      ₹{gift.price}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      navigate(`/gift/${gift.templateId}`)
+                    }
+                    className="bg-secondary text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-primary transition-all duration-300 shadow-md hover:shadow-lg"
+                  >
+                    Explore Gift <span className="ml-1">→</span>
+                  </button>
+
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
-    ))}
-  </div>
-)}
+      )}
 
     </section>
   )
