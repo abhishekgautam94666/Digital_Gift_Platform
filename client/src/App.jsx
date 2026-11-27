@@ -72,6 +72,7 @@ const Templates = lazy(() => import('./admin/pages/Templates'))
 const Payments = lazy(() => import('./admin/pages/Payments'))
 const Analytics = lazy(() => import('./admin/pages/Analytics'))
 const Settings = lazy(() => import('./admin/pages/Settings'))
+const ContactUs = lazy(() => import('./pages/ContactUs'))
 
 import AdminProtectedRoute from './admin/components/AdminProtectedRoute'
 
@@ -241,6 +242,7 @@ function AppLayout() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
+          <Route path="/contact" element={<ContactUs />} />
 
           <Route
             path="/account"

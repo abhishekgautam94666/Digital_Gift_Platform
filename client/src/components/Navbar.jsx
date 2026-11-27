@@ -276,6 +276,7 @@ function Navbar() {
                         Explore Gifts
                     </Link>
 
+
                     <Link
                         to="/about"
                         onMouseEnter={() => preloadPage('/about')}
@@ -292,6 +293,15 @@ function Navbar() {
                         className="hover:text-primary transition"
                     >
                         How It Works
+                    </Link>
+
+                    <Link
+                        to="/contact"
+                        onMouseEnter={() => preloadPage('/contact')}
+                        onFocus={() => preloadPage('/contact')}
+                        className="hover:text-primary transition"
+                    >
+                        Contact
                     </Link>
                 </div>
 
@@ -407,6 +417,8 @@ function Navbar() {
                         >
                             Explore Gifts
                         </Link>
+
+
 
                         <Link
                             to="/about"

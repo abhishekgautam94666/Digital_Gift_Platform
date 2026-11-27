@@ -71,6 +71,19 @@ export const createPaymentOrder = async (req, res) => {
             })
         }
 
+        // Validate Razorpay configuration before creating payment order
+        if (
+            !process.env.RAZORPAY_KEY_ID ||
+            !process.env.RAZORPAY_KEY_SECRET
+        ) {
+            console.error('Razorpay API credentials are missing')
+
+            return res.status(500).json({
+                success: false,
+                message: 'Payment service is temporarily unavailable',
+            })
+        }
+
         // 5. Initialize Razorpay
         const razorpay = new Razorpay({
             key_id: process.env.RAZORPAY_KEY_ID,
@@ -261,6 +274,20 @@ export const verifyPayment = async (req, res) => {
     let session
 
     try {
+
+        // Validate Razorpay configuration
+        if (
+            !process.env.RAZORPAY_KEY_ID ||
+            !process.env.RAZORPAY_KEY_SECRET
+        ) {
+            console.error('Razorpay API credentials are missing')
+
+            return res.status(503).json({
+                success: false,
+                message: 'Payment service is temporarily unavailable',
+            })
+        }
+
         const {
             razorpay_order_id,
             razorpay_payment_id,
