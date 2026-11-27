@@ -34,19 +34,20 @@ export default function MissYouCustomizeFields({ data, onChange }) {
     Array.isArray(items) ? items.join("\n") : "";
 
   const themeEntries = Object.entries(MISS_YOU_THEMES);
+
   const selectedTheme =
     MISS_YOU_THEMES[value.theme] || themeEntries[0]?.[1];
 
   const colors = selectedTheme?.vars || {};
 
   const fieldClass =
-    "w-full rounded-2xl border px-4 py-3.5 text-sm outline-none transition placeholder:opacity-50 focus:ring-4";
+    "block w-full min-w-0 max-w-full rounded-xl sm:rounded-2xl border px-3.5 py-3 sm:px-4 sm:py-3.5 text-sm outline-none transition placeholder:opacity-50 focus:ring-4";
 
   const labelClass =
-    "mb-2 block text-sm font-bold tracking-wide";
+    "mb-2 block text-sm font-bold tracking-wide break-words";
 
   const sectionClass =
-    "rounded-2xl border p-5 sm:p-6";
+    "w-full min-w-0 rounded-2xl border p-3.5 sm:p-5 md:p-6";
 
   const fieldStyle = {
     backgroundColor: colors.bg2 || colors.bg1,
@@ -67,7 +68,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
   return (
     <div
-      className="space-y-5 rounded-3xl border p-4 sm:p-6"
+      className="w-full min-w-0 max-w-full space-y-4 sm:space-y-5 overflow-hidden rounded-2xl sm:rounded-3xl border p-3 sm:p-5 md:p-6"
       style={{
         backgroundColor: colors.bg1,
         borderColor: colors.ln,
@@ -75,9 +76,9 @@ export default function MissYouCustomizeFields({ data, onChange }) {
       }}
     >
       {/* Header */}
-      <div className="flex items-start gap-3">
+      <div className="flex min-w-0 items-start gap-3">
         <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
+          className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl text-xl sm:text-2xl"
           style={{
             backgroundColor: colors.acc,
             color: colors.btxt,
@@ -86,14 +87,14 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           💌
         </div>
 
-        <div>
-          <h2 className="text-xl font-extrabold sm:text-2xl">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold break-words">
             <span style={labelStyle}>
               Miss You Customization
             </span>
           </h2>
 
-          <p className="mt-1 text-sm opacity-75">
+          <p className="mt-1 text-xs sm:text-sm opacity-75 leading-relaxed break-words">
             Apne emotions, memories aur feelings ke saath
             apna special gift customize karo.
           </p>
@@ -102,12 +103,12 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Personal Details */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-4 font-bold">
+        <h3 className="mb-4 font-bold text-sm sm:text-base break-words">
           💗 Personal Details
         </h3>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="min-w-0">
             <label
               className={labelClass}
               style={labelStyle}
@@ -130,7 +131,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               className={labelClass}
               style={labelStyle}
@@ -157,11 +158,11 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Heartfelt Letter */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           💌 Your Heartfelt Letter
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           Let your heart speak through your words.
         </p>
 
@@ -177,7 +178,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-letter"
           rows={5}
           maxLength={2000}
-          className={fieldClass}
+          className={`${fieldClass} min-h-[130px] resize-y`}
           style={fieldStyle}
           value={value.letter || ""}
           onChange={(e) =>
@@ -193,11 +194,11 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Distance */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           🌍 Distance Between You
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           Love knows no distance.
         </p>
 
@@ -240,11 +241,11 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Memories */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           📸 Special Memories
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           Little moments that stay forever.
         </p>
 
@@ -260,7 +261,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-memories"
           rows={5}
           maxLength={1500}
-          className={fieldClass}
+          className={`${fieldClass} min-h-[130px] resize-y`}
           style={fieldStyle}
           value={listToText(value.memories)}
           onChange={(e) =>
@@ -269,18 +270,18 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           placeholder={"First meeting\nOur first date\nYour smile"}
         />
 
-        <p className="mt-2 text-xs opacity-70">
+        <p className="mt-2 text-xs opacity-70 leading-relaxed">
           Maximum 5 memories · Har memory alag line mein
         </p>
       </section>
 
       {/* Reasons */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           🥺 Why You Miss Them
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           Tell them what makes them unforgettable.
         </p>
 
@@ -296,7 +297,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-reasons"
           rows={6}
           maxLength={1500}
-          className={fieldClass}
+          className={`${fieldClass} min-h-[140px] resize-y`}
           style={fieldStyle}
           value={listToText(value.reasons)}
           onChange={(e) =>
@@ -305,18 +306,18 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           placeholder={"Your smile\nYour voice\nYour hugs"}
         />
 
-        <p className="mt-2 text-xs opacity-70">
+        <p className="mt-2 text-xs opacity-70 leading-relaxed">
           Maximum 6 reasons · Har reason alag line mein
         </p>
       </section>
 
       {/* Voice Message */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           🎙️ Voice Message
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           A sweet message they will love to read.
         </p>
 
@@ -332,7 +333,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-voice-message"
           rows={4}
           maxLength={1000}
-          className={fieldClass}
+          className={`${fieldClass} min-h-[110px] resize-y`}
           style={fieldStyle}
           value={value.voiceMessage || ""}
           onChange={(e) =>
@@ -344,11 +345,11 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Meeting Date */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           📅 When Will You Meet?
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           Give them a date to look forward to.
         </p>
 
@@ -374,11 +375,11 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Final Message */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           ❤️ One Last Message
         </h3>
 
-        <p className="mb-4 text-xs opacity-75">
+        <p className="mb-4 text-xs sm:text-sm opacity-75">
           End your gift with something unforgettable.
         </p>
 
@@ -394,7 +395,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-final-line"
           rows={3}
           maxLength={500}
-          className={fieldClass}
+          className={`${fieldClass} min-h-[100px] resize-y`}
           style={fieldStyle}
           value={value.finalLine || ""}
           onChange={(e) =>
@@ -406,15 +407,15 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Theme Selection */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-1 font-bold">
+        <h3 className="mb-1 font-bold text-sm sm:text-base">
           🎨 Choose Your Theme
         </h3>
 
-        <p className="mb-5 text-xs opacity-75">
+        <p className="mb-5 text-xs sm:text-sm opacity-75">
           Pick the colours that express your feelings.
         </p>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {themeEntries.map(([themeId, theme]) => {
             const selected = value.theme === themeId;
 
@@ -424,7 +425,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
                 type="button"
                 onClick={() => updateField("theme", themeId)}
                 aria-pressed={selected}
-                className="rounded-2xl border-2 p-4 text-center font-bold transition hover:-translate-y-0.5"
+                className="w-full min-w-0 rounded-xl sm:rounded-2xl border-2 p-3 sm:p-4 text-center font-bold transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4"
                 style={{
                   backgroundColor: theme.vars.bg1,
                   color: theme.vars.fg,
@@ -434,16 +435,17 @@ export default function MissYouCustomizeFields({ data, onChange }) {
                   boxShadow: selected
                     ? `0 0 0 3px ${theme.vars.acc}30`
                     : "none",
+                  "--tw-ring-color": theme.vars.acc,
                 }}
               >
                 <span
-                  className="mx-auto mb-2 block h-9 w-9 rounded-full border-4 border-white/80 shadow-sm"
+                  className="mx-auto mb-2 block h-8 w-8 sm:h-9 sm:w-9 rounded-full border-4 border-white/80 shadow-sm"
                   style={{
                     backgroundColor: theme.vars.acc,
                   }}
                 />
 
-                <span className="block text-sm">
+                <span className="block text-sm wrap-break-word">
                   {theme.label || themeId}
                 </span>
 
