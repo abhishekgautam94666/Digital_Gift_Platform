@@ -111,7 +111,33 @@ function CustomizeGift() {
   const handleContinue = async () => {
 
     // Validate names according to the selected template
-    if (isSorryGarden) {
+    // if (isSorryGarden) {
+    //   if (!customData.me?.trim() || !customData.name?.trim()) {
+    //     alert('Please enter sender and recipient name')
+    //     return
+    //   }
+    // } else if (isMissYouTemplate) {
+    //   if (
+    //     !customData.senderName?.trim() ||
+    //     !customData.recipientName?.trim()
+    //   ) {
+    //     alert('Please enter sender and recipient name')
+    //     return
+    //   }
+
+    //   if (!customData.letter?.trim()) {
+    //     alert('Please write your personal letter')
+    //     return
+    //   }
+    // } else {
+    //   if (!yourName.trim() || !recipientName.trim()) {
+    //     alert('Please enter your name and recipient name')
+    //     return
+    //   }
+    // }
+
+    // Validate names according to the selected template
+    if (isSorryGarden || isSorryTemplate) {
       if (!customData.me?.trim() || !customData.name?.trim()) {
         alert('Please enter sender and recipient name')
         return
@@ -135,6 +161,7 @@ function CustomizeGift() {
         return
       }
     }
+
 
     // Personal message is required only for normal templates
     if (!isSpecialTemplate && !message.trim()) {

@@ -500,6 +500,7 @@ export const verifyPayment = async (req, res) => {
 }
 
 
+// Razorpay webhook: verifies events, handles payment states and prevents duplicate gift activation.
 export const handleRazorpayWebhook = async (req, res) => {
     let session
 
@@ -508,7 +509,12 @@ export const handleRazorpayWebhook = async (req, res) => {
         const signature = req.headers['x-razorpay-signature']
         const eventId = req.headers['x-razorpay-event-id']
 
-        if (!signature || !Buffer.isBuffer(req.body) || !eventId) {
+        if (
+            !signature ||
+            !Buffer.isBuffer(req.body) ||
+            typeof eventId !== 'string' ||
+            !eventId.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid webhook request',
@@ -565,7 +571,6 @@ export const handleRazorpayWebhook = async (req, res) => {
         const isCaptured = event.event === 'payment.captured'
         const isFailed = event.event === 'payment.failed'
 
-        // Ignore unsupported events
         if (!isCaptured && !isFailed) {
             return res.status(200).json({
                 success: true,
@@ -573,7 +578,7 @@ export const handleRazorpayWebhook = async (req, res) => {
             })
         }
 
-        // 5. Validate Razorpay payment entity
+        // 5. Validate payment entity
         const razorpayPayment = event.payload?.payment?.entity
 
         if (
@@ -598,7 +603,7 @@ export const handleRazorpayWebhook = async (req, res) => {
             })
         }
 
-        // 6. Start MongoDB transaction
+        // 6. Start database transaction
         session = await Payment.db.startSession()
 
         let result = 'processed'
@@ -630,16 +635,15 @@ export const handleRazorpayWebhook = async (req, res) => {
                 throw new Error('Gift not found')
             }
 
-            const processedEvents =
-                payment.razorpayWebhookEventIds || []
-
-            // 9. Ignore duplicate webhook events
-            if (processedEvents.includes(eventId)) {
+            // 9. Ignore duplicate event
+            if (
+                (payment.razorpayWebhookEventIds || []).includes(eventId)
+            ) {
                 result = 'already'
                 return
             }
 
-            // 10. Do not downgrade an already paid payment
+            // 10. Never downgrade an already paid payment
             if (payment.status === 'paid') {
                 payment.razorpayWebhookEventIds.addToSet(eventId)
 
@@ -649,19 +653,32 @@ export const handleRazorpayWebhook = async (req, res) => {
                 return
             }
 
-            // Ignore events for previously failed attempts
-            if (payment.status === 'failed') {
+            // Preserve captured payments that require refund review.
+            if (payment.status === 'refund_required') {
                 payment.razorpayWebhookEventIds.addToSet(eventId)
 
                 await payment.save({ session })
 
-                result = 'already'
+                result = 'refund_required'
                 return
             }
 
-            // 11. Handle successful payment
+            // 11. Handle captured payment
             if (isCaptured) {
-                // Get gift expiry duration from platform settings
+                // If another payment already activated this gift,
+                // this captured payment requires refund review.
+                if (gift.paymentStatus === 'paid') {
+                    payment.razorpayPaymentId = razorpayPayment.id
+                    payment.status = 'refund_required'
+                    payment.razorpayWebhookEventIds.addToSet(eventId)
+
+                    await payment.save({ session })
+
+                    result = 'refund_required'
+                    return
+                }
+
+                // Get gift expiry duration
                 const settings = await PlatformSettings.findOne({
                     key: 'global',
                 })
@@ -670,7 +687,16 @@ export const handleRazorpayWebhook = async (req, res) => {
                     .lean()
 
                 const expiryDays = settings?.giftExpiryDays ?? 30
-                // Atomically activate only an unpaid gift
+
+                // Validate expiry configuration
+                if (
+                    !Number.isInteger(expiryDays) ||
+                    expiryDays <= 0
+                ) {
+                    throw new Error('Invalid gift expiry configuration')
+                }
+
+                // Atomically activate unpaid gift
                 const activatedGift = await Gift.findOneAndUpdate(
                     {
                         _id: gift._id,
@@ -682,7 +708,8 @@ export const handleRazorpayWebhook = async (req, res) => {
                             paymentStatus: 'paid',
                             giftStatus: 'active',
                             expiresAt: new Date(
-                                Date.now() + expiryDays * 24 * 60 * 60 * 1000
+                                Date.now() +
+                                expiryDays * 24 * 60 * 60 * 1000
                             ),
                         },
                     },
@@ -692,16 +719,15 @@ export const handleRazorpayWebhook = async (req, res) => {
                     }
                 )
 
-                // Another payment already activated this gift
+                // Handle concurrent successful payment
                 if (!activatedGift) {
-                    // Record this captured payment for reconciliation.
-                    // Do not mark it paid or downgrade the gift.
                     payment.razorpayPaymentId = razorpayPayment.id
+                    payment.status = 'refund_required'
                     payment.razorpayWebhookEventIds.addToSet(eventId)
 
                     await payment.save({ session })
 
-                    result = 'refund_review'
+                    result = 'refund_required'
                     return
                 }
 
@@ -722,6 +748,12 @@ export const handleRazorpayWebhook = async (req, res) => {
 
             await payment.save({ session })
 
+            // Never downgrade an already paid gift
+            if (gift.paymentStatus === 'paid') {
+                result = 'failed'
+                return
+            }
+
             // Check for another active payment attempt
             const anotherPendingPayment = await Payment.exists({
                 giftId: payment.giftId,
@@ -729,26 +761,48 @@ export const handleRazorpayWebhook = async (req, res) => {
                 status: 'created',
             }).session(session)
 
-            // Never downgrade an already paid gift
-            if (gift.paymentStatus !== 'paid') {
-                gift.paymentStatus = anotherPendingPayment
-                    ? 'pending'
-                    : 'failed'
-
-                gift.giftStatus = 'draft'
-                gift.expiresAt = null
-
-                await gift.save({ session })
-            }
+            // Update gift only if it is still unpaid
+            await Gift.updateOne(
+                {
+                    _id: gift._id,
+                    userId: gift.userId,
+                    paymentStatus: { $ne: 'paid' },
+                },
+                {
+                    $set: {
+                        paymentStatus: anotherPendingPayment
+                            ? 'pending'
+                            : 'failed',
+                        giftStatus: 'draft',
+                        expiresAt: null,
+                    },
+                },
+                { session }
+            )
 
             result = 'failed'
         })
 
-        // 13. Return appropriate response
+        // 13. Return successful response
         if (result === 'already') {
             return res.status(200).json({
                 success: true,
-                message: 'Duplicate or already processed payment ignored',
+                message: 'Duplicate or already processed event ignored',
+            })
+        }
+
+        if (result === 'refund_required') {
+            console.error(
+                'URGENT: Captured payment requires refund review',
+                {
+                    paymentId: razorpayPayment.id,
+                    orderId: razorpayPayment.order_id,
+                }
+            )
+
+            return res.status(200).json({
+                success: true,
+                message: 'Captured payment marked for refund review',
             })
         }
 
@@ -756,28 +810,6 @@ export const handleRazorpayWebhook = async (req, res) => {
             return res.status(200).json({
                 success: true,
                 message: 'Payment failure recorded',
-            })
-        }
-
-        if (result === 'refund_review') {
-            console.error(
-                'URGENT: Captured payment requires refund review',
-                {
-                    paymentId: razorpayPayment.id,
-                    orderId: razorpayPayment.order_id,
-                    giftId: String(
-                        await Payment.findOne({
-                            razorpayOrderId: razorpayPayment.order_id,
-                        }).then((p) => p?.giftId)
-                    ),
-                }
-            )
-
-            // Acknowledge the event to avoid unnecessary retries.
-            // Refund/reconciliation must be handled separately.
-            return res.status(200).json({
-                success: true,
-                message: 'Captured payment recorded for reconciliation',
             })
         }
 
@@ -805,6 +837,7 @@ export const handleRazorpayWebhook = async (req, res) => {
         }
     }
 }
+
 
 // Get logged-in user's payment history
 export const getMyOrders = async (req, res) => {

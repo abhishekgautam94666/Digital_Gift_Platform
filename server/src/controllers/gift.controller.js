@@ -43,7 +43,7 @@ export const createGift = async (req, res) => {
         // 3. Validate common names
         // Miss You names are validated inside customData below.
         if (
-            !isMissYouTemplate &&
+            !isSpecialSorryTemplate && !isMissYouTemplate &&
             (
                 typeof yourName !== 'string' ||
                 !yourName.trim() ||
@@ -511,6 +511,20 @@ export const createGift = async (req, res) => {
                 }
             } else {
                 // Preserve existing Sorry Please customization
+                // Validate Sorry Please names
+                if (
+                    typeof data.name !== 'string' ||
+                    !data.name.trim() ||
+                    data.name.trim().length > 100 ||
+                    typeof data.me !== 'string' ||
+                    !data.me.trim() ||
+                    data.me.trim().length > 100
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Please enter your name and recipient name.',
+                    })
+                }
                 const question = data.q ?? 'Maaf kar do na?'
                 const thankYou =
                     data.ty ?? 'Ab kabhi nahi rulaunga. Promise.'
@@ -526,17 +540,24 @@ export const createGift = async (req, res) => {
                         message: 'Invalid Sorry customization data.',
                     })
                 }
-
+                // File: server/controllers/gift.controller.js
                 savedCustomData = {
                     th: theme,
+
+                    // Recipient and sender names
+                    name: typeof data.name === 'string' ? data.name.trim() : '',
+                    me: typeof data.me === 'string' ? data.me.trim() : '',
+
                     msgs: msgs.map((item) => item.trim()),
                     mis: mis.map((item) => item.trim()),
                     pro: pro.map((item) => item.trim()),
+
                     opt: opt.map((option) => ({
                         emoji: option.emoji.trim(),
                         name: option.name.trim(),
                         message: option.message.trim(),
                     })),
+
                     q: question.trim(),
                     ty: thankYou.trim(),
                 }
@@ -549,14 +570,13 @@ export const createGift = async (req, res) => {
         // 11. Save gift in database
         const newGift = await Gift.create({
             userId: req.userId,
-
-            yourName: isSorryGarden
+            yourName: isSpecialSorryTemplate
                 ? savedCustomData.me
                 : isMissYouTemplate
                     ? savedCustomData.senderName
                     : yourName.trim(),
 
-            recipientName: isSorryGarden
+            recipientName: isSpecialSorryTemplate
                 ? savedCustomData.name
                 : isMissYouTemplate
                     ? savedCustomData.recipientName
