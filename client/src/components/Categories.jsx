@@ -125,29 +125,34 @@ function Categories({
           </div>
         </div>
 
-        {/* Dynamic Categories - Compact Rectangular Cards */}
+        {/* Dynamic Categories */}
         {categories.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-5">
             {categories.map((category) => {
-              const isSelected = selectedCategory === category.name
+              const isSelected =
+                selectedCategory === category.name
 
               return (
                 <button
                   type="button"
                   key={category.name}
                   onClick={() => handleCategoryClick(category.name)}
-                  className={`flex min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 py-2.5 sm:px-3 sm:py-3 transition-all duration-200 ${isSelected
-                      ? 'bg-soft-rose border-primary shadow-sm'
-                      : 'bg-white border-border hover:border-primary hover:shadow-sm'
-                    }`}
+                  className={`group flex flex-col items-center justify-center gap-3 p-5 md:p-7 rounded-2xl border transition-all duration-300 ${
+                    isSelected
+                      ? 'bg-soft-rose border-primary shadow-md'
+                      : 'bg-white border-border hover:border-primary hover:shadow-md hover:-translate-y-1'
+                  }`}
                 >
-                  <span className="shrink-0 text-xl sm:text-2xl leading-none">
+                  <span className="text-4xl md:text-5xl transition-transform duration-300 group-hover:scale-110">
                     {category.icon}
                   </span>
 
                   <h3
-                    className={`min-w-0 truncate font-semibold text-xs sm:text-sm ${isSelected ? 'text-primary' : 'text-secondary'
-                      }`}
+                    className={`font-semibold text-sm md:text-base ${
+                      isSelected
+                        ? 'text-primary'
+                        : 'text-secondary'
+                    }`}
                   >
                     {category.name}
                   </h3>
@@ -161,17 +166,18 @@ function Categories({
           </p>
         )}
 
-
+        
 
         {/* View All Gifts */}
         <div className="text-center mt-9">
           <button
             type="button"
             onClick={handleViewAll}
-            className={`inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold transition-all duration-300 ${selectedCategory === 'All'
+            className={`inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold transition-all duration-300 ${
+              selectedCategory === 'All'
                 ? 'bg-primary text-white shadow-md'
                 : 'bg-white border border-primary text-primary hover:bg-primary hover:text-white'
-              }`}
+            }`}
           >
             View All Gifts
 
