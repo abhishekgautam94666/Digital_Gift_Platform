@@ -116,7 +116,7 @@ export default function SorryGardenCustomizeFields({
       <div className={sectionClass}>
         <h3 className="mb-3 text-lg font-bold">🌷 Sorry Garden Settings</h3>
 
-        <label className={labelClass}>MAIN HOON</label>
+        <label className={labelClass}>I Am</label>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
@@ -128,7 +128,7 @@ export default function SorryGardenCustomizeFields({
                 : 'border-[#d8b98c]'
             }`}
           >
-            Ladka (girlfriend ko bhejna)
+            Boy (Send to Girlfriend) ❤️
           </button>
 
           <button
@@ -140,16 +140,16 @@ export default function SorryGardenCustomizeFields({
                 : 'border-[#d8b98c]'
             }`}
           >
-            Ladki (boyfriend ko bhejna)
+           Girl (Send to Boyfriend) ❤️
           </button>
         </div>
 
         <p className="mt-2 text-xs text-[#76583d]">
           Gender change karne par existing customized text automatically
-          reset nahi hoga.
+          reset nahi hoga.UNKA NAAM
         </p>
 
-        <label className={`${labelClass} mt-5`}>UNKA NAAM</label>
+        <label className={`${labelClass} mt-5`}>Their Name</label>
         <input
           className={inputClass}
           maxLength={40}
@@ -158,7 +158,7 @@ export default function SorryGardenCustomizeFields({
           placeholder="Jaan"
         />
 
-        <label className={`${labelClass} mt-4`}>TUMHARA NAAM</label>
+        <label className={`${labelClass} mt-4`}>Your Name</label>
         <input
           className={inputClass}
           maxLength={40}
@@ -194,7 +194,7 @@ export default function SorryGardenCustomizeFields({
       </div>
 
       <div className={sectionClass}>
-        <h3 className="mb-1 font-bold">🥺 Meri Galtiyan</h3>
+        <h3 className="mb-1 font-bold">🥺 My Mistakes</h3>
         <p className="mb-3 text-xs text-[#76583d]">
           Har line mein ek mistake. Maximum 4.
         </p>
@@ -208,7 +208,7 @@ export default function SorryGardenCustomizeFields({
       </div>
 
       <div className={sectionClass}>
-        <h3 className="mb-1 font-bold">🤝 Mere Wade</h3>
+        <h3 className="mb-1 font-bold">🤝 My Promises</h3>
         <p className="mb-3 text-xs text-[#76583d]">
           Har line mein ek promise. Maximum 5.
         </p>

@@ -88,13 +88,13 @@ export default function MissYouCustomizeFields({ data, onChange }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold break-words">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold wrap-break-word">
             <span style={labelStyle}>
               Miss You Customization
             </span>
           </h2>
 
-          <p className="mt-1 text-xs sm:text-sm opacity-75 leading-relaxed break-words">
+          <p className="mt-1 text-xs sm:text-sm opacity-75 leading-relaxed wrap-break-word">
             Apne emotions, memories aur feelings ke saath
             apna special gift customize karo.
           </p>
@@ -103,7 +103,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
 
       {/* Personal Details */}
       <section className={sectionClass} style={sectionStyle}>
-        <h3 className="mb-4 font-bold text-sm sm:text-base break-words">
+        <h3 className="mb-4 font-bold text-sm sm:text-base wrap-break-word">
           💗 Personal Details
         </h3>
 
@@ -178,7 +178,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-letter"
           rows={5}
           maxLength={2000}
-          className={`${fieldClass} min-h-[130px] resize-y`}
+          className={`${fieldClass} min-h-32.5 resize-y`}
           style={fieldStyle}
           value={value.letter || ""}
           onChange={(e) =>
@@ -261,7 +261,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-memories"
           rows={5}
           maxLength={1500}
-          className={`${fieldClass} min-h-[130px] resize-y`}
+          className={`${fieldClass} min-h-32.5 resize-y`}
           style={fieldStyle}
           value={listToText(value.memories)}
           onChange={(e) =>
@@ -297,7 +297,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-reasons"
           rows={6}
           maxLength={1500}
-          className={`${fieldClass} min-h-[140px] resize-y`}
+          className={`${fieldClass} min-h-35 resize-y`}
           style={fieldStyle}
           value={listToText(value.reasons)}
           onChange={(e) =>
@@ -333,7 +333,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-voice-message"
           rows={4}
           maxLength={1000}
-          className={`${fieldClass} min-h-[110px] resize-y`}
+          className={`${fieldClass} min-h-27.5 resize-y`}
           style={fieldStyle}
           value={value.voiceMessage || ""}
           onChange={(e) =>
@@ -395,7 +395,7 @@ export default function MissYouCustomizeFields({ data, onChange }) {
           id="my-final-line"
           rows={3}
           maxLength={500}
-          className={`${fieldClass} min-h-[100px] resize-y`}
+          className={`${fieldClass} min-h-25 resize-y`}
           style={fieldStyle}
           value={value.finalLine || ""}
           onChange={(e) =>

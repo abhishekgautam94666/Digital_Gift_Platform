@@ -130,7 +130,7 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
       {/* Mistakes */}
       <section className={sectionClass}>
         <h3 className="mb-1 font-bold text-secondary">
-          💔 Meri Galtiyan
+          💔 My Mistakes
         </h3>
 
         <p className="mb-4 text-xs text-muted-text">
@@ -153,7 +153,7 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
       {/* Promises */}
       <section className={sectionClass}>
         <h3 className="mb-1 font-bold text-secondary">
-          🤝 Mere Wade
+          🤝 My Promises
         </h3>
 
         <p className="mb-4 text-xs text-muted-text">
@@ -176,7 +176,7 @@ export default function SorryCustomizeFields({ value = {}, onChange }) {
       {/* Options */}
       <section className={sectionClass}>
         <h3 className="mb-1 font-bold text-secondary">
-          🎁 Manaane ke Options
+          🎁 Ways to Make Them Happy
         </h3>
 
         <p className="mb-4 text-xs text-muted-text">
