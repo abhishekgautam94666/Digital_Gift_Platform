@@ -161,7 +161,7 @@ export default function EkSawaalCustomizeFields({ data = {}, onChange }) {
       ))}
 
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-[#382B35]">
+        <h4 className="text-sm font-semibold text-secondary">
           🎨 Apna favourite theme chuno
         </h4>
 
