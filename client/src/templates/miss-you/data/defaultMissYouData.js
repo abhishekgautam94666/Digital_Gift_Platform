@@ -115,7 +115,7 @@ export const MISS_YOU_THEMES = {
 export const DEFAULT_THEME = "laal-ishq";
 
 export const defaultMissYouData = {
-  recipientName: "Jaan",
+  recipientName:"Uska Naam",
   senderName: "Main",
 
   letter:

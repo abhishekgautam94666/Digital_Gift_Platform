@@ -35,22 +35,22 @@ export const createGift = async (req, res) => {
         const isSorryTemplate = normalizedTemplateId === 'sorry';
         const isSorryGarden = normalizedTemplateId === 'sorry-garden';
         const isMissYouTemplate = normalizedTemplateId === 'miss-you';
+        const isProposalTemplate = normalizedTemplateId === 'proposal';
 
         const isSpecialSorryTemplate =
             isSorryTemplate || isSorryGarden;
 
+        const isSpecialTemplate =
+            isSpecialSorryTemplate || isMissYouTemplate || isProposalTemplate;
 
         // 3. Validate common names
         // Miss You names are validated inside customData below.
         if (
-            !isSpecialSorryTemplate && !isMissYouTemplate &&
+            !isSpecialTemplate &&
             (
-                typeof yourName !== 'string' ||
-                !yourName.trim() ||
-                yourName.trim().length > 100 ||
-                typeof recipientName !== 'string' ||
-                !recipientName.trim() ||
-                recipientName.trim().length > 100
+                typeof message !== 'string' ||
+                !message.trim() ||
+                message.trim().length > 2000
             )
         ) {
             return res.status(400).json({
@@ -64,8 +64,7 @@ export const createGift = async (req, res) => {
 
         // 3. Validate personal message for normal templates
         if (
-            !isSpecialSorryTemplate &&
-            !isMissYouTemplate &&
+            !isSpecialTemplate &&
             (
                 typeof message !== 'string' ||
                 !message.trim() ||
@@ -154,8 +153,7 @@ export const createGift = async (req, res) => {
 
         // 7. Validate occasion date for normal templates only
         if (
-            !isSpecialSorryTemplate &&
-            !isMissYouTemplate &&
+            !isSpecialTemplate &&
             template.occasion?.showDate
         ) {
             const selectedDate = new Date(birthdayDate)
@@ -564,34 +562,145 @@ export const createGift = async (req, res) => {
             }
         }
 
+        // PROPOSAL (EK SAWAAL) TEMPLATE
+        else if (isProposalTemplate) {
+            const data = customData ?? {}
+
+            if (
+                typeof data !== 'object' ||
+                data === null ||
+                Array.isArray(data)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Proposal customization data.',
+                })
+            }
+
+            const {
+                name,
+                me,
+                mem,
+                sec,
+                rsn,
+                code,
+                hint,
+                prom,
+                q,
+                fin,
+                th,
+            } = data
+
+            // Validate names
+            if (
+                typeof name !== 'string' ||
+                !name.trim() ||
+                name.trim().length > 100 ||
+                typeof me !== 'string' ||
+                !me.trim() ||
+                me.trim().length > 100
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide valid Proposal names.',
+                })
+            }
+
+            // Convert newline-separated text into validated arrays
+            const splitLines = (value) =>
+                typeof value === 'string'
+                    ? value.split('\n').map((item) => item.trim()).filter(Boolean)
+                    : null
+
+            const memories = splitLines(mem)
+            const reasons = splitLines(rsn)
+            const promises = splitLines(prom)
+
+            const validTextArray = (items, maxItems) =>
+                Array.isArray(items) &&
+                items.length > 0 &&
+                items.length <= maxItems &&
+                items.every(
+                    (item) =>
+                        typeof item === 'string' &&
+                        item.length > 0 &&
+                        item.length <= 200
+                )
+
+            if (
+                !validTextArray(memories, 6) ||
+                !validTextArray(reasons, 5) ||
+                !validTextArray(promises, 5)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Proposal memories, reasons or promises.',
+                })
+            }
+
+            // Validate remaining Proposal fields
+            if (
+                typeof sec !== 'string' ||
+                sec.length > 500 ||
+                typeof code !== 'string' ||
+                !/^\d{1,4}$/.test(code) ||
+                typeof hint !== 'string' ||
+                hint.length > 150 ||
+                typeof q !== 'string' ||
+                !q.trim() ||
+                q.trim().length > 150 ||
+                typeof fin !== 'string' ||
+                fin.length > 500 ||
+                !Number.isInteger(th) ||
+                th < 0 ||
+                th > 6
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Proposal customization fields.',
+                })
+            }
+
+            savedCustomData = {
+                name: name.trim(),
+                me: me.trim(),
+                mem: memories,
+                sec: sec.trim(),
+                rsn: reasons,
+                code,
+                hint: hint.trim(),
+                prom: promises,
+                q: q.trim(),
+                fin: fin.trim(),
+                th,
+            }
+        }
+
         // 10. Generate unique public gift token
         const shareToken = crypto.randomBytes(16).toString('hex')
 
         // 11. Save gift in database
         const newGift = await Gift.create({
             userId: req.userId,
-            yourName: isSpecialSorryTemplate
+            yourName: isSpecialSorryTemplate || isProposalTemplate
                 ? savedCustomData.me
                 : isMissYouTemplate
                     ? savedCustomData.senderName
                     : yourName.trim(),
 
-            recipientName: isSpecialSorryTemplate
+            recipientName: isSpecialSorryTemplate || isProposalTemplate
                 ? savedCustomData.name
                 : isMissYouTemplate
                     ? savedCustomData.recipientName
                     : recipientName.trim(),
 
-            message: isSpecialSorryTemplate
+            message: isSpecialTemplate
                 ? ''
-                : isMissYouTemplate
-                    ? savedCustomData.letter
-                    : message.trim(),
+                : message.trim(),
 
-            birthdayDate:
-                isSpecialSorryTemplate || isMissYouTemplate
-                    ? undefined
-                    : birthdayDate || undefined,
+            birthdayDate: isSpecialTemplate
+                ? undefined
+                : birthdayDate || undefined,
 
             templateId: normalizedTemplateId,
             photos: verifiedPhotos,

@@ -19,7 +19,8 @@ import startGiftCleanupJob from './jobs/giftCleanup.job.js'
 import adminRoutes from './routes/admin.routes.js'
 
 const app = express()
-
+// Trust Railway's reverse proxy
+app.set('trust proxy', 1)
 // Security headers
 app.use(helmet())
 

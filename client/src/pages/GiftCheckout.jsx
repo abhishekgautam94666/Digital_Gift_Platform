@@ -49,6 +49,22 @@ function GiftCheckout() {
         {}
 
     const isAnniversary = gift?.previewPath === '/anniversary'
+    // Identify Proposal template
+    const isProposalTemplate = gift?.templateId === 'proposal'
+
+    // Determine the correct preview route for each template
+    const isSorryGarden = gift?.templateId === 'sorry-garden'
+
+    const giftPreviewPath =
+        gift?.previewPath ||
+        (isProposalTemplate
+            ? '/proposal'
+            : isSorryGarden
+                ? '/sorry-garden'
+                : isAnniversary
+                    ? '/anniversary'
+                    : '/birthday')
+
     // Cloudinary photo URLs
     const photos = gift?.photos || []
 
@@ -111,20 +127,24 @@ function GiftCheckout() {
 
                         const token = data.shareToken
 
-                        const isSorryGarden = gift?.templateId === 'sorry-garden'
+                        // const isSorryGarden = gift?.templateId === 'sorry-garden'
 
-                        const previewPath =
-                            gift?.previewPath ||
-                            (isSorryGarden
-                                ? '/sorry-garden'
-                                : isAnniversary
-                                    ? '/anniversary'
-                                    : '/birthday')
+                        // const previewPath =
+                        //     gift?.previewPath ||
+                        //     (isSorryGarden
+                        //         ? '/sorry-garden'
+                        //         : isAnniversary
+                        //             ? '/anniversary'
+                        //             : '/birthday')
 
+                        // const generatedLink =
+                        //     `${window.location.origin}${previewPath}/${token}`
+
+                        // Generate the public gift link after successful payment
                         const generatedLink =
-                            `${window.location.origin}${previewPath}/${token}`
+                            `${window.location.origin}${giftPreviewPath}/${token}`
 
-                     
+
 
                         setShareUrl(generatedLink)
                         setPaymentSuccess(true)
@@ -235,7 +255,7 @@ function GiftCheckout() {
                                 onClick={() => {
                                     sessionStorage.setItem('checkoutGift', JSON.stringify(gift))
 
-                                    navigate(`${gift.previewPath}-preview`, {
+                                    navigate(`${giftPreviewPath}-preview`, {
                                         state: {
                                             gift,
                                             yourName,
@@ -243,6 +263,8 @@ function GiftCheckout() {
                                             message,
                                             birthdayDate,
                                             photos,
+                                            // Proposal template ka customized data
+                                            customData: gift.customData || {},
                                         },
                                     })
                                 }}

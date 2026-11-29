@@ -33,7 +33,7 @@ const customDataSchema = new mongoose.Schema(
     th: {
       type: Number,
       min: 0,
-      max: 2,
+      max: 6,
       default: 0,
     },
 
@@ -231,6 +231,81 @@ const customDataSchema = new mongoose.Schema(
       ],
       default: 'laal-ishq',
     },
+    // Ek Sawaal Proposal template customization
+
+    // Memories shown in the story screen
+    mem: {
+      type: [{
+        type: String,
+        trim: true,
+        maxlength: 200,
+      }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 6,
+        message: 'Maximum 6 memories allowed',
+      },
+    },
+
+    // Secret message revealed by scratching
+    sec: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
+
+    // Reasons shown with the rose
+    rsn: {
+      type: [{
+        type: String,
+        trim: true,
+        maxlength: 200,
+      }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 5,
+        message: 'Maximum 5 reasons allowed',
+      },
+    },
+
+    // Lock screen code
+    code: {
+      type: String,
+      trim: true,
+      match: /^\d{1,4}$/,
+      default: '143',
+    },
+
+    // Hint for the lock code
+    hint: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: '',
+    },
+
+    // Promises shown in the diya screen
+    prom: {
+      type: [{
+        type: String,
+        trim: true,
+        maxlength: 200,
+      }],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= 5,
+        message: 'Maximum 5 promises allowed',
+      },
+    },
+
+    // Final proposal message
+    fin: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
   },
   { _id: false }
 )
@@ -261,7 +336,7 @@ const giftSchema = new mongoose.Schema(
     message: {
       type: String,
       required: function () {
-        return !['sorry', 'sorry-garden', 'miss-you'].includes(
+        return !['sorry', 'sorry-garden', 'miss-you', 'proposal'].includes(
           this.templateId
         )
       },

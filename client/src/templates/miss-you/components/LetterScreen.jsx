@@ -85,7 +85,7 @@ export default function LetterScreen({
             {isOpen && (
                 <div className="my-paper">
                     <div>
-                        Mere {recipientName},
+                        Dear {recipientName},
                     </div>
 
                     <div style={{ marginTop: 8 }}>
@@ -104,17 +104,6 @@ export default function LetterScreen({
                         </div>
                     )}
                 </div>
-            )}
-
-            {/* Continue button */}
-            {isOpen && (
-                <button
-                    type="button"
-                    className="my-btn"
-                    onClick={handleContinue}
-                >
-                    Aage →
-                </button>
             )}
 
             {!isOpen && (

@@ -1,0 +1,3265 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+.eks {
+  --bg1: #ffe9ef;
+  --acc: #d6336c;
+  --ink: #5b1636;
+
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+
+  font-family: 'DM Sans', sans-serif;
+
+  /* Dynamic background: selected theme ke colors use honge */
+  background:
+    radial-gradient(90% 60% at 50% 0%,
+      rgba(255, 255, 255, 0.55),
+      transparent 70%),
+    linear-gradient(165deg,
+      var(--bg1),
+      var(--bg2) 55%,
+      var(--bg3));
+
+  color: var(--ink);
+
+  transition: background 0.5s ease, color 0.5s ease;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px 100px;
+}
+
+.eks::before,
+.eks::after {
+  content: '';
+  position: fixed;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.25;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.eks::before {
+  background: var(--acc);
+  top: -140px;
+  left: -100px;
+}
+
+/* Selected theme ke accent color se glow */
+.eks::after {
+  background: var(--acc);
+  right: -120px;
+  bottom: -140px;
+}
+
+.eks button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.eks button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.eks button:not(:disabled):hover {
+  transform: translateY(-3px);
+}
+
+.eks button:focus-visible,
+.eks input:focus-visible,
+.eks textarea:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+
+.eks-dots {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 9px;
+  z-index: 5;
+}
+
+.eks-dots button {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.eks-dots button.active {
+  width: 28px;
+  opacity: 1;
+  background: var(--acc);
+}
+
+.eks-gear {
+  position: fixed;
+  top: 48px;
+  right: 24px;
+  z-index: 6;
+  border: 1px solid currentColor;
+  border-radius: 30px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+}
+
+.eks-stage {
+  width: min(100%, 680px);
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 38px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 25px 80px rgba(60, 10, 35, 0.13);
+  animation: eksAppear 0.6s ease both;
+}
+
+@keyframes eksAppear {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.eks-label {
+  color: var(--acc);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.eks-stage h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 6vw, 52px);
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+.eks-stage h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(23px, 4vw, 34px);
+  margin: 15px 0;
+}
+
+.eks-stage>p:not(.eks-label) {
+  opacity: 0.8;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.eks-gift,
+.eks-rose,
+.eks-box {
+  border: 0;
+  background: transparent;
+  font-size: 100px;
+  margin: 30px 0;
+  filter: drop-shadow(0 15px 20px rgba(0, 0, 0, 0.15));
+  animation: eksFloat 2.5s ease-in-out infinite;
+}
+
+@keyframes eksFloat {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+.eks-note {
+  max-width: 440px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  line-height: 1.8;
+  animation: eksAppear 0.5s ease;
+}
+
+.eks-memories,
+.eks-promises {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.eks-memories article {
+  text-align: left;
+  padding: 18px;
+  min-height: 105px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.eks-memories article span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--acc);
+}
+
+.eks-memories article p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.eks-secret {
+  width: min(100%, 400px);
+  min-height: 150px;
+  padding: 25px;
+  margin-top: 25px;
+  border: 0;
+  border-radius: 24px;
+  color: #5b3512;
+  background: linear-gradient(135deg, #ffe6a3, #d99b38, #fff0bd);
+  box-shadow: 0 15px 35px rgba(110, 65, 15, 0.2);
+  font-family: 'Playfair Display', serif !important;
+  font-size: 20px;
+}
+
+.eks-rose {
+  color: inherit;
+  font-size: 90px;
+}
+
+.eks-message {
+  max-width: 400px;
+  min-height: 55px;
+  padding: 15px 22px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.eks-lock {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.eks-lock button {
+  width: 52px;
+  height: 65px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.eks-promises button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 70px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.17);
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.eks-promises button:first-letter {
+  font-size: 22px;
+}
+
+.eks-stage>button:not(.eks-gift):not(.eks-rose):not(.eks-box):not(.eks-secret) {
+  border: 0;
+  border-radius: 30px;
+  padding: 13px 25px;
+  margin: 8px;
+  background: var(--acc);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.eks-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: min(100% - 30px, 450px);
+  z-index: 5;
+}
+
+.eks-nav button {
+  flex: 1;
+  border: 1px solid currentColor;
+  border-radius: 30px;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+}
+
+.eks-nav button:last-child {
+  border-color: var(--acc);
+  background: var(--acc);
+  color: white;
+}
+
+.eks-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  padding: 35px 22px;
+  background: #fffaf6;
+  color: #382b35;
+  animation: eksAppear 0.3s ease;
+}
+
+.eks-panel h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  margin-bottom: 25px;
+}
+
+.eks-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 15px 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.eks-panel input,
+.eks-panel textarea {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #f1e8e2;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: white;
+  color: #382b35;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.eks-panel textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.eks-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0 25px;
+}
+
+.eks-themes button {
+  border: 1px solid #eadde2;
+  border-radius: 20px;
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.eks-panel>button {
+  border: 0;
+  border-radius: 25px;
+  padding: 13px 20px;
+  margin: 5px;
+  background: #d66b83;
+  color: white;
+  font-weight: 700;
+}
+
+.eks-panel>button:first-of-type {
+  background: #f8e8e9;
+  color: #382b35;
+}
+
+@media (max-width: 600px) {
+  .eks {
+    padding: 90px 13px 100px;
+  }
+
+  .eks-stage {
+    min-height: 420px;
+    padding: 28px 16px;
+    border-radius: 24px;
+  }
+
+  .eks-gear {
+    top: 48px;
+    right: 13px;
+    padding: 8px 13px;
+    font-size: 11px;
+  }
+
+  .eks-dots {
+    top: 22px;
+    gap: 7px;
+  }
+
+  .eks-memories,
+  .eks-promises {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .eks-memories article {
+    min-height: auto;
+    padding: 13px;
+  }
+
+  .eks-lock {
+    gap: 7px;
+  }
+
+  .eks-lock button {
+    width: 45px;
+    height: 57px;
+  }
+
+  .eks-gift,
+  .eks-rose,
+  .eks-box {
+    font-size: 78px;
+  }
+
+  .eks-nav {
+    bottom: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .eks *,
+  .eks *::before,
+  .eks *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Progress dots buttons */
+.eks .dots button {
+  width: 20px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ln);
+  cursor: pointer;
+  transition: all .4s;
+}
+
+.eks .dots button.active {
+  width: 34px;
+  background: var(--acc);
+}
+
+/* Gift ribbon disabled state */
+.eks .bow:disabled {
+  cursor: default;
+}
+
+/* Existing CSS ke saath scene headings */
+.eks .stage>h2 {
+  font-family: var(--disp);
+}
+
+/* Gift tap counter */
+.eks .stage .sm {
+  font-size: .88rem;
+  min-height: 1.3em;
+}
+
+/* Animated Gift Box */
+.eks .eks-gift {
+  position: relative;
+  display: block;
+  width: 210px;
+  height: 190px;
+  margin: 35px auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  filter: none;
+  animation: giftFloat 2.5s ease-in-out infinite;
+  overflow: visible;
+}
+
+.eks .gift-base {
+  position: absolute;
+  width: 190px;
+  height: 105px;
+  left: 10px;
+  bottom: 5px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(135deg, #e86d65, #bd4c4b);
+  box-shadow: 0 18px 35px rgba(100, 35, 30, 0.2);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.eks .gift-base-ribbon {
+  position: absolute;
+  left: 44%;
+  width: 28px;
+  height: 100%;
+  background: linear-gradient(90deg, #ffe9a8, #fff4d0, #e9c46a);
+}
+
+.eks .gift-lid {
+  position: absolute;
+  width: 210px;
+  height: 42px;
+  left: 0;
+  bottom: 103px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(135deg, #f27d70, #bd4c4b);
+  box-shadow: 0 8px 15px rgba(100, 35, 30, 0.15);
+  z-index: 4;
+  transform-origin: left bottom;
+  transition: transform 0.7s cubic-bezier(.2, .8, .2, 1);
+}
+
+.eks .gift-lid-ribbon {
+  position: absolute;
+  left: 44%;
+  width: 28px;
+  height: 100%;
+  background: linear-gradient(90deg, #ffe9a8, #fff4d0, #e9c46a);
+}
+
+.eks .gift-bow {
+  position: absolute;
+  width: 80px;
+  height: 35px;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  transition: transform .4s ease, opacity .4s ease;
+}
+
+.eks .gift-bow i,
+.eks .gift-bow b {
+  position: absolute;
+  width: 37px;
+  height: 25px;
+  border: 8px solid #f7d98b;
+  border-radius: 50% 50% 10% 50%;
+}
+
+.eks .gift-bow i {
+  left: 3px;
+  transform: rotate(25deg);
+}
+
+.eks .gift-bow b {
+  right: 3px;
+  transform: rotate(65deg) scaleX(-1);
+}
+
+.eks .gift-glow {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  left: -15px;
+  top: -35px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 230, 160, .8), transparent 68%);
+  opacity: 0;
+  transform: scale(.5);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Gift floating */
+@keyframes giftFloat {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Ribbon tug on every click */
+.eks .eks-gift.tap-1 .gift-bow {
+  transform: translateX(-50%) rotate(-18deg);
+}
+
+.eks .eks-gift.tap-2 .gift-bow {
+  transform: translateX(-50%) rotate(22deg) scale(1.15);
+}
+
+.eks .eks-gift.shake .gift-base {
+  animation: giftShake .38s ease;
+}
+
+@keyframes giftShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-7px) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateX(7px) rotate(2deg);
+  }
+
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+/* Box opens on third click */
+.eks .eks-gift.opened {
+  animation: none;
+}
+
+.eks .eks-gift.opened .gift-lid {
+  transform: translate(-12px, -105px) rotate(-28deg);
+}
+
+.eks .eks-gift.opened .gift-bow {
+  opacity: 0;
+  transform: translate(-50%, -80px) rotate(160deg) scale(.2);
+}
+
+.eks .eks-gift.opened .gift-glow {
+  opacity: 1;
+  transform: scale(1);
+  animation: giftGlow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes giftGlow {
+  from {
+    opacity: .55;
+    transform: scale(.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Personalized message card after opening */
+.eks .eks-note {
+  position: relative;
+  z-index: 5;
+  max-width: 440px;
+  padding: 22px 25px;
+  border-radius: 18px;
+  background: #fffaf6;
+  color: #5b1636;
+  box-shadow: 0 18px 45px rgba(90, 25, 50, .18);
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.7;
+  animation: eksAppear .8s ease both;
+}
+
+@media (max-width: 600px) {
+  .eks .eks-gift {
+    transform: scale(.85);
+    margin: 20px auto;
+  }
+
+  .eks .eks-note {
+    font-size: 16px;
+    padding: 18px;
+  }
+}
+
+/* Teddy hidden inside gift box */
+.eks .gift-teddy {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 12px;
+  font-size: 140px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 65%) scale(.55);
+  transform-origin: center bottom;
+  filter: saturate(1.35) contrast(1.08) drop-shadow(0 12px 12px rgba(70, 25, 35, .22));
+}
+
+/* Keep the opened gift fully visible even when disabled */
+.eks .eks-gift:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Slow and smooth teddy reveal */
+.eks .eks-gift.opened .gift-teddy {
+  animation:
+    teddyReveal 3.2s cubic-bezier(.25, .1, .25, 1) forwards,
+    teddyIdle 2.8s ease-in-out 3.2s infinite;
+}
+
+@keyframes teddyReveal {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 65%) scale(.45);
+  }
+
+  20% {
+    opacity: .25;
+    transform: translate(-50%, 50%) scale(.6);
+  }
+
+  45% {
+    opacity: .65;
+    transform: translate(-50%, 20%) scale(.8);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -10%) scale(.95);
+  }
+
+  88% {
+    transform: translate(-50%, -40%) scale(1.04);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -35%) scale(1);
+  }
+}
+
+@keyframes teddyIdle {
+
+  0%,
+  100% {
+    transform: translate(-50%, -35%) scale(1);
+  }
+
+  50% {
+    transform: translate(-50%, -42%) scale(1.04);
+  }
+}
+
+/* =================================
+   KAHANI - POLAROID MEMORY CARDS
+================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Caveat:wght@600;700&display=swap');
+
+
+/* Uploaded photo ke upar decorative white effects hide karo */
+.eks .pol .ph:has(img)::before,
+.eks .pol .ph:has(img)::after {
+  display: none !important;
+}
+
+/* Photo ko poore frame mein clear rakho */
+.eks .pol .ph img {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 10;
+}
+
+.eks .eb {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: .65;
+}
+
+.eks .story-title {
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(48px, 8vw, 76px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--acc);
+  margin: 0;
+}
+
+.eks .sub {
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: .8;
+  text-align: center;
+}
+
+.eks .stack {
+  position: relative;
+  width: min(300px, 76vw, 38vh);
+  aspect-ratio: .8;
+  margin: 12px 0;
+  touch-action: pan-y;
+}
+
+.eks .pol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 11px 0;
+  background: #fffdf8;
+  border-radius: 5px;
+  box-shadow: 0 18px 35px rgba(60, 10, 30, .22);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+  transition:
+    transform .45s cubic-bezier(.3, 1.2, .5, 1),
+    opacity .45s ease;
+}
+
+.eks .pol .ph {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(170deg, var(--c1), var(--c2));
+}
+
+.eks .pol .ph::before {
+  content: '';
+  position: absolute;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .8);
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 34px #fff;
+}
+
+.eks .pol .ph::after {
+  content: '';
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -42%;
+  height: 72%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .38);
+}
+
+.eks .pol .ph span {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(40, 10, 20, .45);
+}
+
+.eks .pol .ph em {
+  position: absolute;
+  top: 33%;
+  left: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  font-style: normal;
+  color: #ff6f91;
+}
+
+.eks .pol .cap {
+  min-height: 3.4em;
+  padding: 12px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink);
+  font-family: 'Caveat', cursive;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.eks .stack+.sm {
+  font-size: 16px;
+  min-height: 24px;
+}
+
+.eks .endc {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border: 2px dashed var(--ln);
+  border-radius: 12px;
+  background: #fffaf6;
+  color: #5b1636;
+  font-family: 'Caveat', cursive;
+  font-size: 27px;
+  font-weight: 700;
+  animation: eksAppear .6s ease both;
+}
+
+@media (max-width: 600px) {
+  .eks .stack {
+    width: min(270px, 76vw, 36vh);
+  }
+
+  .eks .pol .cap {
+    font-size: 22px;
+  }
+}
+
+/* Scratch card canvas - touch aur mouse scratching support */
+/* 3 raaz - white scratch card */
+.eks .scr {
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+  width: min(310px, 86vw);
+  height: 180px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 18px 36px rgba(60, 10, 30, .2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+
+.eks .scr canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity .8s;
+}
+
+/* Raaz hidden message styling */
+/* Raaz - reference design text */
+.eks .scr .sec {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 4px;
+  font-family: "Caveat", cursive !important;
+  font-size: 1.65rem !important;
+  font-weight: 700 !important;
+  font-style: italic;
+  line-height: 1.4;
+  color: #5b1636 !important;
+  text-align: center;
+}
+
+
+
+/* =====================================
+   GULAAB - ANIMATED ROSE
+===================================== */
+
+.eks .eks-stage>button.rose:not(.eks-gift):not(.eks-box):not(.eks-secret),
+.eks .stage>button.rose:not(.eks-gift):not(.eks-box):not(.eks-secret) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(240px, 75vw);
+  height: 270px;
+  margin: 12px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  filter: none;
+  overflow: visible;
+  animation: roseFloat 3s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eks .rose svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Rose stem */
+.eks .rose svg>path:first-child {
+  stroke: #3f965b;
+  stroke-width: 5;
+}
+
+/* Rose petals */
+.eks .rose .ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity .5s ease;
+}
+
+.eks .rose .ring.on {
+  opacity: 1;
+}
+
+.eks .rose .pt {
+  fill: #e83d78;
+  stroke: #c92d65;
+  stroke-width: .8;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Outer petals */
+.eks .rose .r0 .pt {
+  fill: #ed719b;
+}
+
+/* Middle petals */
+.eks .rose .r1 .pt {
+  fill: #e84b82;
+}
+
+/* Inner petals */
+.eks .rose .r2 .pt {
+  fill: #cf2866;
+}
+
+/* Rose center */
+.eks .rose .core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.eks .rose .core.tapping {
+  animation: roseCorePop .45s ease;
+}
+
+/* Message card */
+.eks .mc {
+  width: min(440px, 90%);
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 24px;
+  margin: 8px auto 15px;
+  border: 1px solid rgba(150, 60, 95, .2);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .62);
+  color: #651b3e;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(22px, 3vw, 27px);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(100, 30, 60, .07);
+}
+
+.eks .mc.pop {
+  animation: roseMessageIn .45s ease both;
+}
+
+@keyframes roseFloat {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes roseCorePop {
+  0% {
+    transform: scale(.7);
+  }
+
+  65% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes roseMessageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .eks .rose {
+    width: min(210px, 70vw);
+    height: 235px;
+    margin: 8px auto;
+  }
+
+  .eks .mc {
+    min-height: 72px;
+    padding: 15px 18px;
+    font-size: 23px;
+  }
+}
+
+
+/* =========================================
+   GULAAB - PROGRESSIVE ROSE BLOOM ANIMATION
+========================================= */
+
+.eks .rose-bloom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(250px, 76vw);
+  height: 280px;
+  margin: 12px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  overflow: visible;
+  animation: roseGentleFloat 3.5s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eks .rose-bloom:hover {
+  transform: none !important;
+}
+
+.eks .rose-bloom svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.eks .rose-stem {
+  transform-origin: bottom center;
+  animation: roseStemGrow .8s ease both;
+}
+
+.eks .rose-leaves {
+  transform-origin: 100px 200px;
+  animation: roseLeavesGrow .9s .15s ease both;
+}
+
+.eks .rose-petal-layer {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(.08);
+  pointer-events: none;
+}
+
+.eks .rose-petal-layer.open {
+  opacity: 1;
+  animation: rosePetalBloom .75s cubic-bezier(.18, .85, .25, 1.2) both;
+}
+
+.eks .rose-petal {
+  fill: url(#rosePetalGradient);
+  stroke: color-mix(in srgb, var(--acc) 75%, #7d173d);
+  stroke-width: .8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 3px rgba(100, 20, 50, .13));
+}
+
+.eks .layer-0 .rose-petal {
+  fill: color-mix(in srgb, var(--acc) 82%, white);
+}
+
+.eks .layer-1 .rose-petal {
+  fill: var(--acc);
+}
+
+.eks .layer-2 .rose-petal {
+  fill: color-mix(in srgb, var(--acc) 86%, #8c1746);
+}
+
+.eks .layer-3 .rose-petal {
+  fill: color-mix(in srgb, var(--acc) 72%, #74143e);
+}
+
+.eks .rose-bud {
+  opacity: 1;
+  transform-origin: center;
+  transition: opacity .35s ease, transform .45s ease;
+}
+
+.eks .rose-bud.bud-open {
+  opacity: 0;
+  transform: scale(.35);
+}
+
+.eks .rose-heart {
+  opacity: 0;
+  transform: scale(.3);
+  transform-origin: center;
+  transition: opacity .5s ease, transform .6s cubic-bezier(.2, .9, .3, 1.3);
+}
+
+.eks .rose-heart.visible {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: .15s;
+}
+
+.eks .rose-bloom:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+@keyframes rosePetalBloom {
+  0% {
+    opacity: 0;
+    transform: scale(.08) rotate(-28deg);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.08) rotate(5deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes roseGentleFloat {
+
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes roseStemGrow {
+  from {
+    stroke-dasharray: 180;
+    stroke-dashoffset: 180;
+  }
+
+  to {
+    stroke-dasharray: 180;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes roseLeavesGrow {
+  from {
+    opacity: 0;
+    transform: scale(.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .eks .rose-bloom {
+    width: min(220px, 72vw);
+    height: 250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .eks .rose-bloom,
+  .eks .rose-stem,
+  .eks .rose-leaves,
+  .eks .rose-petal-layer.open {
+    animation: none !important;
+  }
+}
+
+
+
+/* =========================================
+   TAALA - ROMANTIC NUMBER LOCK
+========================================= */
+
+.eks .lock {
+  width: 220px;
+  margin: 30px auto 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  transition: transform .3s ease;
+}
+
+.eks .lock-shackle {
+  width: 105px;
+  height: 85px;
+  border: 13px solid color-mix(in srgb, var(--acc) 65%, #fff);
+  border-bottom: 0;
+  border-radius: 55px 55px 0 0;
+  position: relative;
+  margin-bottom: -5px;
+  transition: transform .65s ease;
+}
+
+.eks .lock-shackle span {
+  position: absolute;
+  width: 12px;
+  height: 30px;
+  background: rgba(255, 255, 255, .5);
+  border-radius: 20px;
+  left: 15px;
+  top: 5px;
+}
+
+.eks .lock-body {
+  width: 190px;
+  min-height: 185px;
+  border-radius: 28px;
+  padding: 20px 15px 15px;
+  background: linear-gradient(145deg,
+      color-mix(in srgb, var(--acc) 78%, white),
+      var(--acc));
+  border: 3px solid rgba(255, 255, 255, .65);
+  box-shadow:
+    0 16px 35px rgba(80, 20, 50, .18),
+    inset 0 3px 10px rgba(255, 255, 255, .35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.eks .lock-keyhole {
+  width: 27px;
+  height: 27px;
+  border: 3px solid rgba(255, 255, 255, .75);
+  border-radius: 50%;
+  position: relative;
+}
+
+.eks .keyhole-dot {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 5px;
+  left: 7px;
+}
+
+.eks .keyhole-stem {
+  position: absolute;
+  width: 6px;
+  height: 10px;
+  background: white;
+  left: 8px;
+  top: 12px;
+  border-radius: 0 0 3px 3px;
+}
+
+.eks .dials {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.eks .dial {
+  width: 38px;
+  height: 92px;
+  padding: 5px 0;
+  border: 1px solid rgba(100, 20, 55, .18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .9);
+  color: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(70, 20, 45, .12);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.eks .dial:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.eks .dial-arrow {
+  font-size: 9px;
+  color: var(--acc);
+}
+
+.eks .dial-number {
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.eks .lock-label {
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.eks .lock-hint,
+.eks .lock-reveal {
+  width: min(420px, 90%);
+  margin: 10px auto;
+  padding: 13px 18px;
+  border: 1px solid var(--ln);
+  border-radius: 17px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+}
+
+.eks .lock-hint span {
+  color: var(--acc);
+  font-weight: 800;
+}
+
+.eks .lock-hint p {
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+
+.eks .lock-reveal {
+  font-weight: 800;
+}
+
+.eks .lock-unlock-btn,
+.eks .lock-answer-btn {
+  display: block;
+  width: min(250px, 85%);
+  margin: 9px auto;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--acc);
+  color: white;
+  font-weight: 800;
+  box-shadow: 0 7px 20px rgba(100, 20, 55, .13);
+}
+
+.eks .lock-answer-btn {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--ln);
+  box-shadow: none;
+}
+
+.eks .lock-unlock-btn:disabled,
+.eks .lock-answer-btn:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.eks .lock-error,
+.eks .lock-success {
+  margin: 10px auto;
+  color: var(--ink);
+  text-align: center;
+  font-weight: 700;
+}
+
+.eks .lock.wrong {
+  animation: lockShake .4s ease;
+}
+
+.eks .lock.unlocked .lock-shackle {
+  transform: translate(35px, -18px) rotate(25deg);
+}
+
+.eks .lock.unlocked .lock-body {
+  animation: lockOpenGlow .8s ease;
+}
+
+@keyframes lockShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+@keyframes lockOpenGlow {
+  0% {
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 40px color-mix(in srgb, var(--acc) 65%, white);
+  }
+
+  100% {
+    box-shadow: 0 16px 35px rgba(80, 20, 50, .18);
+  }
+}
+
+@media (max-width: 600px) {
+  .eks .lock {
+    margin-top: 20px;
+  }
+}
+
+
+/* =========================================
+   TAALA - GOLDEN COMBINATION LOCK
+========================================= */
+
+.eks .lock-title {
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(42px, 7vw, 64px);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 4px 0 22px;
+  background: linear-gradient(100deg, #c58a37, #e32f70, #d66b83);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.eks .lock-subtitle {
+  margin: 0 auto 16px;
+}
+
+.eks .combination-lock {
+  width: 285px;
+  max-width: 90%;
+  margin: 0 auto 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  transition: transform .3s ease;
+}
+
+.eks .combination-shackle {
+  width: 148px;
+  height: 102px;
+  border: 20px solid #a98543;
+  border-bottom: 0;
+  border-radius: 85px 85px 0 0;
+  margin-bottom: -2px;
+  position: relative;
+  transition: transform .6s ease;
+}
+
+.eks .combination-body {
+  width: 285px;
+  min-height: 250px;
+  padding: 20px 18px 14px;
+  border-radius: 34px;
+  background: linear-gradient(140deg, #dfbd7e, #c9993d);
+  box-shadow: 0 20px 35px rgba(100, 70, 35, .2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  position: relative;
+  z-index: 1;
+}
+
+.eks .combination-dials {
+  display: flex;
+  justify-content: center;
+  gap: 13px;
+}
+
+.eks .combination-dial {
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.eks .dial-control {
+  width: 58px;
+  height: 37px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: #f0d9ad;
+  color: #62421b;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: none;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.eks .dial-control:not(:disabled):hover {
+  background: #fff0d2;
+  transform: scale(1.05);
+}
+
+.eks .dial-window {
+  width: 62px;
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: #fffdf9;
+  color: #3d2117;
+  font-size: 38px;
+  font-weight: 800;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .08);
+  font-variant-numeric: tabular-nums;
+}
+
+.eks .combination-heart {
+  color: #63471e;
+  font-size: 21px;
+  line-height: 1;
+  margin-top: 3px;
+}
+
+.eks .combination-hint {
+  margin: 14px auto 10px;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.eks .combination-reveal {
+  display: block;
+  margin: 8px auto 12px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: underline;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.eks .combination-reveal:not(:disabled):hover {
+  transform: none;
+  opacity: .75;
+}
+
+.eks .combination-reveal:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.eks .combination-answer,
+.eks .combination-error,
+.eks .combination-success {
+  margin: 8px auto;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.eks .combination-lock.is-wrong {
+  animation: combinationShake .4s ease;
+}
+
+.eks .combination-lock.is-unlocked .combination-shackle {
+  transform: translate(30px, -12px) rotate(25deg);
+}
+
+.eks .combination-lock.is-unlocked .combination-body {
+  animation: combinationGlow .8s ease;
+}
+
+@keyframes combinationShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25%,
+  75% {
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes combinationGlow {
+  50% {
+    box-shadow: 0 0 38px rgba(255, 210, 110, .8);
+  }
+}
+
+@media (max-width: 600px) {
+  .eks .combination-lock {
+    transform: scale(.92);
+    transform-origin: top center;
+    margin-bottom: 0;
+  }
+
+  .eks .lock-title {
+    font-size: 46px;
+  }
+}
+
+/* =========================================
+   TAALA - VISIBLE UNLOCK ANIMATION
+========================================= */
+
+.eks .combination-shackle {
+  transform-origin: 18px 90%;
+  transition: transform .9s cubic-bezier(.2, .8, .3, 1);
+}
+
+.eks .combination-lock.is-unlocked .combination-shackle {
+  transform: translate(48px, -48px) rotate(38deg);
+}
+
+.eks .combination-body {
+  transition: transform .7s ease, box-shadow .7s ease;
+}
+
+.eks .combination-lock.is-unlocked .combination-body {
+  animation: goldenLockOpen .9s ease both;
+}
+
+.eks .combination-lock.is-unlocked .combination-heart {
+  animation: unlockedHeart 1s ease both;
+}
+
+.eks .combination-lock.is-unlocked .combination-heart::after {
+  content: "UNLOCKED";
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-align: center;
+  color: #fff8e8;
+  font-weight: 800;
+}
+
+@keyframes goldenLockOpen {
+  0% {
+    transform: scale(1) rotate(0);
+    box-shadow: 0 20px 35px rgba(100, 70, 35, .2);
+  }
+
+  35% {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 0 0 45px rgba(255, 210, 110, .85);
+  }
+
+  65% {
+    transform: scale(1.03) rotate(2deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+    box-shadow: 0 20px 35px rgba(100, 70, 35, .2);
+  }
+}
+
+@keyframes unlockedHeart {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.8);
+  }
+
+  65% {
+    transform: scale(.85);
+  }
+
+  100% {
+    transform: scale(1.2);
+  }
+}
+
+
+
+/* =========================================
+   TAALA - GOLDEN LOCK VISIBILITY FIX
+========================================= */
+
+.combination-lock {
+  width: 285px !important;
+  max-width: 90%;
+  margin: 25px auto 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  position: relative;
+  overflow: visible !important;
+}
+
+.combination-shackle {
+  display: block !important;
+  width: 148px !important;
+  height: 102px !important;
+  flex-shrink: 0;
+  border: 20px solid #a98543 !important;
+  border-bottom: 0 !important;
+  border-radius: 85px 85px 0 0 !important;
+  margin-bottom: -2px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  position: relative;
+  z-index: 0;
+  transition: transform .9s ease;
+}
+
+.combination-body {
+  display: flex !important;
+  width: 285px !important;
+  min-height: 250px !important;
+  box-sizing: border-box;
+  padding: 20px 18px 14px !important;
+  border: 0 !important;
+  border-radius: 34px !important;
+  background: linear-gradient(140deg, #dfbd7e, #c9993d) !important;
+  box-shadow: 0 20px 35px rgba(100, 70, 35, .2) !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 15px !important;
+  position: relative;
+  z-index: 1;
+}
+
+.combination-dials {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 13px !important;
+}
+
+.combination-dial {
+  width: 62px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.combination-dial .dial-control {
+  width: 58px !important;
+  height: 37px !important;
+  min-height: 37px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: #f0d9ad !important;
+  color: #62421b !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+.combination-dial .dial-window {
+  width: 62px !important;
+  height: 75px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 15px !important;
+  background: #fffdf9 !important;
+  color: #3d2117 !important;
+  font-size: 38px !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .08) !important;
+}
+
+.combination-heart {
+  color: #63471e !important;
+  font-size: 21px !important;
+  line-height: 1;
+  margin-top: 3px;
+}
+
+.combination-lock.is-unlocked .combination-shackle {
+  transform: translate(48px, -48px) rotate(38deg);
+}
+
+.combination-lock.is-unlocked .combination-body {
+  animation: combinationGoldenOpen .9s ease both;
+}
+
+.combination-lock.is-wrong {
+  animation: combinationShake .4s ease;
+}
+
+.combination-hint {
+  margin: 14px auto 10px !important;
+  text-align: center;
+}
+
+.combination-reveal {
+  display: block !important;
+  margin: 8px auto 12px !important;
+  padding: 4px 10px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  text-decoration: underline;
+}
+
+@keyframes combinationGoldenOpen {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 0 0 45px rgba(255, 210, 110, .85);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes combinationShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25%,
+  75% {
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@media(max-width:600px) {
+  .combination-lock {
+    transform: scale(.92);
+    transform-origin: top center;
+  }
+}
+
+/* Laptop screen par combination lock ka size chhota karne ke liye */
+@media (min-width: 768px) {
+  .eks .combination-lock {
+    transform: scale(0.85);
+    transform-origin: top center;
+    margin-bottom: -30px;
+  }
+}
+
+
+/* =========================================
+   6. VAADE - PROMISES SCENE
+========================================= */
+
+.eks .promises-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  position: relative;
+  margin-top: -35px;
+  isolation: isolate;
+}
+
+.eks .promises-screen::before,
+.eks .promises-screen::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: 13px;
+  height: 22px;
+  border-radius: 80% 20% 80% 20%;
+  background: rgba(255, 112, 157, 0.2);
+  transform: rotate(-35deg);
+  box-shadow:
+    155px 115px 0 rgba(255, 112, 157, 0.22),
+    -125px 210px 0 rgba(255, 112, 157, 0.18);
+}
+
+.eks .promises-screen::before {
+  top: 12px;
+  left: 12%;
+}
+
+.eks .promises-screen::after {
+  right: 12%;
+  bottom: 5px;
+  transform: rotate(35deg);
+  opacity: 0.7;
+}
+
+.eks .promises-screen .eb {
+  color: var(--ink);
+  font-size: 0.75rem;
+  letter-spacing: 0.26em;
+  font-weight: 700;
+}
+
+.eks .promises-screen h2 {
+  font-size: clamp(3.2rem, 11vw, 4.4rem);
+  line-height: 1.15;
+}
+
+.eks .promises-screen .sub {
+  font-size: 1.05rem;
+  margin-top: 2px;
+  max-width: 34ch;
+}
+
+.eks .diyas {
+  width: min(100%, 440px);
+  max-width: 440px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.5vw, 18px);
+  padding: 78px 4px 8px;
+  margin-top: 0;
+}
+
+.eks .diya {
+  flex: 0 1 70px;
+  width: 70px;
+  min-width: 0;
+  height: 70px;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eks .diya .bw {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 34px;
+  border-radius: 5px 5px 50% 50% / 5px 5px 100% 100%;
+  background: linear-gradient(180deg, #e99a5d, #c35b27 75%, #a7471e);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.22),
+    0 9px 15px rgba(100, 43, 20, 0.2);
+}
+
+.eks .diya .bw::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 5px;
+  right: 5px;
+  height: 11px;
+  border-radius: 50%;
+  background: #783515;
+}
+
+.eks .diya .bw::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 4px;
+  height: 13px;
+  margin-left: -2px;
+  border-radius: 3px;
+  background: #4a2817;
+}
+
+.eks .diya .fl {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 39px;
+  width: 19px;
+  height: 29px;
+  margin-left: -9.5px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(circle at 50% 75%,
+      #fffbd5 5%,
+      #ffda65 38%,
+      #ff9b36 70%,
+      #ff672e 100%);
+  transform: scale(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.eks .diya.on .fl {
+  transform: scale(1);
+  animation: eks-flick 1.1s ease-in-out infinite alternate;
+  box-shadow: 0 0 26px 10px rgba(255, 180, 60, 0.5);
+}
+
+.eks .diya:disabled {
+  cursor: default;
+}
+
+.eks .diya:not(.on):hover .bw {
+  filter: brightness(1.08);
+}
+
+.eks .promises-message {
+  width: min(100%, 440px);
+  min-height: 96px;
+  padding: 18px 22px;
+  border-radius: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(91, 22, 54, 0.17);
+  color: var(--ink);
+  font: 700 1.55rem/1.25 var(--hand);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.eks .promises-message.pop {
+  animation: eks-rise 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@media (max-width: 480px) {
+  .eks .promises-screen {
+    gap: 12px;
+    margin-top: -25px;
+  }
+
+  .eks .promises-screen h2 {
+    font-size: clamp(3rem, 13vw, 3.7rem);
+  }
+
+  .eks .promises-screen .sub {
+    font-size: 0.95rem;
+  }
+
+  .eks .diyas {
+    gap: 10px;
+    padding-top: 70px;
+  }
+
+  .eks .diya {
+    flex-basis: 56px;
+    height: 64px;
+  }
+
+  .eks .promises-message {
+    min-height: 88px;
+    padding: 14px 16px;
+    font-size: 1.4rem;
+  }
+}
+
+/* Vaade: lit diya aur flame ko clear rakho */
+.eks .diya,
+.eks .diya.on,
+.eks .diya .bw,
+.eks .diya .fl {
+  filter: none !important;
+}
+
+.eks .diya.on .fl {
+  box-shadow: none !important;
+}
+
+/* Vaade: diya aur flame hamesha sharp aur fully visible rahein */
+.eks .diya.on,
+.eks .diya.on .bw,
+.eks .diya.on .bw::before,
+.eks .diya.on .bw::after,
+.eks .diya.on .fl {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.eks .diya.on .fl {
+  box-shadow: none !important;
+  animation: eks-flick-clear 1.1s ease-in-out infinite alternate !important;
+}
+
+@keyframes eks-flick-clear {
+  from {
+    transform: scale(1) rotate(-2deg);
+  }
+
+  to {
+    transform: scale(1.04) rotate(2deg);
+  }
+}
+
+/*final*/
+
+/* =====================================
+   QUESTION SCREEN - EK SAWAAL
+   Responsive Desktop / Tablet / Mobile
+   ===================================== */
+
+.qs-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px 85px;
+  box-sizing: border-box;
+  isolation: isolate;
+  background: linear-gradient(155deg,
+      var(--bg1),
+      var(--bg2) 48%,
+      var(--bg3));
+  color: var(--ink);
+}
+
+.qs-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 650px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.qs-step {
+  margin-bottom: 10px;
+  color: #a46c80;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+/* Heading */
+
+.qs-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(38px, 6vw, 64px);
+  font-weight: 400;
+  line-height: 1.2;
+  background: linear-gradient(90deg, #d18a35, #e72d70, #d84c65);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.qs-subtitle {
+  margin: 16px 0 38px;
+  color: #81415e;
+  font-size: 16px;
+}
+
+/* Closed Gift Box */
+
+.qs-gift {
+  position: relative;
+  width: 170px;
+  height: 140px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 18px 14px rgba(91, 22, 49, 0.22));
+  transition: transform 0.3s ease;
+}
+
+.qs-gift:hover {
+  transform: translateY(-5px) scale(1.03);
+}
+
+.qs-gift-base,
+.qs-open-base {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 78px;
+  border-radius: 18px 18px 23px 23px;
+  background: linear-gradient(145deg, #a52d58, #65152f);
+  overflow: hidden;
+}
+
+.qs-gift-lid {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  left: 0;
+  width: 100%;
+  height: 58px;
+  border-radius: 19px 19px 13px 13px;
+  background: linear-gradient(145deg, #b33463, #751832);
+  box-shadow: 0 6px 0 #5f142d;
+}
+
+.qs-gift-shine {
+  position: absolute;
+  top: 12px;
+  left: 10%;
+  width: 80%;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse,
+      rgba(255, 120, 170, 0.35),
+      transparent 70%);
+}
+
+/* Open Gift and Ring */
+
+.qs-open-gift {
+  position: relative;
+  width: 180px;
+  height: 155px;
+  flex-shrink: 0;
+  margin: 22px 0 8px;
+  filter: drop-shadow(0 14px 12px rgba(91, 22, 49, 0.18));
+}
+
+.qs-open-lid {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 27px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #a52d58, #65152f);
+}
+
+.qs-open-base {
+  height: 82px;
+  bottom: 0;
+  border-radius: 17px 17px 22px 22px;
+}
+
+.qs-ring {
+  position: absolute;
+  z-index: 3;
+  top: -27px;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  border: 7px solid #d9aa42;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.qs-diamond {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #fff, #a9e3ff);
+  box-shadow: 0 0 15px #fff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Question */
+
+.qs-question {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 0 22px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  color: #fff0f5;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(32px, 5.5vw, 50px);
+  font-weight: 400;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Yes / No Buttons */
+
+.qs-button-area {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  min-height: 110px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.qs-yes,
+.qs-no {
+  min-width: 112px;
+  min-height: 52px;
+  padding: 12px 22px;
+  border-radius: 35px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.qs-yes {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(120deg, #e52d70, #d65b5b);
+  box-shadow: 0 9px 20px rgba(209, 53, 103, 0.2);
+}
+
+.qs-yes:hover {
+  transform: translateY(-3px);
+}
+
+.qs-no {
+  border: 1px solid #e7cbd5;
+  color: #68213f;
+  background: #fff0f3;
+}
+
+.qs-no:hover {
+  transform: scale(1.03);
+}
+
+.qs-no-moving {
+  position: absolute;
+  z-index: 5;
+  max-width: 80%;
+  white-space: normal;
+}
+
+/* Final Yes Screen */
+
+.qs-success {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.qs-final-message {
+  width: 100%;
+  max-width: 500px;
+  margin: 30px auto 38px;
+  padding: 0 10px;
+  box-sizing: border-box;
+
+  /* Better text readability */
+  color: #fff0f5;
+  font-family: "Caveat", cursive;
+  font-size: clamp(23px, 3.5vw, 29px);
+  font-weight: 700;
+  line-height: 1.5;
+
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+
+  overflow-wrap: anywhere;
+}
+.qs-signature {
+  margin-bottom: 16px;
+  color: #fff0f5;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(28px, 5vw, 36px);
+}
+
+.qs-date-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 17px;
+  border: 2px solid #e84c83;
+  border-radius: 11px;
+  color: #fff0f5;
+  outline: 1px solid rgba(232, 76, 131, 0.6);
+  outline-offset: -5px;
+  transform: rotate(-5deg);
+}
+
+.qs-date-stamp span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.qs-date-stamp strong {
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.qs-hearts {
+  margin-top: 25px;
+  color: #fff0f5;
+  font-size: 23px;
+  animation: qs-heartbeat 1.2s infinite;
+}
+
+@keyframes qs-heartbeat {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* Back Button */
+
+.qs-back {
+  position: absolute;
+  z-index: 5;
+  bottom: 8px;
+  left: 50%;
+  width: min(225px, calc(100% - 40px));
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 1px solid #e5cbd5;
+  border-radius: 35px;
+  background: rgba(255, 247, 250, 0.85);
+  color: #fff0f5;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.qs-back:hover {
+  background: #fff;
+}
+
+/* Floating Rose Petals */
+
+.qs-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.qs-petal {
+  position: absolute;
+  width: 13px;
+  height: 21px;
+  border-radius: 50%;
+  background: rgba(245, 105, 153, 0.28);
+  transform: rotate(-35deg);
+  animation: qs-float 7s ease-in-out infinite alternate;
+}
+
+.qs-petal:nth-child(3n) {
+  width: 10px;
+  height: 17px;
+  background: rgba(255, 170, 160, 0.25);
+}
+
+.petal-1 {
+  left: 8%;
+  top: 25%;
+}
+
+.petal-2 {
+  left: 20%;
+  top: 55%;
+  animation-delay: 1s;
+}
+
+.petal-3 {
+  left: 75%;
+  top: 30%;
+  animation-delay: 2s;
+}
+
+.petal-4 {
+  left: 88%;
+  top: 65%;
+  animation-delay: 1.5s;
+}
+
+.petal-5 {
+  left: 48%;
+  top: 82%;
+  animation-delay: 3s;
+}
+
+.petal-6 {
+  left: 60%;
+  top: 12%;
+  animation-delay: 2.5s;
+}
+
+.petal-7 {
+  left: 4%;
+  top: 75%;
+  animation-delay: 1.2s;
+}
+
+.petal-8 {
+  left: 92%;
+  top: 20%;
+  animation-delay: 3.5s;
+}
+
+.petal-9 {
+  left: 35%;
+  top: 40%;
+  animation-delay: 2s;
+}
+
+.petal-10 {
+  left: 68%;
+  top: 72%;
+  animation-delay: 1.8s;
+}
+
+.petal-11 {
+  left: 15%;
+  top: 8%;
+  animation-delay: 3s;
+}
+
+.petal-12 {
+  left: 82%;
+  top: 88%;
+  animation-delay: 2.2s;
+}
+
+.petal-13 {
+  left: 42%;
+  top: 15%;
+  animation-delay: 1.5s;
+}
+
+.petal-14 {
+  left: 55%;
+  top: 58%;
+  animation-delay: 3.2s;
+}
+
+@keyframes qs-float {
+  from {
+    transform: translateY(-10px) rotate(-35deg);
+  }
+
+  to {
+    transform: translateY(18px) rotate(35deg);
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+  .qs-screen {
+    padding: 28px 15px 80px;
+  }
+
+  .qs-content {
+    max-width: 540px;
+  }
+
+  .qs-title {
+    font-size: clamp(38px, 8vw, 55px);
+  }
+
+  .qs-open-gift {
+    width: 165px;
+    height: 145px;
+  }
+
+  .qs-question {
+    font-size: clamp(32px, 6vw, 44px);
+  }
+
+  .qs-final-message {
+    margin-top: 25px;
+    margin-bottom: 32px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .qs-screen {
+    padding: 25px 13px 78px;
+  }
+
+  .qs-step {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    margin-bottom: 12px;
+  }
+
+  .qs-title {
+    font-size: clamp(36px, 10vw, 46px);
+    line-height: 1.25;
+  }
+
+  .qs-subtitle {
+    font-size: 14px;
+    margin: 14px 0 35px;
+  }
+
+  .qs-gift {
+    width: 145px;
+    height: 125px;
+  }
+
+  .qs-gift-base {
+    height: 70px;
+  }
+
+  .qs-gift-lid {
+    height: 51px;
+  }
+
+  .qs-open-gift {
+    width: 155px;
+    height: 140px;
+    margin: 20px 0 8px;
+  }
+
+  .qs-open-base {
+    height: 75px;
+  }
+
+  .qs-question {
+    font-size: clamp(29px, 8vw, 38px);
+    line-height: 1.35;
+    margin-bottom: 20px;
+  }
+
+  .qs-button-area {
+    max-width: 330px;
+    min-height: 100px;
+    gap: 10px;
+  }
+
+  .qs-yes,
+  .qs-no {
+    min-width: 100px;
+    min-height: 46px;
+    padding: 10px 17px;
+    font-size: 14px;
+  }
+
+  .qs-final-message {
+    font-size: 22px;
+    margin: 25px auto 30px;
+  }
+
+  .qs-signature {
+    font-size: 30px;
+  }
+
+  .qs-date-stamp {
+    padding: 9px 14px;
+  }
+
+  .qs-date-stamp span {
+    font-size: 10px;
+  }
+
+  .qs-date-stamp strong {
+    font-size: 16px;
+  }
+
+  .qs-back {
+    min-height: 46px;
+    font-size: 14px;
+  }
+}
+
+/* Very Small Mobile */
+
+@media (max-width: 360px) {
+  .qs-screen {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .qs-title {
+    font-size: 34px;
+  }
+
+  .qs-open-gift {
+    width: 140px;
+    height: 130px;
+  }
+
+  .qs-question {
+    font-size: 28px;
+  }
+
+  .qs-yes,
+  .qs-no {
+    min-width: 90px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
+
+/* Short-height screens */
+
+@media (max-height: 650px) and (min-width: 481px) {
+  .qs-screen {
+    padding-top: 18px;
+    padding-bottom: 72px;
+  }
+
+  .qs-subtitle {
+    margin: 10px 0 20px;
+  }
+
+  .qs-open-gift {
+    margin-top: 12px;
+    margin-bottom: 4px;
+    transform: scale(0.88);
+  }
+
+  .qs-question {
+    margin-bottom: 14px;
+  }
+
+  .qs-final-message {
+    margin-top: 18px;
+    margin-bottom: 24px;
+  }
+}
+
+
+/* =====================================
+   FINAL QUESTION SCREEN FIX
+   Add at the END of EkSawaal.css
+   ===================================== */
+
+/* Parent template ke andar fit karo */
+.qs-screen {
+  width: 100%;
+  height: 100%;
+  min-height: clamp(440px, 68svh, 650px);
+  padding: 24px 16px 20px;
+  overflow: hidden;
+  background: linear-gradient(155deg,
+      var(--bg1),
+      var(--bg2) 48%,
+      var(--bg3));
+}
+
+/* Parent already shows 7/7 progress */
+.qs-step {
+  display: none;
+}
+
+.qs-content {
+  max-width: 620px;
+  gap: 0;
+}
+
+/* Duplicate back button hide: parent has navigation */
+.qs-back {
+  display: none;
+}
+
+/* Smaller, smoother script heading */
+.qs-title {
+  font-family: "Great Vibes", "Segoe Script", cursive;
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 8px;
+  animation: qs-title-enter 0.8s ease both;
+}
+
+/* Subtitle */
+.qs-subtitle {
+  font-size: 15px;
+  margin: 10px 0 28px;
+}
+
+/* Closed gift */
+.qs-gift {
+  width: 155px;
+  height: 125px;
+  margin-top: 5px;
+  animation: qs-gift-enter 0.8s ease both;
+}
+
+.qs-gift-base {
+  height: 72px;
+}
+
+.qs-gift-lid {
+  height: 54px;
+}
+
+.qs-gift:hover {
+  transform: translateY(-4px);
+}
+
+.qs-gift:active {
+  transform: scale(0.96);
+}
+
+/* Open gift */
+.qs-open-gift {
+  width: 165px;
+  height: 145px;
+  margin: 15px 0 5px;
+  animation: qs-gift-enter 0.75s ease both;
+}
+
+.qs-open-lid {
+  animation: qs-lid-enter 0.8s ease both;
+}
+
+.qs-ring {
+  animation: qs-ring-enter 1s 0.25s ease both;
+}
+
+.qs-diamond {
+  animation: qs-diamond-glow 2s ease-in-out infinite alternate;
+}
+
+/* Question text */
+.qs-question {
+  max-width: 540px;
+  font-family: "Great Vibes", "Segoe Script", cursive;
+  font-size: clamp(28px, 4.5vw, 43px);
+  line-height: 1.25;
+  margin: 4px 0 18px;
+  animation: qs-title-enter 0.8s 0.15s ease both;
+}
+
+/* Buttons */
+.qs-button-area {
+  max-width: 340px;
+  min-height: 75px;
+  gap: 12px;
+  animation: qs-title-enter 0.7s 0.3s ease both;
+}
+
+.qs-yes,
+.qs-no {
+  min-width: 105px;
+  min-height: 48px;
+  padding: 10px 20px;
+  font-size: 15px;
+}
+
+/* Final message */
+.qs-final-message {
+  max-width: 470px;
+  margin: 24px auto 32px;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: clamp(21px, 3vw, 27px);
+  line-height: 1.35;
+}
+
+.qs-signature {
+  font-size: clamp(28px, 4vw, 35px);
+}
+
+.qs-date-stamp {
+  padding: 9px 16px;
+}
+
+.qs-success {
+  animation: qs-success-enter 1s ease both;
+}
+
+/* Smooth animations */
+@keyframes qs-title-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes qs-gift-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes qs-lid-enter {
+  0% {
+    transform: translateY(0);
+  }
+
+  45% {
+    transform: translateY(-13px) rotate(-5deg);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes qs-ring-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes qs-diamond-glow {
+  from {
+    box-shadow: 0 0 8px #fff;
+  }
+
+  to {
+    box-shadow: 0 0 22px #fff, 0 0 30px #a9e3ff;
+  }
+}
+
+@keyframes qs-success-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .qs-screen {
+    min-height: clamp(420px, 65svh, 600px);
+    padding: 22px 13px 18px;
+  }
+
+  .qs-title {
+    font-size: clamp(32px, 7vw, 46px);
+  }
+
+  .qs-question {
+    font-size: clamp(27px, 5.5vw, 38px);
+  }
+
+  .qs-open-gift {
+    width: 150px;
+    height: 135px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .qs-screen {
+    min-height: 460px;
+    padding: 20px 12px 18px;
+  }
+
+  .qs-title {
+    font-size: clamp(31px, 9vw, 42px);
+  }
+
+  .qs-subtitle {
+    font-size: 14px;
+    margin: 10px 0 28px;
+  }
+
+  .qs-gift {
+    width: 135px;
+    height: 115px;
+  }
+
+  .qs-gift-base {
+    height: 66px;
+  }
+
+  .qs-gift-lid {
+    height: 49px;
+  }
+
+  .qs-open-gift {
+    width: 140px;
+    height: 125px;
+    margin: 15px 0 5px;
+  }
+
+  .qs-open-base {
+    height: 70px;
+  }
+
+  .qs-question {
+    font-size: clamp(26px, 8vw, 34px);
+    margin: 5px 0 16px;
+  }
+
+  .qs-button-area {
+    min-height: 70px;
+    gap: 9px;
+  }
+
+  .qs-yes,
+  .qs-no {
+    min-width: 95px;
+    min-height: 44px;
+    padding: 9px 15px;
+    font-size: 14px;
+  }
+
+  .qs-final-message {
+    font-size: 21px;
+    margin: 22px auto 28px;
+  }
+
+  .qs-signature {
+    font-size: 29px;
+  }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+
+  .qs-screen *,
+  .qs-screen *::before,
+  .qs-screen *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

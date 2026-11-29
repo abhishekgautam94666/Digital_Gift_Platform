@@ -49,6 +49,11 @@ const MissYou = lazy(
   () => import('./templates/miss-you/MissYou')
 )
 
+// Proposal (Ek Sawaal) Template - Lazy Loading
+const EkSawaal = lazy(
+  () => import('./templates/Proposal/EkSawaal')
+)
+
 const BirthdayMemoryBook = lazy(
   () => import('./templates/birthday/BirthdayMemoryBook')
 )
@@ -128,6 +133,10 @@ function AppLayout() {
     location.pathname === '/miss-you-preview' ||
     location.pathname.startsWith('/miss-you/')
 
+  const isProposalPage =
+    location.pathname === '/proposal-preview' ||
+    location.pathname.startsWith('/proposal/')
+
   const isBirthdayMemoryPage =
     location.pathname === '/birthday-3-preview' ||
     location.pathname.startsWith('/birthday-3/')
@@ -136,7 +145,7 @@ function AppLayout() {
     isAdminPage ||
     isBirthdayPage ||
     isBirthdayMemoryPage ||
-    isAnniversaryPage || isSorryPage || isSorryGardenPage || isMissYouPage
+    isAnniversaryPage || isSorryPage || isSorryGardenPage || isMissYouPage || isProposalPage
 
   return (
     <div className="min-h-screen bg-background text-secondary">
@@ -216,6 +225,18 @@ function AppLayout() {
           <Route
             path="/miss-you/:shareToken"
             element={<MissYou />}
+          />
+
+          {/* Proposal (Ek Sawaal) Template */}
+
+          <Route
+            path="/proposal-preview"
+            element={<EkSawaal />}
+          />
+
+          <Route
+            path="/proposal/:shareToken"
+            element={<EkSawaal />}
           />
 
           {/* Birthday Memory Book */}

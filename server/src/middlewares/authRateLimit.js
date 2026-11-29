@@ -99,7 +99,7 @@ export const resendResetPasswordOtpLimiter = rateLimit({
 // Photo Upload: 5 requests per 15 minutes
 export const uploadPhotosLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

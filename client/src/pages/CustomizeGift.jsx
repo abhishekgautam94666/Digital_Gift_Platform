@@ -11,6 +11,10 @@ import SorryCustomizeFields from '../templates/sorry/components/SorryCustomizeFi
 // Miss You template customization component and default data
 import MissYouCustomizeFields from '../templates/miss-you/components/MissYouCustomizeFields'
 import { defaultMissYouData } from '../templates/miss-you/data/defaultMissYouData'
+
+// Ek Sawaal template customization component and default data
+import EkSawaalCustomizeFields from '../templates/Proposal/components/EkSawaalCustomizeFields'
+import { defaultEkSawaalData } from '../templates/Proposal/data/defaultEkSawaalData'
 // Load Miss You customization styles
 import '../templates/miss-you/MissYou.css'
 
@@ -72,17 +76,14 @@ function CustomizeGift() {
   const isMissYouTemplate =
     giftTemplate?.templateId === 'miss-you'
 
+  // Identify Ek Sawaal proposal template
+  const isProposalTemplate =
+    giftTemplate?.templateId === 'proposal'
+
   // Identify all special templates
   const isSpecialTemplate =
-    isSpecialSorryTemplate || isMissYouTemplate
+    isSpecialSorryTemplate || isMissYouTemplate || isProposalTemplate
 
-  console.log('Template Debug:', {
-    templateId: giftTemplate?.templateId,
-    previewPath: giftTemplate?.previewPath,
-    isSorryTemplate,
-    isSorryGarden,
-    isSpecialSorryTemplate,
-  })
 
   // Initialize Sorry Garden customization data
   useEffect(() => {
@@ -106,35 +107,20 @@ function CustomizeGift() {
     }
   }, [isMissYouTemplate])
 
+  // Initialize Ek Sawaal customization data
+  useEffect(() => {
+    if (isProposalTemplate) {
+      setCustomData((prev) =>
+        Object.keys(prev).length > 0
+          ? prev
+          : structuredClone(defaultEkSawaalData)
+      )
+    }
+  }, [isProposalTemplate])
+
 
   // Create gift and continue to checkout
   const handleContinue = async () => {
-
-    // Validate names according to the selected template
-    // if (isSorryGarden) {
-    //   if (!customData.me?.trim() || !customData.name?.trim()) {
-    //     alert('Please enter sender and recipient name')
-    //     return
-    //   }
-    // } else if (isMissYouTemplate) {
-    //   if (
-    //     !customData.senderName?.trim() ||
-    //     !customData.recipientName?.trim()
-    //   ) {
-    //     alert('Please enter sender and recipient name')
-    //     return
-    //   }
-
-    //   if (!customData.letter?.trim()) {
-    //     alert('Please write your personal letter')
-    //     return
-    //   }
-    // } else {
-    //   if (!yourName.trim() || !recipientName.trim()) {
-    //     alert('Please enter your name and recipient name')
-    //     return
-    //   }
-    // }
 
     // Validate names according to the selected template
     if (isSorryGarden || isSorryTemplate) {
@@ -153,6 +139,11 @@ function CustomizeGift() {
 
       if (!customData.letter?.trim()) {
         alert('Please write your personal letter')
+        return
+      }
+    } else if (isProposalTemplate) {
+      if (!customData.me?.trim() || !customData.name?.trim()) {
+        alert('Please enter sender and recipient name')
         return
       }
     } else {
@@ -181,8 +172,7 @@ function CustomizeGift() {
 
     // Photo validation for normal templates
     if (
-      !isSpecialTemplate &&
-      !isMissYouTemplate &&
+      (!isSpecialTemplate || isProposalTemplate) &&
       (photos.length < 1 || photos.length > 4)
     ) {
       alert('Please upload 1 to 4 photos')
@@ -200,7 +190,8 @@ function CustomizeGift() {
       // Upload photos only for normal templates
       let uploadedPhotos = []
 
-      if (!isSpecialSorryTemplate && photos.length > 0) {
+      // Normal templates aur Proposal template ki photos upload karo
+      if ((!isSpecialTemplate || isProposalTemplate) && photos.length > 0) {
         const formData = new FormData()
 
         photos.forEach((photo) => {
@@ -214,18 +205,17 @@ function CustomizeGift() {
 
         uploadedPhotos = uploadResponse.data.photos
       }
-
       // Create gift
       const giftResponse = await api.post('/api/gifts', {
         // Map sender name according to the selected template
-        yourName: isSorryGarden
+        yourName: isSorryGarden || isProposalTemplate
           ? customData.me.trim()
           : isMissYouTemplate
             ? customData.senderName.trim()
             : yourName.trim(),
 
         // Map recipient name according to the selected template
-        recipientName: isSorryGarden
+        recipientName: isSorryGarden || isProposalTemplate
           ? customData.name.trim()
           : isMissYouTemplate
             ? customData.recipientName.trim()
@@ -234,7 +224,7 @@ function CustomizeGift() {
         // Miss You letter is saved in the existing message field
         message: isMissYouTemplate
           ? customData.letter.trim()
-          : isSpecialSorryTemplate
+          : isSpecialSorryTemplate || isProposalTemplate
             ? ''
             : message.trim(),
 
@@ -263,14 +253,14 @@ function CustomizeGift() {
       navigate('/checkout', {
         state: {
           // Pass sender name to checkout
-          yourName: isSorryGarden
+          yourName: isSorryGarden || isProposalTemplate
             ? customData.me.trim()
             : isMissYouTemplate
               ? customData.senderName.trim()
               : yourName.trim(),
 
           // Pass recipient name to checkout
-          recipientName: isSorryGarden
+          recipientName: isSorryGarden || isProposalTemplate
             ? customData.name.trim()
             : isMissYouTemplate
               ? customData.recipientName.trim()
@@ -278,7 +268,7 @@ function CustomizeGift() {
 
           message: isMissYouTemplate
             ? customData.letter.trim()
-            : isSpecialSorryTemplate
+            : isSpecialSorryTemplate || isProposalTemplate
               ? ''
               : message.trim(),
 
@@ -286,9 +276,9 @@ function CustomizeGift() {
             ? ''
             : birthdayDate,
 
-          photos: isSpecialTemplate
-            ? []
-            : photos.map((photo) => photo.file),
+          photos: isProposalTemplate || !isSpecialTemplate
+            ? photos.map((photo) => photo.file)
+            : [],
 
           customData: isSpecialTemplate ? customData : {},
 
@@ -569,6 +559,21 @@ function CustomizeGift() {
             </div>
           )}
 
+          {/* Ek Sawaal Customization */}
+          {isProposalTemplate && (
+            <div className="mb-8">
+              <EkSawaalCustomizeFields
+                data={customData}
+                onChange={(key, value) =>
+                  setCustomData((prev) => ({
+                    ...prev,
+                    [key]: value,
+                  }))
+                }
+              />
+            </div>
+          )}
+
           {/* Personal Message - Normal Templates Only */}
           {!isSpecialTemplate && (
             <div className="mb-6">
@@ -628,7 +633,7 @@ function CustomizeGift() {
             )}
 
           {/* Photo Upload - Normal Templates */}
-          {!isSpecialTemplate && (
+          {(!isSpecialTemplate || isProposalTemplate) && (
             <div className="mb-6">
 
               <label className="block font-medium mb-2">
