@@ -2491,7 +2491,7 @@
   margin: 0 0 22px;
   padding: 0 8px;
   box-sizing: border-box;
-  color: #fff0f5;
+  color: var(--ink);
   font-family: "Great Vibes", cursive;
   font-size: clamp(32px, 5.5vw, 50px);
   font-weight: 400;
@@ -2571,20 +2571,21 @@
   box-sizing: border-box;
 
   /* Better text readability */
-  color: #fff0f5;
+  color: var(--ink);
   font-family: "Caveat", cursive;
   font-size: clamp(23px, 3.5vw, 29px);
   font-weight: 700;
   line-height: 1.5;
 
   text-align: center;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 3px rgba(91, 22, 54, 0.15);
 
   overflow-wrap: anywhere;
 }
+
 .qs-signature {
   margin-bottom: 16px;
-  color: #fff0f5;
+  color: var(--ink);
   font-family: "Great Vibes", cursive;
   font-size: clamp(28px, 5vw, 36px);
 }
@@ -2595,10 +2596,10 @@
   align-items: center;
   gap: 3px;
   padding: 10px 17px;
-  border: 2px solid #e84c83;
+  border: 2px solid var(--acc);
   border-radius: 11px;
-  color: #fff0f5;
-  outline: 1px solid rgba(232, 76, 131, 0.6);
+  color: var(--ink);
+  outline: 1px solid var(--acc);
   outline-offset: -5px;
   transform: rotate(-5deg);
 }

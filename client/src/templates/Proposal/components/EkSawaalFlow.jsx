@@ -111,7 +111,7 @@ export default function EkSawaalFlow({ data = {}, onSave }) {
         '--ln': theme.ln,
         '--btxt': theme.btxt,
         '--paper': theme.paper || '#fffdf8',
-       
+
       }}
     >
       {/* Seven scene progress indicators */}
@@ -128,17 +128,6 @@ export default function EkSawaalFlow({ data = {}, onSave }) {
         ))}
       </div>
 
-      {/* Customize button */}
-      <button
-        type="button"
-        className="eks-gear"
-        onClick={() => {
-          setFormData(data)
-          setShowCustomize(true)
-        }}
-      >
-        ✎ Apna banao
-      </button>
 
       {/* Main scene */}
       <section className="eks-stage" key={scene}>
