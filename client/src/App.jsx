@@ -54,6 +54,20 @@ const EkSawaal = lazy(
   () => import('./templates/Proposal/EkSawaal')
 )
 
+// Panda Miss You Template - Lazy Loading
+const PandaMissYou = lazy(
+  () => import('./templates/panda-miss-you/PandaMissYou')
+)
+
+// Love Letter Template - Lazy Loading
+const LoveLetter = lazy(
+  () => import('./templates/love-letter/LoveLetter')
+)
+
+// New Birthday Surprise template
+const BirthdaySurpriseTemplate = lazy(
+  () => import('./templates/birthday-surprise/Birthday')
+)
 const BirthdayMemoryBook = lazy(
   () => import('./templates/birthday/BirthdayMemoryBook')
 )
@@ -137,15 +151,36 @@ function AppLayout() {
     location.pathname === '/proposal-preview' ||
     location.pathname.startsWith('/proposal/')
 
+  const isPandaMissYouPage =
+    location.pathname === '/panda-miss-you-preview' ||
+    location.pathname.startsWith('/panda-miss-you/')
+
+  const isLoveLetterPage =
+    location.pathname === '/love-letter-preview' ||
+    location.pathname.startsWith('/love-letter/')
+
+  const isBirthdaySurprisePage =
+    location.pathname === '/birthday-surprise-preview' ||
+    location.pathname.startsWith('/birthday-surprise/')
+
   const isBirthdayMemoryPage =
     location.pathname === '/birthday-3-preview' ||
     location.pathname.startsWith('/birthday-3/')
+
+
 
   const hideCustomerLayout =
     isAdminPage ||
     isBirthdayPage ||
     isBirthdayMemoryPage ||
-    isAnniversaryPage || isSorryPage || isSorryGardenPage || isMissYouPage || isProposalPage
+    isAnniversaryPage ||
+    isSorryPage ||
+    isSorryGardenPage ||
+    isMissYouPage ||
+    isProposalPage ||
+    isPandaMissYouPage ||
+    isLoveLetterPage ||
+    isBirthdaySurprisePage
 
   return (
     <div className="min-h-screen bg-background text-secondary">
@@ -237,6 +272,40 @@ function AppLayout() {
           <Route
             path="/proposal/:shareToken"
             element={<EkSawaal />}
+          />
+
+          {/* Panda Miss You Template */}
+
+          <Route
+            path="/panda-miss-you-preview"
+            element={<PandaMissYou />}
+          />
+
+          <Route
+            path="/panda-miss-you/:shareToken"
+            element={<PandaMissYou />}
+          />
+
+          {/* Love Letter Template */}
+
+          <Route
+            path="/love-letter-preview"
+            element={<LoveLetter />}
+          />
+
+          <Route
+            path="/love-letter/:shareToken"
+            element={<LoveLetter />}
+          />
+
+          <Route
+            path="/birthday-surprise-preview"
+            element={<BirthdaySurpriseTemplate />}
+          />
+
+          <Route
+            path="/birthday-surprise/:shareToken"
+            element={<BirthdaySurpriseTemplate />}
           />
 
           {/* Birthday Memory Book */}

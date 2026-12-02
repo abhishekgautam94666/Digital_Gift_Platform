@@ -18,8 +18,26 @@ import { defaultEkSawaalData } from '../templates/Proposal/data/defaultEkSawaalD
 // Load Miss You customization styles
 import '../templates/miss-you/MissYou.css'
 
+// Panda Miss You customization component and default data
+import PandaMissYouCustomizeFields from '../templates/panda-miss-you/PandaMissYouCustomizeFields'
+import defaultPandaMissYouData from '../templates/panda-miss-you/defaultPandaMissYouData'
+
+// Love Letter template customization component and default data
+// Love Letter template live preview
+
+import LoveLetterCustomizeFields from '../templates/love-letter/components/LoveLetterCustomizeFields'
+import { defaultLoveLetterData } from '../templates/love-letter/data/defaultLoveLetterData'
+// Birthday Surprise template customization
+
+// Birthday Surprise customization styles
+import '../templates/birthday-surprise/Birthday.css'
+import BirthdayCustomizeFields from '../templates/birthday-surprise/components/BirthdayCustomizeFields'
+// Birthday Surprise default data import
+import defaultBirthdayData from '../templates/birthday-surprise/data/defaultBirthdayData.js'
+
 function CustomizeGift() {
   const { id } = useParams()
+
   const navigate = useNavigate()
 
   const [yourName, setYourName] = useState('')
@@ -30,6 +48,11 @@ function CustomizeGift() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false)
   const [customData, setCustomData] = useState({})
+  const [loveLetterPhotoFile, setLoveLetterPhotoFile] = useState(null)
+  const [loveLetterPhotoPreview, setLoveLetterPhotoPreview] = useState('')
+  // Birthday Surprise selected photo files and previews
+  const [birthdayPhotoFiles, setBirthdayPhotoFiles] = useState({})
+  const [birthdayPhotoPreviews, setBirthdayPhotoPreviews] = useState({})
 
   const previewUrls = useRef(new Set())
 
@@ -76,14 +99,38 @@ function CustomizeGift() {
   const isMissYouTemplate =
     giftTemplate?.templateId === 'miss-you'
 
+  // Identify Panda Miss You template separately
+  const isPandaMissYouTemplate =
+    giftTemplate?.templateId === 'panda-miss-you'
+
   // Identify Ek Sawaal proposal template
   const isProposalTemplate =
     giftTemplate?.templateId === 'proposal'
 
+  // Identify Love Letter template
+  const isLoveLetterTemplate =
+    giftTemplate?.templateId === 'love-letter'
+
+  // Identify Birthday Surprise template
+  const isBirthdaySurpriseTemplate =
+    giftTemplate?.templateId === 'birthday-surprise'
+
+
+  console.log("LOVE LETTER DEBUG:", {
+    templateId: giftTemplate?.templateId,
+    isLoveLetterTemplate,
+    loveLetterData: customData.loveLetter,
+  })
+
+  // Identify all special templates
   // Identify all special templates
   const isSpecialTemplate =
-    isSpecialSorryTemplate || isMissYouTemplate || isProposalTemplate
-
+    isSpecialSorryTemplate ||
+    isMissYouTemplate ||
+    isProposalTemplate ||
+    isPandaMissYouTemplate ||
+    isLoveLetterTemplate ||
+    isBirthdaySurpriseTemplate
 
   // Initialize Sorry Garden customization data
   useEffect(() => {
@@ -118,10 +165,116 @@ function CustomizeGift() {
     }
   }, [isProposalTemplate])
 
+  // Initialize Panda Miss You customization data
+  useEffect(() => {
+    if (isPandaMissYouTemplate) {
+      setCustomData((prev) =>
+        prev.pandaMissYou
+          ? prev
+          : {
+            ...prev,
+            pandaMissYou: structuredClone(defaultPandaMissYouData),
+          }
+      )
+    }
+  }, [isPandaMissYouTemplate])
+
+  // Initialize Love Letter customization data
+  useEffect(() => {
+    if (isLoveLetterTemplate) {
+      setCustomData((prev) =>
+        prev.loveLetter
+          ? prev
+          : {
+            ...prev,
+            loveLetter: structuredClone(defaultLoveLetterData),
+          }
+      )
+    }
+  }, [isLoveLetterTemplate])
+
+  // Initialize Birthday Surprise customization data
+  useEffect(() => {
+    if (isBirthdaySurpriseTemplate) {
+      setCustomData((prev) =>
+        prev.birthdaySurprise
+          ? prev
+          : {
+            ...prev,
+            birthdaySurprise: structuredClone(defaultBirthdayData),
+          }
+      )
+    }
+  }, [isBirthdaySurpriseTemplate])
+
+  // Love Letter photo selection, validation and local preview
+  const handleLoveLetterPhotoSelect = (file) => {
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (!validTypes.includes(file.type)) {
+      alert('Please select a JPG, PNG or WEBP image')
+      return
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      alert('Maximum photo size is 3 MB')
+      return
+    }
+
+    // Remove previous preview URL
+    if (loveLetterPhotoPreview) {
+      URL.revokeObjectURL(loveLetterPhotoPreview)
+      previewUrls.current.delete(loveLetterPhotoPreview)
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    previewUrls.current.add(previewUrl)
+
+    setLoveLetterPhotoFile(file)
+    setLoveLetterPhotoPreview(previewUrl)
+  }
+
+  // Birthday Surprise photo selection, validation and preview
+  const handleBirthdayPhotoSelect = (key, file) => {
+    if (!file) return
+
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (!validTypes.includes(file.type)) {
+      alert('Please select a JPG, PNG or WEBP image')
+      return
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      alert('Maximum photo size is 3 MB')
+      return
+    }
+
+    const oldPreview = birthdayPhotoPreviews[key]
+
+    if (oldPreview) {
+      URL.revokeObjectURL(oldPreview)
+      previewUrls.current.delete(oldPreview)
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    previewUrls.current.add(previewUrl)
+
+    setBirthdayPhotoFiles((prev) => ({
+      ...prev,
+      [key]: file,
+    }))
+
+    setBirthdayPhotoPreviews((prev) => ({
+      ...prev,
+      [key]: previewUrl,
+    }))
+  }
 
   // Create gift and continue to checkout
   const handleContinue = async () => {
 
+    // Validate names according to the selected template
     // Validate names according to the selected template
     if (isSorryGarden || isSorryTemplate) {
       if (!customData.me?.trim() || !customData.name?.trim()) {
@@ -141,6 +294,26 @@ function CustomizeGift() {
         alert('Please write your personal letter')
         return
       }
+    } else if (isPandaMissYouTemplate) {
+      const pandaData = customData.pandaMissYou
+
+      if (
+        !pandaData?.senderName?.trim() ||
+        !pandaData?.recipientName?.trim()
+      ) {
+        alert('Please enter sender and recipient name')
+        return
+      }
+    } else if (isLoveLetterTemplate) {
+      const loveLetterData = customData.loveLetter
+
+      if (
+        !loveLetterData?.boyName?.trim() ||
+        !loveLetterData?.girlName?.trim()
+      ) {
+        alert('Please enter sender and recipient name')
+        return
+      }
     } else if (isProposalTemplate) {
       if (!customData.me?.trim() || !customData.name?.trim()) {
         alert('Please enter sender and recipient name')
@@ -152,8 +325,11 @@ function CustomizeGift() {
         return
       }
     }
-
-
+    // Love Letter photo is compulsory
+    if (isLoveLetterTemplate && !loveLetterPhotoFile) {
+      alert('Please upload a photo for your Love Letter');
+      return;
+    }
     // Personal message is required only for normal templates
     if (!isSpecialTemplate && !message.trim()) {
       alert('Please enter your personal message')
@@ -205,6 +381,109 @@ function CustomizeGift() {
 
         uploadedPhotos = uploadResponse.data.photos
       }
+
+      // Prepare custom data and upload Love Letter photo to Cloudinary
+      let giftCustomData = customData
+
+      if (isLoveLetterTemplate) {
+        const loveLetterData = customData.loveLetter
+
+        let savedPhoto = {
+          ...(loveLetterData.photo || {}),
+        }
+
+        if (loveLetterPhotoFile) {
+          const formData = new FormData()
+          formData.append('photos', loveLetterPhotoFile)
+
+          const uploadResponse = await api.post(
+            '/api/upload/photos',
+            formData
+          )
+
+          const uploadedPhoto = uploadResponse.data?.photos?.[0]
+
+          if (!uploadedPhoto?.url || !uploadedPhoto?.publicId) {
+            throw new Error('Love Letter photo upload failed')
+          }
+
+          savedPhoto = {
+            url: uploadedPhoto.url,
+            publicId: uploadedPhoto.publicId,
+            caption: loveLetterData.photo?.caption || '',
+          }
+        }
+
+        giftCustomData = {
+          ...customData,
+          loveLetter: {
+            ...loveLetterData,
+            photo: savedPhoto,
+          },
+        }
+      }
+
+      // Upload Birthday Surprise photos to Cloudinary
+      if (isBirthdaySurpriseTemplate) {
+        const birthdayData = customData.birthdaySurprise
+
+        const photoKeys = [
+          'couple', 'her', 'b1', 'b2', 'l1', 'l2',
+          'p1', 'p2', 'p3', 'f1', 'f2', 'f3', 'f4', 'f5',
+        ]
+
+        const selectedPhotoKeys = photoKeys.filter(
+          (key) => birthdayPhotoFiles[key]
+        )
+
+        const savedPhotos = {
+          ...(birthdayData.photos || {}),
+        }
+
+        if (selectedPhotoKeys.length > 0) {
+          const formData = new FormData()
+
+          // Backend ko template ID bhejna zaroori hai
+          formData.append('templateId', 'birthday-surprise')
+
+          selectedPhotoKeys.forEach((key) => {
+            formData.append('photos', birthdayPhotoFiles[key])
+          })
+
+          const uploadResponse = await api.post(
+            '/api/upload/photos',
+            formData
+          )
+
+          const uploadedPhotos = uploadResponse.data?.photos
+
+          if (
+            !Array.isArray(uploadedPhotos) ||
+            uploadedPhotos.length !== selectedPhotoKeys.length ||
+            uploadedPhotos.some(
+              (photo) => !photo?.url || !photo?.publicId
+            )
+          ) {
+            throw new Error('Birthday photos upload failed')
+          }
+
+          selectedPhotoKeys.forEach((key, index) => {
+            savedPhotos[key] = {
+              url: uploadedPhotos[index].url,
+              publicId: uploadedPhotos[index].publicId,
+            }
+          })
+        }
+
+        giftCustomData = {
+          ...giftCustomData,
+          birthdaySurprise: {
+            ...birthdayData,
+            photos: savedPhotos,
+          },
+        }
+      }
+
       // Create gift
       const giftResponse = await api.post('/api/gifts', {
         // Map sender name according to the selected template
@@ -212,21 +491,36 @@ function CustomizeGift() {
           ? customData.me.trim()
           : isMissYouTemplate
             ? customData.senderName.trim()
-            : yourName.trim(),
+            : isPandaMissYouTemplate
+              ? customData.pandaMissYou.senderName.trim()
+              : isLoveLetterTemplate
+                ? customData.loveLetter.boyName.trim()
+                : yourName.trim(),
 
         // Map recipient name according to the selected template
         recipientName: isSorryGarden || isProposalTemplate
           ? customData.name.trim()
           : isMissYouTemplate
             ? customData.recipientName.trim()
-            : recipientName.trim(),
+            : isPandaMissYouTemplate
+              ? customData.pandaMissYou.recipientName.trim()
+              : isLoveLetterTemplate
+                ? customData.loveLetter.girlName.trim()
+                : recipientName.trim(),
 
         // Miss You letter is saved in the existing message field
         message: isMissYouTemplate
           ? customData.letter.trim()
-          : isSpecialSorryTemplate || isProposalTemplate
-            ? ''
-            : message.trim(),
+          : isLoveLetterTemplate
+            ? (
+              giftCustomData.loveLetter.letter?.paragraphs?.join('\n\n') ||
+              giftCustomData.loveLetter.letter?.scratchText ||
+              'A special love letter'
+            )
+            : isSpecialTemplate
+              ? ''
+              : message.trim(),
+
 
         birthdayDate: isSpecialTemplate
           ? null
@@ -236,7 +530,7 @@ function CustomizeGift() {
         photos: uploadedPhotos,
 
         // Save customization data for all special templates
-        customData: isSpecialTemplate ? customData : {},
+        customData: isSpecialTemplate ? giftCustomData : {},
       })
 
       const giftData = giftResponse.data
@@ -253,24 +547,39 @@ function CustomizeGift() {
       navigate('/checkout', {
         state: {
           // Pass sender name to checkout
+          // Pass sender name to checkout
           yourName: isSorryGarden || isProposalTemplate
             ? customData.me.trim()
             : isMissYouTemplate
               ? customData.senderName.trim()
-              : yourName.trim(),
+              : isPandaMissYouTemplate
+                ? customData.pandaMissYou.senderName.trim()
+                : isLoveLetterTemplate
+                  ? customData.loveLetter.boyName.trim()
+                  : yourName.trim(),
 
           // Pass recipient name to checkout
           recipientName: isSorryGarden || isProposalTemplate
             ? customData.name.trim()
             : isMissYouTemplate
               ? customData.recipientName.trim()
-              : recipientName.trim(),
+              : isPandaMissYouTemplate
+                ? customData.pandaMissYou.recipientName.trim()
+                : isLoveLetterTemplate
+                  ? customData.loveLetter.girlName.trim()
+                  : recipientName.trim(),
 
           message: isMissYouTemplate
             ? customData.letter.trim()
-            : isSpecialSorryTemplate || isProposalTemplate
-              ? ''
-              : message.trim(),
+            : isLoveLetterTemplate
+              ? (
+                customData.loveLetter.letter?.paragraphs?.join('\n\n') ||
+                customData.loveLetter.letter?.scratchText ||
+                'A special love letter'
+              )
+              : isSpecialTemplate
+                ? ''
+                : message.trim(),
 
           birthdayDate: isSpecialTemplate
             ? ''
@@ -280,8 +589,7 @@ function CustomizeGift() {
             ? photos.map((photo) => photo.file)
             : [],
 
-          customData: isSpecialTemplate ? customData : {},
-
+          customData: isSpecialTemplate ? giftCustomData : {},
           gift: {
             ...giftData.gift,
             previewPath: giftTemplate.previewPath,
@@ -492,10 +800,10 @@ function CustomizeGift() {
             </p>
           )}
 
-          {!isSpecialTemplate && (
+          {(!isSpecialTemplate || isBirthdaySurpriseTemplate) && (
             <>
               {/* Your Name */}
-              < div className="mb-6">
+              <div className="mb-6">
                 <label className="block font-medium mb-2">
                   Your Name
                 </label>
@@ -570,6 +878,58 @@ function CustomizeGift() {
                     [key]: value,
                   }))
                 }
+              />
+            </div>
+          )}
+
+          {/* Panda Miss You Customization */}
+          {isPandaMissYouTemplate && customData.pandaMissYou && (
+            <div className="mb-8">
+              <PandaMissYouCustomizeFields
+                data={customData.pandaMissYou}
+                onChange={(updatedPandaData) =>
+                  setCustomData((prev) => ({
+                    ...prev,
+                    pandaMissYou: updatedPandaData,
+                  }))
+                }
+              />
+            </div>
+          )}
+
+          {/* Love Letter Customization */}
+          {isLoveLetterTemplate && customData.loveLetter && (
+            <div className="mb-8">
+              <LoveLetterCustomizeFields
+                data={customData.loveLetter}
+                onChange={(updatedLoveLetterData) =>
+                  setCustomData((prev) => ({
+                    ...prev,
+                    loveLetter:
+                      typeof updatedLoveLetterData === "function"
+                        ? updatedLoveLetterData(prev.loveLetter)
+                        : updatedLoveLetterData,
+                  }))
+                }
+                onPhotoSelect={handleLoveLetterPhotoSelect}
+                photoPreview={loveLetterPhotoPreview}
+              />
+            </div>
+          )}
+
+          {/* Birthday Surprise Customization */}
+          {isBirthdaySurpriseTemplate && customData.birthdaySurprise && (
+            <div className="bd-panel mb-8">
+              <BirthdayCustomizeFields
+                data={customData.birthdaySurprise}
+                onChange={(updatedData) =>
+                  setCustomData((prev) => ({
+                    ...prev,
+                    birthdaySurprise: updatedData,
+                  }))
+                }
+                onPhotoSelect={handleBirthdayPhotoSelect}
+                photoPreviews={birthdayPhotoPreviews}
               />
             </div>
           )}

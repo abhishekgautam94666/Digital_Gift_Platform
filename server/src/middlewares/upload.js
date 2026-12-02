@@ -27,7 +27,7 @@ const upload = multer({
   fileFilter,
   limits: {
     fileSize: 3 * 1024 * 1024, // 3 MB per photo
-    files: 4, // Hard maximum: 4 photos
+    files: 14, // Hard maximum: 4 photos
   },
 })
 

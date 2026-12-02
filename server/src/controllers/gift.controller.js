@@ -36,31 +36,26 @@ export const createGift = async (req, res) => {
         const isSorryGarden = normalizedTemplateId === 'sorry-garden';
         const isMissYouTemplate = normalizedTemplateId === 'miss-you';
         const isProposalTemplate = normalizedTemplateId === 'proposal';
-
-        const isSpecialSorryTemplate =
-            isSorryTemplate || isSorryGarden;
+        const isPandaMissYouTemplate = normalizedTemplateId === 'panda-miss-you';
+        const isLoveLetterTemplate = normalizedTemplateId === 'love-letter';
+        const isSpecialSorryTemplate = isSorryTemplate || isSorryGarden;
+        const isBirthdaySurpriseTemplate = normalizedTemplateId === 'birthday-surprise';
 
         const isSpecialTemplate =
-            isSpecialSorryTemplate || isMissYouTemplate || isProposalTemplate;
-
-        // 3. Validate common names
-        // Miss You names are validated inside customData below.
-        if (
-            !isSpecialTemplate &&
-            (
-                typeof message !== 'string' ||
-                !message.trim() ||
-                message.trim().length > 2000
-            )
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: 'Your name and recipient name are required.',
-            });
-        }
+            isSpecialSorryTemplate ||
+            isMissYouTemplate ||
+            isProposalTemplate ||
+            isPandaMissYouTemplate ||
+            isLoveLetterTemplate ||
+            isBirthdaySurpriseTemplate;
 
         const isPhotoOptionalTemplate =
-            isSpecialSorryTemplate || isMissYouTemplate
+            isSpecialSorryTemplate ||
+            isMissYouTemplate ||
+            isPandaMissYouTemplate ||
+            isLoveLetterTemplate ||
+            isBirthdaySurpriseTemplate;
+
 
         // 3. Validate personal message for normal templates
         if (
@@ -676,23 +671,513 @@ export const createGift = async (req, res) => {
             }
         }
 
+        // Panda Miss You: Validate and prepare customization data
+        else if (isPandaMissYouTemplate) {
+            const data = customData ?? {};
+
+            if (
+                typeof data !== 'object' ||
+                data === null ||
+                Array.isArray(data) ||
+                typeof data.pandaMissYou !== 'object' ||
+                data.pandaMissYou === null ||
+                Array.isArray(data.pandaMissYou)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Panda Miss You customization data.',
+                });
+            }
+
+            const panda = data.pandaMissYou;
+
+            // Validate sender and recipient names
+            if (
+                typeof panda.senderName !== 'string' ||
+                !panda.senderName.trim() ||
+                panda.senderName.trim().length > 50 ||
+                typeof panda.recipientName !== 'string' ||
+                !panda.recipientName.trim() ||
+                panda.recipientName.trim().length > 50
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide valid Panda sender and recipient names.',
+                });
+            }
+
+            // Validate customization sections
+            const sections = [
+                'theme',
+                'images',
+                'intro',
+                'rain',
+                'tears',
+                'memories',
+                'meter',
+                'letter',
+                'night',
+                'final',
+            ];
+
+            for (const section of sections) {
+                if (
+                    panda[section] !== undefined &&
+                    (
+                        typeof panda[section] !== 'object' ||
+                        panda[section] === null ||
+                        Array.isArray(panda[section])
+                    )
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Invalid Panda customization section: ${section}.`,
+                    });
+                }
+            }
+
+            // Validate memory items
+            const memoryItems = panda.memories?.items ?? [];
+
+            if (
+                !Array.isArray(memoryItems) ||
+                memoryItems.length > 5 ||
+                !memoryItems.every(
+                    (item) =>
+                        item &&
+                        typeof item === 'object' &&
+                        !Array.isArray(item) &&
+                        typeof item.caption === 'string' &&
+                        item.caption.length <= 300 &&
+                        typeof item.image === 'string' &&
+                        item.image.length <= 100
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Panda memories data.',
+                });
+            }
+
+            // Validate image paths
+            if (
+                panda.images &&
+                Object.values(panda.images).some(
+                    (url) =>
+                        typeof url !== 'string' ||
+                        url.length > 500
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Panda image data.',
+                });
+            }
+
+            // Save Panda data using the expected MongoDB structure
+            savedCustomData = {
+                pandaMissYou: {
+                    ...panda,
+                    senderName: panda.senderName.trim(),
+                    recipientName: panda.recipientName.trim(),
+                    memories: {
+                        ...panda.memories,
+                        items: memoryItems.map((item) => ({
+                            image: item.image,
+                            caption: item.caption.trim(),
+                        })),
+                    },
+                },
+            };
+        }
+
+        // LOVE LETTER TEMPLATE
+        else if (isLoveLetterTemplate) {
+            const data = customData?.loveLetter;
+
+            if (
+                !data ||
+                typeof data !== 'object' ||
+                Array.isArray(data)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Love Letter customization data.',
+                });
+            }
+
+            const {
+                boyName,
+                girlName,
+                memories,
+                reasons,
+                photo,
+                letter,
+                question,
+            } = data;
+
+            // Validate names
+            if (
+                typeof boyName !== 'string' ||
+                !boyName.trim() ||
+                boyName.trim().length > 50 ||
+                typeof girlName !== 'string' ||
+                !girlName.trim() ||
+                girlName.trim().length > 50
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide valid Love Letter names.',
+                });
+            }
+
+            // Validate memory messages (maximum 3)
+            if (
+                !memories ||
+                !Array.isArray(memories.items) ||
+                memories.items.length !== 3 ||
+                !memories.items.every(
+                    (item) =>
+                        typeof item === 'string' &&
+                        item.trim().length > 0 &&
+                        item.trim().length <= 300
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide 3 valid memory messages.',
+                });
+            }
+
+            // Validate reasons (maximum 5)
+            if (
+                !reasons ||
+                !Array.isArray(reasons.items) ||
+                reasons.items.length !== 5 ||
+                !reasons.items.every(
+                    (item) =>
+                        typeof item === 'string' &&
+                        item.trim().length > 0 &&
+                        item.trim().length <= 300
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide 5 valid reasons.',
+                });
+            }
+
+            // Validate letter paragraphs
+            if (
+                !letter ||
+                !Array.isArray(letter.paragraphs) ||
+                letter.paragraphs.length < 1 ||
+                letter.paragraphs.length > 5 ||
+                !letter.paragraphs.every(
+                    (item) =>
+                        typeof item === 'string' &&
+                        item.trim().length > 0 &&
+                        item.trim().length <= 1000
+                ) ||
+                typeof letter.signature !== 'string' ||
+                !letter.signature.trim() ||
+                letter.signature.trim().length > 100
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide a valid Love Letter and signature.',
+                });
+            }
+
+            // Validate final answer
+            if (
+                !question ||
+                typeof question.answer !== 'string' ||
+                !question.answer.trim() ||
+                question.answer.trim().length > 500
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide a valid final answer.',
+                });
+            }
+
+            // Photo must contain both Cloudinary URL and public ID
+            let verifiedLoveLetterPhoto = null;
+
+            if (photo?.url || photo?.publicId) {
+                if (
+                    typeof photo.url !== 'string' ||
+                    !photo.url.trim() ||
+                    typeof photo.publicId !== 'string' ||
+                    !photo.publicId.trim() ||
+                    photo.publicId.length > 255
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid Love Letter photo details.',
+                    });
+                }
+
+                verifiedLoveLetterPhoto =
+                    await verifyCloudinaryPhoto(photo.publicId);
+
+                if (!verifiedLoveLetterPhoto) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Love Letter photo is invalid.',
+                    });
+                }
+            }
+
+            savedCustomData = {
+                loveLetter: {
+                    boyName: boyName.trim(),
+                    girlName: girlName.trim(),
+
+                    memories: {
+                        items: memories.items.map((item) => item.trim()),
+                    },
+
+                    reasons: {
+                        items: reasons.items.map((item) => item.trim()),
+                    },
+
+                    photo: {
+                        url: verifiedLoveLetterPhoto?.url || '',
+                        publicId: verifiedLoveLetterPhoto?.publicId || '',
+                        caption:
+                            typeof photo?.caption === 'string'
+                                ? photo.caption.trim().slice(0, 300)
+                                : '',
+                    },
+
+                    letter: {
+                        paragraphs: letter.paragraphs.map((item) => item.trim()),
+                        signature: letter.signature.trim(),
+                    },
+
+                    question: {
+                        answer: question.answer.trim(),
+                    },
+                },
+            };
+        }
+
+        // BIRTHDAY SURPRISE TEMPLATE
+        else if (isBirthdaySurpriseTemplate) {
+            const data = customData?.birthdaySurprise;
+
+            if (
+                !data ||
+                typeof data !== 'object' ||
+                Array.isArray(data)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Birthday Surprise customization data.',
+                });
+            }
+
+            const { pin, photos, text } = data;
+
+            // Validate sender and recipient names
+            if (
+                typeof yourName !== 'string' ||
+                !yourName.trim() ||
+                yourName.trim().length > 50 ||
+                typeof recipientName !== 'string' ||
+                !recipientName.trim() ||
+                recipientName.trim().length > 50
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide valid sender and recipient names.',
+                });
+            }
+
+            // Validate PIN
+            if (
+                typeof pin !== 'string' ||
+                !/^\d{4}$/.test(pin)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Birthday Surprise PIN must contain exactly 4 digits.',
+                });
+            }
+
+            // Only these 14 photo slots are accepted
+            const allowedPhotoKeys = [
+                'couple', 'her', 'b1', 'b2',
+                'l1', 'l2', 'p1', 'p2', 'p3',
+                'f1', 'f2', 'f3', 'f4', 'f5',
+            ];
+
+            if (
+                !photos ||
+                typeof photos !== 'object' ||
+                Array.isArray(photos)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Birthday Surprise photos.',
+                });
+            }
+
+            const receivedPhotoKeys = Object.keys(photos);
+
+            if (
+                receivedPhotoKeys.some(
+                    (key) => !allowedPhotoKeys.includes(key)
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Birthday Surprise photo field.',
+                });
+            }
+
+            const uploadedPhotoCount = receivedPhotoKeys.filter((key) => {
+                const photo = photos[key];
+                return photo?.url || photo?.publicId;
+            }).length;
+
+            if (uploadedPhotoCount > 14) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Maximum 14 Birthday Surprise photos are allowed.',
+                });
+            }
+
+            // Verify every uploaded photo with Cloudinary
+            const verifiedBirthdayPhotos = {};
+
+            for (const key of allowedPhotoKeys) {
+                const photo = photos[key];
+
+                if (!photo || (!photo.url && !photo.publicId)) {
+                    verifiedBirthdayPhotos[key] = {
+                        url: '',
+                        publicId: '',
+                    };
+                    continue;
+                }
+
+                if (
+                    typeof photo.url !== 'string' ||
+                    !photo.url.trim() ||
+                    typeof photo.publicId !== 'string' ||
+                    !photo.publicId.trim() ||
+                    photo.publicId.length > 255
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Invalid Birthday Surprise photo: ${key}.`,
+                    });
+                }
+
+                const verifiedPhoto =
+                    await verifyCloudinaryPhoto(photo.publicId);
+
+                if (!verifiedPhoto) {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Birthday Surprise photo verification failed: ${key}.`,
+                    });
+                }
+
+                verifiedBirthdayPhotos[key] = {
+                    url: verifiedPhoto.url,
+                    publicId: verifiedPhoto.publicId,
+                };
+            }
+
+            // Validate and preserve dynamic template text
+            const validateTextData = (value, depth = 0) => {
+                if (depth > 5) return false;
+
+                if (typeof value === 'string') {
+                    return value.length <= 2000;
+                }
+
+                if (Array.isArray(value)) {
+                    return (
+                        value.length <= 20 &&
+                        value.every((item) =>
+                            validateTextData(item, depth + 1)
+                        )
+                    );
+                }
+
+                if (
+                    value &&
+                    typeof value === 'object'
+                ) {
+                    const entries = Object.entries(value);
+
+                    return (
+                        entries.length <= 50 &&
+                        entries.every(([key, item]) =>
+                            typeof key === 'string' &&
+                            key.length <= 100 &&
+                            validateTextData(item, depth + 1)
+                        )
+                    );
+                }
+
+                return false;
+            };
+
+            if (
+                !text ||
+                typeof text !== 'object' ||
+                Array.isArray(text) ||
+                !validateTextData(text)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Birthday Surprise text data.',
+                });
+            }
+
+            // Save only verified photos and validated dynamic text
+            savedCustomData = {
+                birthdaySurprise: {
+                    pin,
+                    photos: verifiedBirthdayPhotos,
+                    text,
+                },
+            };
+        }
+
         // 10. Generate unique public gift token
         const shareToken = crypto.randomBytes(16).toString('hex')
 
         // 11. Save gift in database
         const newGift = await Gift.create({
             userId: req.userId,
-            yourName: isSpecialSorryTemplate || isProposalTemplate
-                ? savedCustomData.me
-                : isMissYouTemplate
-                    ? savedCustomData.senderName
-                    : yourName.trim(),
+            yourName:
+                isSpecialSorryTemplate || isProposalTemplate
+                    ? savedCustomData.me
+                    : isMissYouTemplate
+                        ? savedCustomData.senderName
+                        : isPandaMissYouTemplate
+                            ? savedCustomData.pandaMissYou.senderName
+                            : isLoveLetterTemplate
+                                ? savedCustomData.loveLetter.boyName
+                                : yourName.trim(),
 
-            recipientName: isSpecialSorryTemplate || isProposalTemplate
-                ? savedCustomData.name
-                : isMissYouTemplate
-                    ? savedCustomData.recipientName
-                    : recipientName.trim(),
+            recipientName:
+                isSpecialSorryTemplate || isProposalTemplate
+                    ? savedCustomData.name
+                    : isMissYouTemplate
+                        ? savedCustomData.recipientName
+                        : isPandaMissYouTemplate
+                            ? savedCustomData.pandaMissYou.recipientName
+                            : isLoveLetterTemplate
+                                ? savedCustomData.loveLetter.girlName
+                                : recipientName.trim(),
 
             message: isSpecialTemplate
                 ? ''

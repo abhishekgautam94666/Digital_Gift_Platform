@@ -11,14 +11,19 @@ export const uploadPhotos = async (req, res) => {
       })
     }
 
-    // Get maximum photo limit from platform settings
+    // Get maximum photo limit based on template
     const settings = await PlatformSettings.findOne({
       key: 'global',
     })
       .select('maxPhotosPerGift')
       .lean()
 
-    const maxPhotos = settings?.maxPhotosPerGift ?? 4
+    const templateId = req.body.templateId
+
+    const maxPhotos =
+      templateId === 'birthday-surprise'
+        ? 14
+        : settings?.maxPhotosPerGift ?? 4
 
     if (req.files.length > maxPhotos) {
       return res.status(400).json({

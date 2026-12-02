@@ -12,7 +12,7 @@ router.post(
   '/photos',
   isMaintenanceMode,
   uploadPhotosLimiter,
-  upload.array('photos',4),
+  upload.array('photos',14),
   validateImageSignature,
   uploadPhotos
 )

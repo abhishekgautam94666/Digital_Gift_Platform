@@ -1,4 +1,3 @@
-
 import mongoose from 'mongoose'
 
 // Shared wheel option schema for Sorry Please and Sorry Garden
@@ -21,6 +20,215 @@ const sorryOptionSchema = new mongoose.Schema(
       trim: true,
       maxlength: 200,
       default: '',
+    },
+  },
+  { _id: false }
+)
+
+// Panda Miss You: separate schema to avoid conflicts with existing templates
+const pandaMissYouSchema = new mongoose.Schema(
+  {
+    recipientName: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+    },
+
+    senderName: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+    },
+
+    theme: {
+      primary: { type: String, trim: true, maxlength: 20 },
+      secondary: { type: String, trim: true, maxlength: 20 },
+      text: { type: String, trim: true, maxlength: 20 },
+      bg: { type: String, trim: true, maxlength: 20 },
+    },
+
+    images: {
+      sadCry: { type: String, trim: true, maxlength: 500 },
+      rainCry: { type: String, trim: true, maxlength: 500 },
+      hugBear: { type: String, trim: true, maxlength: 500 },
+      rideBear: { type: String, trim: true, maxlength: 500 },
+      chuKiss: { type: String, trim: true, maxlength: 500 },
+      smile: { type: String, trim: true, maxlength: 500 },
+      heart: { type: String, trim: true, maxlength: 500 },
+      hugWhite: { type: String, trim: true, maxlength: 500 },
+      cheekKiss: { type: String, trim: true, maxlength: 500 },
+      kissPurple: { type: String, trim: true, maxlength: 500 },
+      envelope: { type: String, trim: true, maxlength: 500 },
+      moon: { type: String, trim: true, maxlength: 500 },
+      stickSad: { type: String, trim: true, maxlength: 500 },
+      sleeping: { type: String, trim: true, maxlength: 500 },
+      meditate: { type: String, trim: true, maxlength: 500 },
+    },
+
+    intro: {
+      subtitle: { type: String, trim: true, maxlength: 300 },
+      buttonText: { type: String, trim: true, maxlength: 100 },
+    },
+
+    rain: {
+      title: { type: String, trim: true, maxlength: 200 },
+      subtitle: { type: String, trim: true, maxlength: 300 },
+      hint: { type: String, trim: true, maxlength: 200 },
+    },
+
+    tears: {
+      title: { type: String, trim: true, maxlength: 200 },
+      hint: { type: String, trim: true, maxlength: 200 },
+      doneText: { type: String, trim: true, maxlength: 300 },
+    },
+
+    memories: {
+      title: { type: String, trim: true, maxlength: 200 },
+      hint: { type: String, trim: true, maxlength: 200 },
+
+      items: {
+        type: [
+          {
+            image: {
+              type: String,
+              trim: true,
+              maxlength: 50,
+            },
+            caption: {
+              type: String,
+              trim: true,
+              maxlength: 300,
+            },
+          },
+        ],
+        default: [],
+        validate: {
+          validator: (value) => value.length <= 5,
+          message: 'Maximum 5 Panda memories allowed',
+        },
+      },
+    },
+
+    meter: {
+      title: { type: String, trim: true, maxlength: 200 },
+      hint: { type: String, trim: true, maxlength: 200 },
+      holdText: { type: String, trim: true, maxlength: 100 },
+      doneText: { type: String, trim: true, maxlength: 300 },
+    },
+
+    letter: {
+      hint: { type: String, trim: true, maxlength: 200 },
+      body: { type: String, trim: true, maxlength: 2000 },
+    },
+
+    night: {
+      title: { type: String, trim: true, maxlength: 300 },
+      hint: { type: String, trim: true, maxlength: 200 },
+      wishText: { type: String, trim: true, maxlength: 300 },
+    },
+
+    final: {
+      title: { type: String, trim: true, maxlength: 200 },
+      message: { type: String, trim: true, maxlength: 500 },
+      buttonText: { type: String, trim: true, maxlength: 100 },
+      afterText: { type: String, trim: true, maxlength: 300 },
+    },
+  },
+  { _id: false }
+)
+
+// Love Letter: only customer-editable fields
+const loveLetterSchema = new mongoose.Schema(
+  {
+    boyName: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+    },
+    girlName: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+    },
+    memories: {
+      items: {
+        type: [{ type: String, trim: true, maxlength: 300 }],
+        default: [],
+        validate: {
+          validator: (value) => value.length <= 3,
+          message: 'Maximum 3 memories allowed',
+        },
+      },
+    },
+    reasons: {
+      items: {
+        type: [{ type: String, trim: true, maxlength: 300 }],
+        default: [],
+        validate: {
+          validator: (value) => value.length <= 6,
+          message: 'Maximum 6 reasons allowed',
+        },
+      },
+    },
+    photo: {
+      url: {
+        type: String,
+        trim: true,
+        maxlength: 1000,
+      },
+      publicId: {
+        type: String,
+        trim: true,
+        maxlength: 255,
+      },
+      caption: {
+        type: String,
+        trim: true,
+        maxlength: 300,
+      },
+    },
+    letter: {
+      paragraphs: {
+        type: [{ type: String, trim: true, maxlength: 1000 }],
+        default: [],
+      },
+      signature: {
+        type: String,
+        trim: true,
+        maxlength: 100,
+      },
+    },
+    question: {
+      answer: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+      },
+    },
+  },
+  { _id: false }
+)
+
+
+// Birthday Surprise: customer customization schema
+const birthdaySurpriseSchema = new mongoose.Schema(
+  {
+    pin: {
+      type: String,
+      trim: true,
+      match: /^\d{4}$/,
+    },
+
+    // Supports uploaded photo URLs or { url, publicId } objects
+    photos: {
+      type: mongoose.Schema.Types.Mixed,
+      default: undefined,
+    },
+
+    // Supports both string and array-based text fields
+    text: {
+      type: mongoose.Schema.Types.Mixed,
+      default: undefined,
     },
   },
   { _id: false }
@@ -306,6 +514,20 @@ const customDataSchema = new mongoose.Schema(
       maxlength: 500,
       default: '',
     },
+    // Panda Miss You template customization
+    pandaMissYou: {
+      type: pandaMissYouSchema,
+      default: undefined,
+    },
+
+    loveLetter: {
+      type: loveLetterSchema,
+      default: undefined,
+    },
+    birthdaySurprise: {
+      type: birthdaySurpriseSchema,
+      default: undefined,
+    },
   },
   { _id: false }
 )
@@ -336,7 +558,7 @@ const giftSchema = new mongoose.Schema(
     message: {
       type: String,
       required: function () {
-        return !['sorry', 'sorry-garden', 'miss-you', 'proposal'].includes(
+        return !['sorry', 'sorry-garden', 'miss-you', 'proposal', 'panda-miss-you', 'love-letter', 'birthday-surprise'].includes(
           this.templateId
         )
       },
