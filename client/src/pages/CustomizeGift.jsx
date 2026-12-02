@@ -209,10 +209,19 @@ function CustomizeGift() {
 
   // Love Letter photo selection, validation and local preview
   const handleLoveLetterPhotoSelect = (file) => {
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp']
+    const validTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+      'image/heif',
+      'image/avif',
+      'image/bmp',
+      'image/tiff',
+    ]
 
     if (!validTypes.includes(file.type)) {
-      alert('Please select a JPG, PNG or WEBP image')
+      alert('Please select a supported image (JPG, PNG, WEBP, HEIC, HEIF, AVIF, BMP or TIFF)')
       return
     }
 
@@ -238,10 +247,29 @@ function CustomizeGift() {
   const handleBirthdayPhotoSelect = (key, file) => {
     if (!file) return
 
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp']
+    const validTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+      'image/heif',
+      'image/avif',
+      'image/bmp',
+      'image/tiff',
+    ]
 
-    if (!validTypes.includes(file.type)) {
-      alert('Please select a JPG, PNG or WEBP image')
+    const validExtensions = [
+      'jpg', 'jpeg', 'png', 'webp',
+      'heic', 'heif', 'avif', 'bmp', 'tif', 'tiff',
+    ]
+
+    const fileExtension = file.name.split('.').pop()?.toLowerCase()
+
+    if (
+      !validTypes.includes(file.type?.toLowerCase()) &&
+      !validExtensions.includes(fileExtension)
+    ) {
+      alert('Please select a supported image (JPG, PNG, WEBP, HEIC, HEIF, AVIF, BMP or TIFF)')
       return
     }
 
@@ -615,6 +643,120 @@ function CustomizeGift() {
     }
   }
 
+  // // Handle photo selection for normal templates
+  // const handlePhotoUpload = async (e) => {
+  //   const input = e.currentTarget
+  //   const selectedFiles = Array.from(input.files || [])
+  //   // Allowed image MIME types
+  //   const validTypes = [
+  //     'image/jpeg',
+  //     'image/png',
+  //     'image/webp',
+  //     'image/heic',
+  //     'image/heif',
+  //     'image/avif',
+  //     'image/bmp',
+  //     'image/tiff',
+  //   ]
+
+  //   // Allowed image extensions
+  //   const validExtensions = [
+  //     '.jpg',
+  //     '.jpeg',
+  //     '.png',
+  //     '.webp',
+  //     '.heic',
+  //     '.heif',
+  //     '.avif',
+  //     '.bmp',
+  //     '.tif',
+  //     '.tiff',
+  //   ]
+
+  //   const validPhotos = selectedFiles.filter((file) => {
+  //     const extension = file.name
+  //       .slice(file.name.lastIndexOf('.'))
+  //       .toLowerCase()
+
+  //     const mimeType = file.type?.toLowerCase()
+
+  //     if (
+  //       !validTypes.includes(mimeType) &&
+  //       !validExtensions.includes(extension)
+  //     ) {
+  //       alert(`${file.name}: Unsupported image format`)
+  //       return false
+  //     }
+
+  //     return true
+  //   })
+
+  //   if (photos.length + validPhotos.length > 4) {
+  //     alert('You can upload maximum 4 photos')
+  //     input.value = ''
+  //     return
+  //   }
+
+  //   if (validPhotos.length === 0) {
+  //     input.value = ''
+  //     return
+  //   }
+
+  //   setIsProcessingPhoto(true)
+
+  //   try {
+  //     const newPhotos = await Promise.all(
+  //       validPhotos.map(async (file) => {
+  //         let previewFile = file
+
+  //         const extension = file.name
+  //           .slice(file.name.lastIndexOf('.'))
+  //           .toLowerCase()
+
+  //         const isHeic =
+  //           ['.heic', '.heif'].includes(extension) ||
+  //           ['image/heic', 'image/heif'].includes(file.type)
+
+  //         // Convert HEIC to JPEG for preview only
+  //         if (isHeic) {
+  //           const { default: heic2any } = await import('heic2any')
+
+  //           const convertedBlob = await heic2any({
+  //             blob: file,
+  //             toType: 'image/jpeg',
+  //             quality: 0.85,
+  //           })
+
+  //           previewFile = Array.isArray(convertedBlob)
+  //             ? convertedBlob[0]
+  //             : convertedBlob
+  //         }
+
+  //         const previewUrl = URL.createObjectURL(previewFile)
+
+  //         previewUrls.current.add(previewUrl)
+
+  //         return {
+  //           id: crypto.randomUUID(),
+  //           file,
+  //           previewUrl,
+  //         }
+  //       })
+  //     )
+
+  //     setPhotos((prev) => [...prev, ...newPhotos])
+  //   } catch (error) {
+  //     console.error('Photo preview conversion error:', error)
+
+  //     alert(
+  //       'Unable to preview this photo. Please try another image.'
+  //     )
+  //   } finally {
+  //     setIsProcessingPhoto(false)
+  //     input.value = ''
+  //   }
+  // }
+
   // Handle photo selection for normal templates
   const handlePhotoUpload = async (e) => {
     const input = e.currentTarget
@@ -632,16 +774,9 @@ function CustomizeGift() {
     ]
 
     const validExtensions = [
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.webp',
-      '.heic',
-      '.heif',
-      '.avif',
-      '.bmp',
-      '.tif',
-      '.tiff',
+      '.jpg', '.jpeg', '.png', '.webp',
+      '.heic', '.heif', '.avif', '.bmp',
+      '.tif', '.tiff',
     ]
 
     const validPhotos = selectedFiles.filter((file) => {
@@ -649,16 +784,13 @@ function CustomizeGift() {
         .slice(file.name.lastIndexOf('.'))
         .toLowerCase()
 
+      const mimeType = file.type?.toLowerCase()
+
       if (
-        !validTypes.includes(file.type) &&
+        !validTypes.includes(mimeType) &&
         !validExtensions.includes(extension)
       ) {
         alert(`${file.name}: Unsupported image format`)
-        return false
-      }
-
-      if (file.size > 3 * 1024 * 1024) {
-        alert(`${file.name}: Maximum photo size is 3 MB`)
         return false
       }
 
@@ -678,41 +810,81 @@ function CustomizeGift() {
 
     setIsProcessingPhoto(true)
 
+    const createdUrls = []
+
     try {
       const newPhotos = await Promise.all(
         validPhotos.map(async (file) => {
-          let previewFile = file
+          let uploadFile = file
 
           const extension = file.name
             .slice(file.name.lastIndexOf('.'))
             .toLowerCase()
 
-          const isHeic =
-            ['.heic', '.heif'].includes(extension) ||
-            ['image/heic', 'image/heif'].includes(file.type)
+          const mimeType = file.type?.toLowerCase()
 
-          // Convert HEIC to JPEG for preview only
+          // Convert only genuine HEIC/HEIF MIME types.
+          // If browser MIME is unavailable, use the extension.
+          const isHeic =
+            ['image/heic', 'image/heif'].includes(mimeType) ||
+            (!mimeType && ['.heic', '.heif'].includes(extension))
+
+          // Convert HEIC/HEIF to JPEG; handle files already containing JPEG data
           if (isHeic) {
             const { default: heic2any } = await import('heic2any')
 
-            const convertedBlob = await heic2any({
-              blob: file,
-              toType: 'image/jpeg',
-              quality: 0.85,
-            })
+            try {
+              const convertedBlob = await heic2any({
+                blob: file,
+                toType: 'image/jpeg',
+                quality: 0.85,
+              })
 
-            previewFile = Array.isArray(convertedBlob)
-              ? convertedBlob[0]
-              : convertedBlob
+              const jpegBlob = Array.isArray(convertedBlob)
+                ? convertedBlob[0]
+                : convertedBlob
+
+              if (!(jpegBlob instanceof Blob) || jpegBlob.size === 0) {
+                throw new Error('Invalid JPEG conversion result')
+              }
+
+              uploadFile = new File(
+                [jpegBlob],
+                `${file.name.replace(/\.(heic|heif)$/i, '')}.jpg`,
+                {
+                  type: 'image/jpeg',
+                  lastModified: Date.now(),
+                }
+              )
+            } catch (conversionError) {
+              const alreadyJpeg =
+                conversionError?.message?.includes(
+                  'Image is already browser readable: image/jpeg'
+                )
+
+              if (!alreadyJpeg) {
+                throw conversionError
+              }
+
+              // Original content is already JPEG; no conversion needed.
+              uploadFile = new File(
+                [file],
+                `${file.name.replace(/\.(heic|heif)$/i, '')}.jpg`,
+                {
+                  type: 'image/jpeg',
+                  lastModified: Date.now(),
+                }
+              )
+            }
           }
+          const previewUrl = URL.createObjectURL(uploadFile)
 
-          const previewUrl = URL.createObjectURL(previewFile)
-
+          createdUrls.push(previewUrl)
           previewUrls.current.add(previewUrl)
 
           return {
             id: crypto.randomUUID(),
-            file,
+            file: uploadFile,
             previewUrl,
           }
         })
@@ -720,16 +892,33 @@ function CustomizeGift() {
 
       setPhotos((prev) => [...prev, ...newPhotos])
     } catch (error) {
-      console.error('Photo preview conversion error:', error)
+      console.error('Photo preview conversion error:', {
+        name: error?.name,
+        message: error?.message,
+        code: error?.code,
+        stack: error?.stack,
+      })
 
-      alert(
-        'Unable to preview this photo. Please try another image.'
+      console.log(
+        'Selected files:',
+        validPhotos.map((file) => ({
+          name: file.name,
+          type: file.type,
+          size: file.size,
+        }))
       )
+      createdUrls.forEach((url) => {
+        URL.revokeObjectURL(url)
+        previewUrls.current.delete(url)
+      })
+
+      alert('Unable to preview this photo. Please try another image.')
     } finally {
       setIsProcessingPhoto(false)
       input.value = ''
     }
   }
+
 
   // Remove selected photo
   const handleRemovePhoto = (photoId) => {
