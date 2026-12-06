@@ -7,7 +7,7 @@ import {
   Navigate,
 } from 'react-router-dom'
 
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 
 import { useAuth } from './context/AuthContext'
 import './App.css'
@@ -151,6 +151,29 @@ function ProtectedRoute({ children }) {
 function AppLayout() {
   const location = useLocation()
   const pathname = location.pathname
+
+  // Prevent duplicate PageView events for the same route
+  const lastTrackedPath = useRef('')
+
+  // Meta Pixel - Track React Router page changes
+  useEffect(() => {
+    const currentPath = location.pathname + location.search
+
+    if (lastTrackedPath.current === currentPath) {
+      return
+    }
+
+    lastTrackedPath.current = currentPath
+
+    // Do not track admin panel visits
+    if (location.pathname.startsWith('/admin')) {
+      return
+    }
+
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'PageView')
+    }
+  }, [location.pathname, location.search])
 
   const isAdminPage = pathname.startsWith('/admin')
 

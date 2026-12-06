@@ -102,11 +102,39 @@ function GiftCheckout() {
                 return
             }
 
-            // Create order from backend
+
+            // Create order from backend with Meta tracking data
+            const getCookie = (name) => {
+                const match = document.cookie.match(
+                    new RegExp('(?:^|; )' + name + '=([^;]*)')
+                )
+                return match ? decodeURIComponent(match[1]) : null
+            }
+
             const { data: orderData } = await api.post(
                 '/api/payments/create-order',
-                { giftId: gift._id }
+                {
+                    giftId: gift._id,
+                    trackingData: {
+                        fbp: getCookie('_fbp'),
+                        fbc: getCookie('_fbc'),
+                        userAgent: navigator.userAgent,
+                        eventSourceUrl: window.location.href,
+                    },
+                }
             )
+
+            // Meta Pixel: InitiateCheckout
+            if (typeof window.fbq === 'function') {
+                window.fbq('track', 'InitiateCheckout', {
+                    content_name: templateTitle,
+                    content_ids: [String(gift.templateId || gift._id)],
+                    content_type: 'product',
+                    value: Number(orderData.amount) / 100,
+                    currency: orderData.currency || 'INR',
+                    num_items: 1,
+                })
+            }
 
             // Razorpay options
             const options = {
@@ -125,22 +153,28 @@ function GiftCheckout() {
                             response
                         )
 
+                        // Meta Pixel: Purchase event with CAPI deduplication ID
+                        if (
+                            typeof window.fbq === 'function' &&
+                            data.metaPurchaseEventId
+                        ) {
+                            window.fbq(
+                                'track',
+                                'Purchase',
+                                {
+                                    value: Number(orderData.amount) / 100,
+                                    currency: orderData.currency || 'INR',
+                                    content_type: 'product',
+                                    content_ids: [String(gift.templateId || gift._id)],
+                                    content_name: templateTitle,
+                                },
+                                {
+                                    eventID: data.metaPurchaseEventId,
+                                }
+                            )
+                        }
+
                         const token = data.shareToken
-
-                        // const isSorryGarden = gift?.templateId === 'sorry-garden'
-
-                        // const previewPath =
-                        //     gift?.previewPath ||
-                        //     (isSorryGarden
-                        //         ? '/sorry-garden'
-                        //         : isAnniversary
-                        //             ? '/anniversary'
-                        //             : '/birthday')
-
-                        // const generatedLink =
-                        //     `${window.location.origin}${previewPath}/${token}`
-
-                        // Generate the public gift link after successful payment
                         const generatedLink =
                             `${window.location.origin}${giftPreviewPath}/${token}`
 

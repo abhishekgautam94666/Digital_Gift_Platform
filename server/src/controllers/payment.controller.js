@@ -5,8 +5,119 @@ import Gift from '../models/gift.model.js'
 import GiftTemplate from '../models/giftTemplate.model.js'
 import Payment from '../models/payment.model.js'
 import PlatformSettings from '../models/platformSettings.model.js'
+import User from '../models/user.model.js'
+import { sendMetaPurchaseEvent } from '../utils/metaCapi.js'
 
+// Send Meta Purchase event only once for a successfully paid payment.
+const processMetaPurchase = async (paymentId) => {
+    let claimedPayment = null
 
+    try {
+        // Get the existing event ID so retries reuse the same ID.
+        const existingPayment = await Payment.findOne({
+            _id: paymentId,
+            status: 'paid',
+        })
+            .select('metaPurchaseEventId')
+            .lean()
+
+        if (!existingPayment) {
+            return
+        }
+
+        const eventId =
+            existingPayment.metaPurchaseEventId || crypto.randomUUID()
+
+        // Atomically claim the Purchase event.
+        claimedPayment = await Payment.findOneAndUpdate(
+            {
+                _id: paymentId,
+                status: 'paid',
+                metaPurchaseStatus: {
+                    $in: [null, 'pending', 'failed'],
+                },
+            },
+            {
+                $set: {
+                    metaPurchaseEventId: eventId,
+                    metaPurchaseStatus: 'sending',
+                },
+            },
+            {
+                returnDocument: 'after',
+            }
+        )
+
+        // Another request has already claimed or sent this event.
+        if (!claimedPayment) {
+            return
+        }
+
+        const user = await User.findById(claimedPayment.userId)
+            .select('email')
+            .lean()
+
+        const trackingData = claimedPayment.metaTrackingData || {}
+
+        const result = await sendMetaPurchaseEvent({
+            payment: claimedPayment,
+            user,
+            eventId: claimedPayment.metaPurchaseEventId,
+            requestData: {
+                fbp: trackingData.fbp,
+                fbc: trackingData.fbc,
+                userAgent: trackingData.userAgent,
+            },
+            eventSourceUrl: trackingData.eventSourceUrl,
+        })
+
+        await Payment.updateOne(
+            {
+                _id: claimedPayment._id,
+                metaPurchaseStatus: 'sending',
+            },
+            {
+                $set: {
+                    metaPurchaseStatus: result.success
+                        ? 'sent'
+                        : 'failed',
+                    metaPurchaseSentAt: result.success
+                        ? new Date()
+                        : null,
+                },
+            }
+        )
+
+        if (result.success) {
+            console.log(
+                'Meta Purchase event sent:',
+                claimedPayment.metaPurchaseEventId
+            )
+        }
+
+    } catch (error) {
+        console.error('Meta Purchase Processing Error:', error)
+
+        if (claimedPayment) {
+            await Payment.updateOne(
+                {
+                    _id: claimedPayment._id,
+                    metaPurchaseStatus: 'sending',
+                },
+                {
+                    $set: {
+                        metaPurchaseStatus: 'failed',
+                    },
+                }
+            ).catch((updateError) => {
+                console.error(
+                    'Meta Purchase status update error:',
+                    updateError
+                )
+            })
+        }
+    }
+}
 
 export const createPaymentOrder = async (req, res) => {
     let paymentLockToken = null
@@ -14,6 +125,32 @@ export const createPaymentOrder = async (req, res) => {
 
     try {
         const { giftId } = req.body
+
+        const trackingData =
+            req.body.trackingData &&
+                typeof req.body.trackingData === 'object' &&
+                !Array.isArray(req.body.trackingData)
+                ? req.body.trackingData
+                : {}
+
+        const safeTrackingData = {
+            fbp: typeof trackingData.fbp === 'string'
+                ? trackingData.fbp.slice(0, 500)
+                : null,
+
+            fbc: typeof trackingData.fbc === 'string'
+                ? trackingData.fbc.slice(0, 500)
+                : null,
+
+            userAgent: typeof trackingData.userAgent === 'string'
+                ? trackingData.userAgent.slice(0, 1000)
+                : null,
+
+            eventSourceUrl: typeof trackingData.eventSourceUrl === 'string' &&
+                trackingData.eventSourceUrl.startsWith('https://madewithlove.zepiq.in/')
+                ? trackingData.eventSourceUrl.slice(0, 2000)
+                : null,
+        }
 
         // 1. Validate gift ID
         if (!giftId) {
@@ -182,6 +319,18 @@ export const createPaymentOrder = async (req, res) => {
                 ['created', 'attempted'].includes(existingOrder.status) &&
                 existingOrder.amount_due === amount
             ) {
+
+                // Save Meta tracking data for reused order
+                existingPayment.metaTrackingData = {
+                    fbp: safeTrackingData.fbp || existingPayment.metaTrackingData?.fbp || null,
+                    fbc: safeTrackingData.fbc || existingPayment.metaTrackingData?.fbc || null,
+                    userAgent: safeTrackingData.userAgent || existingPayment.metaTrackingData?.userAgent || null,
+                    eventSourceUrl: safeTrackingData.eventSourceUrl || existingPayment.metaTrackingData?.eventSourceUrl || null,
+                }
+
+                await existingPayment.save()
+
+
                 return res.status(200).json({
                     success: true,
                     message: 'Existing payment order reused',
@@ -214,6 +363,7 @@ export const createPaymentOrder = async (req, res) => {
             amount,
             currency,
             status: 'created',
+            metaTrackingData: safeTrackingData,
         })
 
         // 11. Send order details to frontend
@@ -461,6 +611,8 @@ export const verifyPayment = async (req, res) => {
                 expiresAt: activatedGift.expiresAt,
             }
         })
+        console.log('Retrying Meta Purchase for payment:', payment._id)
+        await processMetaPurchase(payment._id)
 
         // 12. Return successful response
         return res.status(200).json({
@@ -471,6 +623,11 @@ export const verifyPayment = async (req, res) => {
             giftId: result.giftId,
             shareToken: result.shareToken,
             expiresAt: result.expiresAt,
+            metaPurchaseEventId: (
+                await Payment.findById(payment._id)
+                    .select('metaPurchaseEventId')
+                    .lean()
+            )?.metaPurchaseEventId || null,
         })
 
     } catch (error) {
@@ -783,6 +940,18 @@ export const handleRazorpayWebhook = async (req, res) => {
             result = 'failed'
         })
 
+        // Send Meta Purchase only after successful gift activation
+        if (result === 'captured') {
+            const paidPayment = await Payment.findOne({
+                razorpayOrderId: razorpayPayment.order_id,
+                status: 'paid',
+            }).select('_id').lean()
+
+            if (paidPayment) {
+                await processMetaPurchase(paidPayment._id)
+            }
+        }
+
         // 13. Return successful response
         if (result === 'already') {
             return res.status(200).json({
@@ -813,10 +982,6 @@ export const handleRazorpayWebhook = async (req, res) => {
             })
         }
 
-        console.log(
-            'Razorpay webhook processed successfully:',
-            razorpayPayment.id
-        )
 
         return res.status(200).json({
             success: true,

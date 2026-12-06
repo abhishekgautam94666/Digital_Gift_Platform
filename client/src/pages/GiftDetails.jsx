@@ -1,6 +1,7 @@
 
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import api from '../services/api'
 
 function GiftDetails() {
@@ -20,6 +21,20 @@ function GiftDetails() {
     enabled: Boolean(id),
   })
 
+  // Meta Pixel: Track gift details view
+  useEffect(() => {
+    if (!gift) return
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'ViewContent', {
+        content_name: gift.title,
+        content_category: gift.category,
+        content_ids: [String(gift.templateId || id)],
+        content_type: 'product',
+        value: Number(gift.price) || 0,
+        currency: 'INR',
+      })
+    }
+  }, [gift, id])
 
   if (loading) {
     return (
@@ -61,9 +76,6 @@ function GiftDetails() {
             loading="lazy"
           />
         </div>
-
-
-
 
         {/* Gift Details */}
         <div>

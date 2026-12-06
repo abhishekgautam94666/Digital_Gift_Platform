@@ -52,6 +52,41 @@ const paymentSchema = new mongoose.Schema(
             type: [String],
             default: [],
         },
+        // Meta Conversions API Purchase tracking
+        metaPurchaseEventId: {
+            type: String,
+            default: null,
+        },
+
+        metaPurchaseStatus: {
+            type: String,
+            enum: ['pending', 'sending', 'sent', 'failed'],       
+            default: null,
+        },
+
+        metaPurchaseSentAt: {
+            type: Date,
+            default: null,
+        },
+
+        metaTrackingData: {
+            fbp: {
+                type: String,
+                default: null,
+            },
+            fbc: {
+                type: String,
+                default: null,
+            },
+            userAgent: {
+                type: String,
+                default: null,
+            },
+            eventSourceUrl: {
+                type: String,
+                default: null,
+            },
+        },
 
     },
     { timestamps: true }
