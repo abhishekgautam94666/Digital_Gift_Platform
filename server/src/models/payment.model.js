@@ -52,6 +52,7 @@ const paymentSchema = new mongoose.Schema(
             type: [String],
             default: [],
         },
+
     },
     { timestamps: true }
 )

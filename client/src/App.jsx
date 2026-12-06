@@ -9,10 +9,12 @@ import {
 
 import { lazy, Suspense } from 'react'
 
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
 import { useAuth } from './context/AuthContext'
 import './App.css'
+
+// Shared components - Lazy Loading
+const Navbar = lazy(() => import('./components/Navbar'))
+const Footer = lazy(() => import('./components/Footer'))
 
 // Customer pages - Lazy Loading
 const Home = lazy(() => import('./pages/Home'))
@@ -26,6 +28,7 @@ const HowItWorks = lazy(() => import('./pages/HowItWorks'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'))
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'))
+const ContactUs = lazy(() => import('./pages/ContactUs'))
 
 // Gift templates - Lazy Loading
 const BirthdaySurprise = lazy(
@@ -39,35 +42,31 @@ const AnniversarySurprise = lazy(
 const SorryPlease = lazy(
   () => import('./templates/sorry/SorryPlease')
 )
-//sory fraden
+
 const SorryGarden = lazy(
   () => import('./templates/sorry-garden/SorryGarden')
 )
 
-// Miss You Template - Lazy Loading
 const MissYou = lazy(
   () => import('./templates/miss-you/MissYou')
 )
 
-// Proposal (Ek Sawaal) Template - Lazy Loading
 const EkSawaal = lazy(
   () => import('./templates/Proposal/EkSawaal')
 )
 
-// Panda Miss You Template - Lazy Loading
 const PandaMissYou = lazy(
   () => import('./templates/panda-miss-you/PandaMissYou')
 )
 
-// Love Letter Template - Lazy Loading
 const LoveLetter = lazy(
   () => import('./templates/love-letter/LoveLetter')
 )
 
-// New Birthday Surprise template
 const BirthdaySurpriseTemplate = lazy(
   () => import('./templates/birthday-surprise/Birthday')
 )
+
 const BirthdayMemoryBook = lazy(
   () => import('./templates/birthday/BirthdayMemoryBook')
 )
@@ -91,24 +90,36 @@ const Templates = lazy(() => import('./admin/pages/Templates'))
 const Payments = lazy(() => import('./admin/pages/Payments'))
 const Analytics = lazy(() => import('./admin/pages/Analytics'))
 const Settings = lazy(() => import('./admin/pages/Settings'))
-const ContactUs = lazy(() => import('./pages/ContactUs'))
 
+// Admin route protection
 import AdminProtectedRoute from './admin/components/AdminProtectedRoute'
 
-// Protected customer route
-function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
+// Routes that should not display Navbar and Footer
+const standalonePaths = [
+  '/birthday-preview',
+  '/anniversary-preview',
+  '/sorry-preview',
+  '/sorry-garden-preview',
+  '/miss-you-preview',
+  '/proposal-preview',
+  '/panda-miss-you-preview',
+  '/love-letter-preview',
+  '/birthday-surprise-preview',
+  '/birthday-3-preview',
+]
 
-  if (loading) {
-    return <div className="text-center py-10">Loading...</div>
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace />
-  }
-
-  return children
-}
+const standalonePrefixes = [
+  '/birthday/',
+  '/anniversary/',
+  '/sorry/',
+  '/sorry-garden/',
+  '/miss-you/',
+  '/proposal/',
+  '/panda-miss-you/',
+  '/love-letter/',
+  '/birthday-surprise/',
+  '/birthday-3/',
+]
 
 // Loading fallback
 function PageLoader() {
@@ -122,211 +133,100 @@ function PageLoader() {
   )
 }
 
+// Protected customer route
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return <PageLoader />
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  return children
+}
+
 function AppLayout() {
   const location = useLocation()
+  const pathname = location.pathname
 
-  const isAdminPage = location.pathname.startsWith('/admin')
+  const isAdminPage = pathname.startsWith('/admin')
 
-  const isBirthdayPage =
-    location.pathname === '/birthday-preview' ||
-    location.pathname.startsWith('/birthday/')
+  const isStandalonePage =
+    standalonePaths.includes(pathname) ||
+    standalonePrefixes.some((prefix) => pathname.startsWith(prefix))
 
-  const isAnniversaryPage =
-    location.pathname === '/anniversary-preview' ||
-    location.pathname.startsWith('/anniversary/')
-
-  const isSorryPage =
-    location.pathname === '/sorry-preview' ||
-    location.pathname.startsWith('/sorry/')
-
-  const isSorryGardenPage =
-    location.pathname === '/sorry-garden-preview' ||
-    location.pathname.startsWith('/sorry-garden/')
-
-  const isMissYouPage =
-    location.pathname === '/miss-you-preview' ||
-    location.pathname.startsWith('/miss-you/')
-
-  const isProposalPage =
-    location.pathname === '/proposal-preview' ||
-    location.pathname.startsWith('/proposal/')
-
-  const isPandaMissYouPage =
-    location.pathname === '/panda-miss-you-preview' ||
-    location.pathname.startsWith('/panda-miss-you/')
-
-  const isLoveLetterPage =
-    location.pathname === '/love-letter-preview' ||
-    location.pathname.startsWith('/love-letter/')
-
-  const isBirthdaySurprisePage =
-    location.pathname === '/birthday-surprise-preview' ||
-    location.pathname.startsWith('/birthday-surprise/')
-
-  const isBirthdayMemoryPage =
-    location.pathname === '/birthday-3-preview' ||
-    location.pathname.startsWith('/birthday-3/')
-
-
-
-  const hideCustomerLayout =
-    isAdminPage ||
-    isBirthdayPage ||
-    isBirthdayMemoryPage ||
-    isAnniversaryPage ||
-    isSorryPage ||
-    isSorryGardenPage ||
-    isMissYouPage ||
-    isProposalPage ||
-    isPandaMissYouPage ||
-    isLoveLetterPage ||
-    isBirthdaySurprisePage
+  const hideCustomerLayout = isAdminPage || isStandalonePage
 
   return (
     <div className="min-h-screen bg-background text-secondary">
 
-      {!hideCustomerLayout && <Navbar />}
+      <Suspense fallback={null}>
+        {!hideCustomerLayout && <Navbar />}
+      </Suspense>
 
       <Suspense fallback={<PageLoader />}>
         <Routes>
 
           {/* Customer Routes */}
-
           <Route path="/" element={<Home />} />
 
+          {/* Authentication */}
           <Route path="/register" element={<Register />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/login" element={<Login />} />
-
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Birthday Templates */}
-
-          <Route
-            path="/birthday-preview"
-            element={<BirthdaySurprise />}
-          />
-
-          <Route
-            path="/birthday/:shareToken"
-            element={<BirthdaySurprise />}
-          />
+          <Route path="/birthday-preview" element={<BirthdaySurprise />} />
+          <Route path="/birthday/:shareToken" element={<BirthdaySurprise />} />
 
           {/* Anniversary Templates */}
+          <Route path="/anniversary-preview" element={<AnniversarySurprise />} />
+          <Route path="/anniversary/:shareToken" element={<AnniversarySurprise />} />
 
-          <Route
-            path="/anniversary-preview"
-            element={<AnniversarySurprise />}
-          />
+          {/* Sorry Templates */}
+          <Route path="/sorry-preview" element={<SorryPlease />} />
+          <Route path="/sorry/:shareToken" element={<SorryPlease />} />
 
-          <Route
-            path="/anniversary/:shareToken"
-            element={<AnniversarySurprise />}
-          />
-
-          {/* Sorry Please Template */}
-
-          <Route
-            path="/sorry-preview"
-            element={<SorryPlease />}
-          />
-
-          <Route
-            path="/sorry/:shareToken"
-            element={<SorryPlease />}
-          />
-
-          {/* Sorry Garden Template */}
-
-          <Route
-            path="/sorry-garden-preview"
-            element={<SorryGarden />}
-          />
-
-          <Route
-            path="/sorry-garden/:shareToken"
-            element={<SorryGarden />}
-          />
+          <Route path="/sorry-garden-preview" element={<SorryGarden />} />
+          <Route path="/sorry-garden/:shareToken" element={<SorryGarden />} />
 
           {/* Miss You Template */}
+          <Route path="/miss-you-preview" element={<MissYou />} />
+          <Route path="/miss-you/:shareToken" element={<MissYou />} />
 
-          <Route
-            path="/miss-you-preview"
-            element={<MissYou />}
-          />
-
-          <Route
-            path="/miss-you/:shareToken"
-            element={<MissYou />}
-          />
-
-          {/* Proposal (Ek Sawaal) Template */}
-
-          <Route
-            path="/proposal-preview"
-            element={<EkSawaal />}
-          />
-
-          <Route
-            path="/proposal/:shareToken"
-            element={<EkSawaal />}
-          />
+          {/* Proposal Template */}
+          <Route path="/proposal-preview" element={<EkSawaal />} />
+          <Route path="/proposal/:shareToken" element={<EkSawaal />} />
 
           {/* Panda Miss You Template */}
-
-          <Route
-            path="/panda-miss-you-preview"
-            element={<PandaMissYou />}
-          />
-
-          <Route
-            path="/panda-miss-you/:shareToken"
-            element={<PandaMissYou />}
-          />
+          <Route path="/panda-miss-you-preview" element={<PandaMissYou />} />
+          <Route path="/panda-miss-you/:shareToken" element={<PandaMissYou />} />
 
           {/* Love Letter Template */}
+          <Route path="/love-letter-preview" element={<LoveLetter />} />
+          <Route path="/love-letter/:shareToken" element={<LoveLetter />} />
 
-          <Route
-            path="/love-letter-preview"
-            element={<LoveLetter />}
-          />
-
-          <Route
-            path="/love-letter/:shareToken"
-            element={<LoveLetter />}
-          />
-
-          <Route
-            path="/birthday-surprise-preview"
-            element={<BirthdaySurpriseTemplate />}
-          />
-
-          <Route
-            path="/birthday-surprise/:shareToken"
-            element={<BirthdaySurpriseTemplate />}
-          />
+          {/* Birthday Surprise Template */}
+          <Route path="/birthday-surprise-preview" element={<BirthdaySurpriseTemplate />} />
+          <Route path="/birthday-surprise/:shareToken" element={<BirthdaySurpriseTemplate />} />
 
           {/* Birthday Memory Book */}
-
-          <Route
-            path="/birthday-3-preview"
-            element={<BirthdayMemoryBook />}
-          />
-
-          <Route
-            path="/birthday-3/:shareToken"
-            element={<BirthdayMemoryBook />}
-          />
+          <Route path="/birthday-3-preview" element={<BirthdayMemoryBook />} />
+          <Route path="/birthday-3/:shareToken" element={<BirthdayMemoryBook />} />
 
           {/* Gift Routes */}
-
           <Route path="/checkout" element={<GiftCheckout />} />
           <Route path="/gifts" element={<ExploreGifts />} />
           <Route path="/gift/:id" element={<GiftDetails />} />
           <Route path="/customize/:id" element={<CustomizeGift />} />
 
+          {/* Information Pages */}
           <Route path="/about" element={<About />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -334,6 +234,7 @@ function AppLayout() {
           <Route path="/refund-policy" element={<RefundPolicy />} />
           <Route path="/contact" element={<ContactUs />} />
 
+          {/* Protected Account */}
           <Route
             path="/account"
             element={
@@ -344,7 +245,6 @@ function AppLayout() {
           />
 
           {/* Admin Routes */}
-
           <Route path="/admin/login" element={<AdminLogin />} />
 
           <Route
@@ -373,7 +273,9 @@ function AppLayout() {
         </Routes>
       </Suspense>
 
-      {!hideCustomerLayout && <Footer />}
+      <Suspense fallback={null}>
+        {!hideCustomerLayout && <Footer />}
+      </Suspense>
 
     </div>
   )

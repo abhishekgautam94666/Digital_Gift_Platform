@@ -1,19 +1,44 @@
 
+
 // import { useState } from 'react'
 // import { Link, useNavigate } from 'react-router-dom'
 // import { useAuth } from '../context/AuthContext'
+
+// // Preload commonly visited pages
+// const preloadPages = {
+//     '/': () => import('../pages/Home'),
+//     '/gifts': () => import('../pages/ExploreGifts'),
+//     '/about': () => import('../pages/About'),
+//     '/how-it-works': () => import('../pages/HowItWorks'),
+//     '/account': () => import('../pages/MyAccount'),
+//     '/login': () => import('../pages/auth/login'),
+//     '/register': () => import('../pages/auth/Register'),
+// }
+
+// // Load page JavaScript in the background
+// const preloadPage = (path) => {
+//     const loadPage = preloadPages[path]
+
+//     if (loadPage) {
+//         loadPage().catch(() => {
+//             // Ignore preload errors; normal navigation can retry
+//         })
+//     }
+// }
 
 // function Navbar() {
 //     const { user, logout, loading } = useAuth()
 //     const navigate = useNavigate()
 //     const [menuOpen, setMenuOpen] = useState(false)
 
-//     const handleLogout = async () => {
-//         await logout()
+//     const handleLogout = () => {
 //         setMenuOpen(false)
 //         navigate('/login')
-//     }
 
+//         logout().catch(() => {
+//             console.error('Logout request failed')
+//         })
+//     }
 //     const closeMenu = () => setMenuOpen(false)
 
 //     return (
@@ -24,6 +49,8 @@
 //                 <Link
 //                     to="/"
 //                     onClick={closeMenu}
+//                     onMouseEnter={() => preloadPage('/')}
+//                     onFocus={() => preloadPage('/')}
 //                     className="text-2xl font-bold tracking-tight text-secondary"
 //                 >
 //                     made<span className="text-primary">with</span>love.
@@ -31,20 +58,51 @@
 
 //                 {/* Desktop Navigation */}
 //                 <div className="hidden md:flex items-center gap-7 text-sm font-medium text-secondary">
-//                     <Link to="/" className="hover:text-primary transition">
+
+//                     <Link
+//                         to="/"
+//                         onMouseEnter={() => preloadPage('/')}
+//                         onFocus={() => preloadPage('/')}
+//                         className="hover:text-primary transition"
+//                     >
 //                         Home
 //                     </Link>
 
-//                     <Link to="/gifts" className="hover:text-primary transition">
+//                     <Link
+//                         to="/gifts"
+//                         onMouseEnter={() => preloadPage('/gifts')}
+//                         onFocus={() => preloadPage('/gifts')}
+//                         className="hover:text-primary transition"
+//                     >
 //                         Explore Gifts
 //                     </Link>
 
-//                     <Link to="/about" className="hover:text-primary transition">
+
+//                     <Link
+//                         to="/about"
+//                         onMouseEnter={() => preloadPage('/about')}
+//                         onFocus={() => preloadPage('/about')}
+//                         className="hover:text-primary transition"
+//                     >
 //                         About
 //                     </Link>
 
-//                     <Link to="/how-it-works" className="hover:text-primary transition">
+//                     <Link
+//                         to="/how-it-works"
+//                         onMouseEnter={() => preloadPage('/how-it-works')}
+//                         onFocus={() => preloadPage('/how-it-works')}
+//                         className="hover:text-primary transition"
+//                     >
 //                         How It Works
+//                     </Link>
+
+//                     <Link
+//                         to="/contact"
+//                         onMouseEnter={() => preloadPage('/contact')}
+//                         onFocus={() => preloadPage('/contact')}
+//                         className="hover:text-primary transition"
+//                     >
+//                         Contact
 //                     </Link>
 //                 </div>
 
@@ -55,6 +113,8 @@
 //                             <>
 //                                 <Link
 //                                     to="/account"
+//                                     onMouseEnter={() => preloadPage('/account')}
+//                                     onFocus={() => preloadPage('/account')}
 //                                     className="text-sm font-semibold text-secondary hover:text-primary transition"
 //                                 >
 //                                     My Account
@@ -71,6 +131,8 @@
 //                             <>
 //                                 <Link
 //                                     to="/login"
+//                                     onMouseEnter={() => preloadPage('/login')}
+//                                     onFocus={() => preloadPage('/login')}
 //                                     className="text-sm font-semibold text-secondary hover:text-primary transition"
 //                                 >
 //                                     Login
@@ -78,6 +140,8 @@
 
 //                                 <Link
 //                                     to="/register"
+//                                     onMouseEnter={() => preloadPage('/register')}
+//                                     onFocus={() => preloadPage('/register')}
 //                                     className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
 //                                 >
 //                                     Sign Up
@@ -133,63 +197,100 @@
 //                 <div className="md:hidden absolute top-full left-0 w-full bg-background border-b border-border shadow-lg px-5 py-5">
 //                     <div className="flex flex-col gap-5 text-sm font-medium text-secondary">
 
-//                         <Link to="/" onClick={closeMenu} className="hover:text-primary">
+//                         <Link
+//                             to="/"
+//                             onClick={closeMenu}
+//                             onMouseEnter={() => preloadPage('/')}
+//                             onFocus={() => preloadPage('/')}
+//                             onTouchStart={() => preloadPage('/')}
+//                             className="hover:text-primary"
+//                         >
 //                             Home
 //                         </Link>
 
-//                         <Link to="/gifts" onClick={closeMenu} className="hover:text-primary">
+//                         <Link
+//                             to="/gifts"
+//                             onClick={closeMenu}
+//                             onMouseEnter={() => preloadPage('/gifts')}
+//                             onFocus={() => preloadPage('/gifts')}
+//                             onTouchStart={() => preloadPage('/gifts')}
+//                             className="hover:text-primary"
+//                         >
 //                             Explore Gifts
 //                         </Link>
 
-//                         <Link to="/about" onClick={closeMenu} className="hover:text-primary">
+
+
+//                         <Link
+//                             to="/about"
+//                             onClick={closeMenu}
+//                             onMouseEnter={() => preloadPage('/about')}
+//                             onFocus={() => preloadPage('/about')}
+//                             onTouchStart={() => preloadPage('/about')}
+//                             className="hover:text-primary"
+//                         >
 //                             About
 //                         </Link>
 
-//                         <Link to="/how-it-works" onClick={closeMenu} className="hover:text-primary">
+//                         <Link
+//                             to="/how-it-works"
+//                             onClick={closeMenu}
+//                             onMouseEnter={() => preloadPage('/how-it-works')}
+//                             onFocus={() => preloadPage('/how-it-works')}
+//                             onTouchStart={() => preloadPage('/how-it-works')}
+//                             className="hover:text-primary"
+//                         >
 //                             How It Works
 //                         </Link>
 
 //                         {!loading && (
-//                             <>
-//                                 <div className="border-t border-border pt-4 flex flex-col gap-4">
-//                                     {user ? (
-//                                         <>
-//                                             <Link
-//                                                 to="/account"
-//                                                 onClick={closeMenu}
-//                                                 className="hover:text-primary"
-//                                             >
-//                                                 My Account
-//                                             </Link>
+//                             <div className="border-t border-border pt-4 flex flex-col gap-4">
+//                                 {user ? (
+//                                     <>
+//                                         <Link
+//                                             to="/account"
+//                                             onClick={closeMenu}
+//                                             onMouseEnter={() => preloadPage('/account')}
+//                                             onFocus={() => preloadPage('/account')}
+//                                             onTouchStart={() => preloadPage('/account')}
+//                                             className="hover:text-primary"
+//                                         >
+//                                             My Account
+//                                         </Link>
 
-//                                             <button
-//                                                 onClick={handleLogout}
-//                                                 className="w-full rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
-//                                             >
-//                                                 Logout
-//                                             </button>
-//                                         </>
-//                                     ) : (
-//                                         <>
-//                                             <Link
-//                                                 to="/login"
-//                                                 onClick={closeMenu}
-//                                                 className="hover:text-primary"
-//                                             >
-//                                                 Login
-//                                             </Link>
+//                                         <button
+//                                             onClick={handleLogout}
+//                                             className="w-full rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
+//                                         >
+//                                             Logout
+//                                         </button>
+//                                     </>
+//                                 ) : (
+//                                     <>
+//                                         <Link
+//                                             to="/login"
+//                                             onClick={closeMenu}
+//                                             onMouseEnter={() => preloadPage('/login')}
+//                                             onFocus={() => preloadPage('/login')}
+//                                             onTouchStart={() => preloadPage('/login')}
+//                                             className="hover:text-primary"
+//                                         >
+//                                             Login
+//                                         </Link>
 
-//                                             <Link
-//                                                 to="/register"
-//                                                 onClick={closeMenu}
-//                                                 className="w-full text-center rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
-//                                             >
-//                                                 Sign Up
-//                                             </Link>
-//                                         </>
-//                                     )}
-//                                 </div>
-//                             </>
+//                                         <Link
+//                                             to="/register"
+//                                             onClick={closeMenu}
+//                                             onMouseEnter={() => preloadPage('/register')}
+//                                             onFocus={() => preloadPage('/register')}
+//                                             onTouchStart={() => preloadPage('/register')}
+//                                             className="w-full text-center rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
+//                                         >
+//                                             Sign Up
+//                                         </Link>
+//                                     </>
+//                                 )}
+//                             </div>
 //                         )}
 //                     </div>
 //                 </div>
@@ -199,6 +300,7 @@
 // }
 
 // export default Navbar
+
 
 
 import { useState } from 'react'
@@ -216,29 +318,53 @@ const preloadPages = {
     '/register': () => import('../pages/auth/Register'),
 }
 
-// Load page JavaScript in the background
+// Store preload promises to prevent duplicate requests
+const preloadPromises = new Map()
+
+// Load page JavaScript only once
 const preloadPage = (path) => {
+    if (preloadPromises.has(path)) {
+        return preloadPromises.get(path)
+    }
+
     const loadPage = preloadPages[path]
 
-    if (loadPage) {
-        loadPage().catch(() => {
-            // Ignore preload errors; normal navigation can retry
-        })
-    }
+    if (!loadPage) return
+
+    const promise = loadPage().catch((error) => {
+        // Allow retry if preloading fails
+        preloadPromises.delete(path)
+        console.error(`Failed to preload ${path}:`, error)
+    })
+
+    preloadPromises.set(path, promise)
+
+    return promise
 }
 
 function Navbar() {
     const { user, logout, loading } = useAuth()
     const navigate = useNavigate()
+
     const [menuOpen, setMenuOpen] = useState(false)
 
-    const handleLogout = async () => {
-        await logout()
+    // Logout without blocking navigation
+    const handleLogout = () => {
         setMenuOpen(false)
         navigate('/login')
+
+        logout().catch((error) => {
+            console.error('Logout failed:', error)
+        })
     }
 
     const closeMenu = () => setMenuOpen(false)
+
+    // Preload page on pointer hover or keyboard focus
+    const getPreloadHandlers = (path) => ({
+        onPointerEnter: () => preloadPage(path),
+        onFocus: () => preloadPage(path),
+    })
 
     return (
         <nav className="relative z-50 bg-background border-b border-border">
@@ -248,8 +374,7 @@ function Navbar() {
                 <Link
                     to="/"
                     onClick={closeMenu}
-                    onMouseEnter={() => preloadPage('/')}
-                    onFocus={() => preloadPage('/')}
+                    {...getPreloadHandlers('/')}
                     className="text-2xl font-bold tracking-tight text-secondary"
                 >
                     made<span className="text-primary">with</span>love.
@@ -260,8 +385,7 @@ function Navbar() {
 
                     <Link
                         to="/"
-                        onMouseEnter={() => preloadPage('/')}
-                        onFocus={() => preloadPage('/')}
+                        {...getPreloadHandlers('/')}
                         className="hover:text-primary transition"
                     >
                         Home
@@ -269,18 +393,15 @@ function Navbar() {
 
                     <Link
                         to="/gifts"
-                        onMouseEnter={() => preloadPage('/gifts')}
-                        onFocus={() => preloadPage('/gifts')}
+                        {...getPreloadHandlers('/gifts')}
                         className="hover:text-primary transition"
                     >
                         Explore Gifts
                     </Link>
 
-
                     <Link
                         to="/about"
-                        onMouseEnter={() => preloadPage('/about')}
-                        onFocus={() => preloadPage('/about')}
+                        {...getPreloadHandlers('/about')}
                         className="hover:text-primary transition"
                     >
                         About
@@ -288,8 +409,7 @@ function Navbar() {
 
                     <Link
                         to="/how-it-works"
-                        onMouseEnter={() => preloadPage('/how-it-works')}
-                        onFocus={() => preloadPage('/how-it-works')}
+                        {...getPreloadHandlers('/how-it-works')}
                         className="hover:text-primary transition"
                     >
                         How It Works
@@ -297,12 +417,11 @@ function Navbar() {
 
                     <Link
                         to="/contact"
-                        onMouseEnter={() => preloadPage('/contact')}
-                        onFocus={() => preloadPage('/contact')}
                         className="hover:text-primary transition"
                     >
                         Contact
                     </Link>
+
                 </div>
 
                 {/* Desktop Authentication */}
@@ -312,14 +431,14 @@ function Navbar() {
                             <>
                                 <Link
                                     to="/account"
-                                    onMouseEnter={() => preloadPage('/account')}
-                                    onFocus={() => preloadPage('/account')}
+                                    {...getPreloadHandlers('/account')}
                                     className="text-sm font-semibold text-secondary hover:text-primary transition"
                                 >
                                     My Account
                                 </Link>
 
                                 <button
+                                    type="button"
                                     onClick={handleLogout}
                                     className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
                                 >
@@ -330,8 +449,7 @@ function Navbar() {
                             <>
                                 <Link
                                     to="/login"
-                                    onMouseEnter={() => preloadPage('/login')}
-                                    onFocus={() => preloadPage('/login')}
+                                    {...getPreloadHandlers('/login')}
                                     className="text-sm font-semibold text-secondary hover:text-primary transition"
                                 >
                                     Login
@@ -339,8 +457,7 @@ function Navbar() {
 
                                 <Link
                                     to="/register"
-                                    onMouseEnter={() => preloadPage('/register')}
-                                    onFocus={() => preloadPage('/register')}
+                                    {...getPreloadHandlers('/register')}
                                     className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
                                 >
                                     Sign Up
@@ -353,7 +470,7 @@ function Navbar() {
                 {/* Mobile Hamburger Button */}
                 <button
                     type="button"
-                    onClick={() => setMenuOpen(!menuOpen)}
+                    onClick={() => setMenuOpen((prev) => !prev)}
                     aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                     aria-expanded={menuOpen}
                     className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-secondary hover:bg-soft-rose transition"
@@ -389,6 +506,7 @@ function Navbar() {
                         </svg>
                     )}
                 </button>
+
             </div>
 
             {/* Mobile Menu */}
@@ -399,9 +517,7 @@ function Navbar() {
                         <Link
                             to="/"
                             onClick={closeMenu}
-                            onMouseEnter={() => preloadPage('/')}
-                            onFocus={() => preloadPage('/')}
-                            onTouchStart={() => preloadPage('/')}
+                            {...getPreloadHandlers('/')}
                             className="hover:text-primary"
                         >
                             Home
@@ -410,22 +526,16 @@ function Navbar() {
                         <Link
                             to="/gifts"
                             onClick={closeMenu}
-                            onMouseEnter={() => preloadPage('/gifts')}
-                            onFocus={() => preloadPage('/gifts')}
-                            onTouchStart={() => preloadPage('/gifts')}
+                            {...getPreloadHandlers('/gifts')}
                             className="hover:text-primary"
                         >
                             Explore Gifts
                         </Link>
 
-
-
                         <Link
                             to="/about"
                             onClick={closeMenu}
-                            onMouseEnter={() => preloadPage('/about')}
-                            onFocus={() => preloadPage('/about')}
-                            onTouchStart={() => preloadPage('/about')}
+                            {...getPreloadHandlers('/about')}
                             className="hover:text-primary"
                         >
                             About
@@ -434,30 +544,36 @@ function Navbar() {
                         <Link
                             to="/how-it-works"
                             onClick={closeMenu}
-                            onMouseEnter={() => preloadPage('/how-it-works')}
-                            onFocus={() => preloadPage('/how-it-works')}
-                            onTouchStart={() => preloadPage('/how-it-works')}
+                            {...getPreloadHandlers('/how-it-works')}
                             className="hover:text-primary"
                         >
                             How It Works
                         </Link>
 
+                        <Link
+                            to="/contact"
+                            onClick={closeMenu}
+                            className="hover:text-primary"
+                        >
+                            Contact
+                        </Link>
+
                         {!loading && (
                             <div className="border-t border-border pt-4 flex flex-col gap-4">
+
                                 {user ? (
                                     <>
                                         <Link
                                             to="/account"
                                             onClick={closeMenu}
-                                            onMouseEnter={() => preloadPage('/account')}
-                                            onFocus={() => preloadPage('/account')}
-                                            onTouchStart={() => preloadPage('/account')}
+                                            {...getPreloadHandlers('/account')}
                                             className="hover:text-primary"
                                         >
                                             My Account
                                         </Link>
 
                                         <button
+                                            type="button"
                                             onClick={handleLogout}
                                             className="w-full rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
                                         >
@@ -469,9 +585,7 @@ function Navbar() {
                                         <Link
                                             to="/login"
                                             onClick={closeMenu}
-                                            onMouseEnter={() => preloadPage('/login')}
-                                            onFocus={() => preloadPage('/login')}
-                                            onTouchStart={() => preloadPage('/login')}
+                                            {...getPreloadHandlers('/login')}
                                             className="hover:text-primary"
                                         >
                                             Login
@@ -480,20 +594,21 @@ function Navbar() {
                                         <Link
                                             to="/register"
                                             onClick={closeMenu}
-                                            onMouseEnter={() => preloadPage('/register')}
-                                            onFocus={() => preloadPage('/register')}
-                                            onTouchStart={() => preloadPage('/register')}
+                                            {...getPreloadHandlers('/register')}
                                             className="w-full text-center rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
                                         >
                                             Sign Up
                                         </Link>
                                     </>
                                 )}
+
                             </div>
                         )}
+
                     </div>
                 </div>
             )}
+
         </nav>
     )
 }
