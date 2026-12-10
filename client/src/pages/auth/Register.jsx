@@ -1,307 +1,340 @@
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import { useAuth } from '../../context/AuthContext'
 
 function Register() {
-  const navigate = useNavigate()
-  const requestRef = useRef(false)
+    const navigate = useNavigate()
+    const { setUser } = useAuth()
 
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-  })
+    const requestRef = useRef(false)
 
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+    const [email, setEmail] = useState('')
+    const [otp, setOtp] = useState('')
+    const [otpSent, setOtpSent] = useState(false)
 
-  // Email typo suggestions
-  const getEmailSuggestion = (email) => {
-    const typoDomains = {
-      'gmai.com': 'gmail.com',
-      'gmial.com': 'gmail.com',
-      'gamil.com': 'gmail.com',
-      'gmail.co': 'gmail.com',
-      'yaho.com': 'yahoo.com',
-      'yahoo.co': 'yahoo.com',
-      'outlok.com': 'outlook.com',
-      'hotnail.com': 'hotmail.com',
+    const [cooldown, setCooldown] = useState(0)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+    const [success, setSuccess] = useState('')
+
+    // OTP resend countdown
+    useEffect(() => {
+        if (cooldown <= 0) return
+
+        const timer = setTimeout(() => {
+            setCooldown((prev) => Math.max(0, prev - 1))
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [cooldown])
+
+    const handleEmailChange = (e) => {
+        setEmail(e.target.value)
+        setError('')
     }
 
-    const [name, domain] = email.split('@')
-
-    if (name && typoDomains[domain]) {
-      return `${name}@${typoDomains[domain]}`
+    const handleOtpChange = (e) => {
+        const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+        setOtp(value)
+        setError('')
     }
 
-    return ''
-  }
+    // Send registration OTP
+    const handleSendOtp = async (e) => {
+        e.preventDefault()
 
-  const emailSuggestion = getEmailSuggestion(
-    form.email.trim().toLowerCase()
-  )
+        if (requestRef.current) return
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
+        setError('')
+        setSuccess('')
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
+        const normalizedEmail = email.trim().toLowerCase()
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-    setError('')
-  }
+        if (
+            !normalizedEmail ||
+            normalizedEmail.length > 254 ||
+            !emailRegex.test(normalizedEmail)
+        ) {
+            return setError('Please enter a valid email address.')
+        }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+        try {
+            requestRef.current = true
+            setLoading(true)
 
-    // Prevent duplicate requests
-    if (requestRef.current) return
+            const { data } = await api.post('/api/auth/send-otp', {
+                email: normalizedEmail,
+            })
 
-    setError('')
+            setEmail(normalizedEmail)
+            setOtpSent(true)
+            setOtp('')
+            setCooldown(60)
 
-    const name = form.name.trim()
-    const email = form.email.trim().toLowerCase()
-    const password = form.password
+            setSuccess(
+                data.message || 'Verification code sent successfully. Please check your email.'
+            )
 
-    // Name validation
-    if (name.length < 2 || name.length > 80) {
-      return setError('Name must be between 2 and 80 characters.')
+        } catch (err) {
+            const data = err.response?.data
+
+            if (err.response?.status === 429) {
+                if (data?.remainingSeconds) {
+                    setCooldown(data.remainingSeconds)
+                }
+
+                setError(data?.message || 'Please wait before requesting another OTP.')
+            } else {
+                setError(data?.message || 'Unable to send OTP. Please try again.')
+            }
+        } finally {
+            requestRef.current = false
+            setLoading(false)
+        }
     }
 
-    const nameRegex = /^[\p{L}\p{M}]+(?:[ .'-][\p{L}\p{M}]+)*$/u
+    // Verify registration OTP
+    const handleVerifyOtp = async (e) => {
+        e.preventDefault()
 
-    if (!nameRegex.test(name)) {
-      return setError('Name can contain only letters, spaces, hyphens and apostrophes.')
+        if (requestRef.current) return
+
+        setError('')
+        setSuccess('')
+
+        if (!/^\d{6}$/.test(otp)) {
+            return setError('Please enter a valid 6-digit OTP.')
+        }
+
+        try {
+            requestRef.current = true
+            setLoading(true)
+
+            const { data } = await api.post('/api/auth/verify-otp', {
+                email: email.trim().toLowerCase(),
+                otp,
+            })
+
+            setUser(data.user)
+            navigate('/account', { replace: true })
+
+        } catch (err) {
+            const status = err.response?.status
+            const message = err.response?.data?.message
+
+            if (status === 429) {
+                setError(message || 'Too many attempts. Please try again later.')
+            } else {
+                setError(message || 'OTP verification failed. Please try again.')
+            }
+        } finally {
+            requestRef.current = false
+            setLoading(false)
+        }
     }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    // Resend registration OTP
+    const handleResendOtp = async () => {
+        if (requestRef.current || cooldown > 0) return
 
-    if (email.length > 254 || !emailRegex.test(email)) {
-      return setError('Please enter a valid email address.')
+        setError('')
+        setSuccess('')
+
+        try {
+            requestRef.current = true
+            setLoading(true)
+
+            const { data } = await api.post('/api/auth/resend-otp', {
+                email: email.trim().toLowerCase(),
+            })
+
+            setOtp('')
+            setCooldown(60)
+
+            setSuccess(
+                data.message || 'A new verification code has been sent.'
+            )
+
+        } catch (err) {
+            const data = err.response?.data
+
+            if (err.response?.status === 429) {
+                if (data?.remainingSeconds) {
+                    setCooldown(data.remainingSeconds)
+                }
+
+                setError(data?.message || 'Please wait before requesting another OTP.')
+            } else {
+                setError(data?.message || 'Unable to resend OTP. Please try again.')
+            }
+        } finally {
+            requestRef.current = false
+            setLoading(false)
+        }
     }
 
-    // Email typo check
-    if (emailSuggestion) {
-      return setError(`Did you mean ${emailSuggestion}? Please correct your email.`)
+    // Change email
+    const handleChangeEmail = () => {
+        setOtpSent(false)
+        setOtp('')
+        setCooldown(0)
+        setError('')
+        setSuccess('')
     }
 
-    // Password validation
-    if (password.length < 8) {
-      return setError('Password must be at least 8 characters.')
-    }
+    return (
+        <div className="min-h-[75vh] flex items-center justify-center bg-background px-4 py-12">
+            <div className="w-full max-w-md rounded-3xl border border-border bg-white p-8 shadow-sm">
 
-    if (new TextEncoder().encode(password).length > 72) {
-      return setError('Password must not exceed 72 bytes.')
-    }
+                {/* Header */}
+                <div className="mb-8">
+                    <p className="mb-3 inline-block rounded-full bg-soft-rose px-4 py-2 text-xs font-semibold text-primary-dark">
+                        MADE WITH LOVE ♡
+                    </p>
 
-    if (!/[A-Z]/.test(password)) {
-      return setError('Password must contain at least one uppercase letter.')
-    }
+                    <h1 className="text-3xl font-bold text-secondary">
+                        {otpSent ? (
+                            <>
+                                Verify your <span className="italic text-primary">email.</span>
+                            </>
+                        ) : (
+                            <>
+                                Create your <span className="italic text-primary">account.</span>
+                            </>
+                        )}
+                    </h1>
 
-    if (!/[a-z]/.test(password)) {
-      return setError('Password must contain at least one lowercase letter.')
-    }
+                    <p className="mt-3 text-sm leading-6 text-muted-text">
+                        {otpSent
+                            ? `We've sent a 6-digit verification code to ${email}.`
+                            : 'Join us and start creating beautiful surprises for your favourite people.'}
+                    </p>
+                </div>
 
-    if (!/[0-9]/.test(password)) {
-      return setError('Password must contain at least one number.')
-    }
+                {/* Error */}
+                {error && (
+                    <p
+                        role="alert"
+                        className="mb-5 rounded-xl bg-red-50 p-3 text-sm text-red-600"
+                    >
+                        {error}
+                    </p>
+                )}
 
-    if (!/[^A-Za-z0-9]/.test(password)) {
-      return setError('Password must contain at least one special character.')
-    }
+                {/* Success */}
+                {success && (
+                    <p
+                        role="status"
+                        className="mb-5 rounded-xl bg-soft-rose p-3 text-sm text-primary-dark"
+                    >
+                        {success}
+                    </p>
+                )}
 
-    // Confirm password
-    if (password !== form.confirmPassword) {
-      return setError('Password and confirm password do not match.')
-    }
+                {!otpSent ? (
+                    /* Email Registration Form */
+                    <form onSubmit={handleSendOtp} className="space-y-5">
 
-    try {
-      requestRef.current = true
-      setLoading(true)
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-secondary">
+                                Email Address
+                            </label>
 
-      await api.post('/api/auth/register', {
-        name,
-        email,
-        password,
-      })
+                            <input
+                                type="email"
+                                name="email"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={handleEmailChange}
+                                autoComplete="email"
+                                maxLength={254}
+                                disabled={loading}
+                                required
+                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
+                            />
+                        </div>
 
-      navigate('/verify-email', {
-        state: { email },
-      })
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full rounded-full bg-primary py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {loading ? 'Sending OTP...' : 'Create Account →'}
+                        </button>
 
-    } catch (err) {
-      setError(
-        err.response?.data?.message || 'Registration failed. Please try again.'
-      )
-    } finally {
-      requestRef.current = false
-      setLoading(false)
-    }
-  }
+                    </form>
+                ) : (
+                    /* OTP Verification Form */
+                    <form onSubmit={handleVerifyOtp} className="space-y-5">
 
-  return (
-    <div className="min-h-[75vh] flex items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-border bg-white p-8 shadow-sm">
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-secondary">
+                                Enter 6-Digit OTP
+                            </label>
 
-        <div className="mb-8">
-          <p className="mb-3 inline-block rounded-full bg-soft-rose px-4 py-2 text-xs font-semibold text-primary-dark">
-            MADE WITH LOVE ♡
-          </p>
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                placeholder="000000"
+                                value={otp}
+                                onChange={handleOtpChange}
+                                maxLength={6}
+                                disabled={loading}
+                                required
+                                className="w-full rounded-xl border border-border bg-background px-4 py-4 text-center text-2xl font-bold tracking-[0.5em] text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
+                            />
+                        </div>
 
-          <h1 className="text-3xl font-bold text-secondary">
-            Create your <span className="italic text-primary">account.</span>
-          </h1>
+                        <button
+                            type="submit"
+                            disabled={loading || otp.length !== 6}
+                            className="w-full rounded-full bg-primary py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {loading ? 'Verifying...' : 'Verify & Create Account →'}
+                        </button>
 
-          <p className="mt-3 text-sm leading-6 text-muted-text">
-            Start creating beautiful surprises for your favourite people.
-          </p>
-        </div>
+                        <div className="flex items-center justify-between text-sm">
+                            <button
+                                type="button"
+                                onClick={handleChangeEmail}
+                                disabled={loading}
+                                className="font-medium text-primary-dark hover:underline disabled:opacity-60"
+                            >
+                                Change Email
+                            </button>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+                            <button
+                                type="button"
+                                onClick={handleResendOtp}
+                                disabled={loading || cooldown > 0}
+                                className="font-medium text-primary-dark hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {cooldown > 0
+                                    ? `Resend in ${cooldown}s`
+                                    : 'Resend OTP'}
+                            </button>
+                        </div>
 
-          {/* Name */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-secondary">
-              Full Name
-            </label>
+                    </form>
+                )}
 
-            <input
-              name="name"
-              type="text"
-              placeholder="Enter your name"
-              value={form.name}
-              onChange={handleChange}
-              maxLength={80}
-              autoComplete="name"
-              required
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-          </div>
+                <p className="mt-6 text-center text-sm text-muted-text">
+                    Already have an account?{' '}
+                    <Link
+                        to="/login"
+                        className="font-semibold text-primary-dark hover:underline"
+                    >
+                        Sign in
+                    </Link>
+                </p>
 
-          {/* Email */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-secondary">
-              Email Address
-            </label>
-
-            <input
-              name="email"
-              type="email"
-              placeholder="Enter your email"
-              value={form.email}
-              onChange={handleChange}
-              maxLength={254}
-              autoComplete="email"
-              required
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-
-            {emailSuggestion && (
-              <p className="mt-2 text-xs text-primary-dark">
-                Did you mean{' '}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      email: emailSuggestion,
-                    }))
-                  }
-                  className="font-semibold underline"
-                >
-                  {emailSuggestion}
-                </button>
-                ?
-              </p>
-            )}
-          </div>
-
-          {/* Password */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-secondary">
-              Password
-            </label>
-
-            <div className="relative">
-              <input
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Create a password"
-                value={form.password}
-                onChange={handleChange}
-                autoComplete="new-password"
-                required
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 pr-16 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-primary-dark"
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
             </div>
-
-            <p className="mt-2 text-xs text-muted-text">
-              Minimum 8 characters, uppercase, lowercase, number and special character.
-            </p>
-          </div>
-
-          {/* Confirm Password */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-secondary">
-              Confirm Password
-            </label>
-
-            <input
-              name="confirmPassword"
-              type="password"
-              placeholder="Confirm your password"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              autoComplete="new-password"
-              required
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-          </div>
-
-          {/* Error */}
-          {error && (
-            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
-              {error}
-            </p>
-          )}
-
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-full bg-primary py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? 'Creating Account...' : 'Create Account →'}
-          </button>
-
-        </form>
-
-        <p className="mt-6 text-center text-sm text-muted-text">
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-primary-dark"
-          >
-            Sign in
-          </Link>
-        </p>
-
-      </div>
-    </div>
-  )
+        </div>
+    )
 }
 
 export default Register

@@ -34,12 +34,15 @@ import '../templates/birthday-surprise/Birthday.css'
 import BirthdayCustomizeFields from '../templates/birthday-surprise/components/BirthdayCustomizeFields'
 // Birthday Surprise default data import
 import defaultBirthdayData from '../templates/birthday-surprise/data/defaultBirthdayData.js'
+import { useAuth } from '../context/AuthContext.jsx'
 
 function CustomizeGift() {
   const { id } = useParams()
 
   const navigate = useNavigate()
 
+  const { user, loading: authLoading } = useAuth()
+  const [customerEmail, setCustomerEmail] = useState('')
   const [yourName, setYourName] = useState('')
   const [recipientName, setRecipientName] = useState('')
   const [message, setMessage] = useState('')
@@ -302,6 +305,23 @@ function CustomizeGift() {
   // Create gift and continue to checkout
   const handleContinue = async () => {
 
+    // Validate email only for guest users
+    if (authLoading) return
+
+    if (!user) {
+      const normalizedEmail = customerEmail.trim().toLowerCase()
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+      if (
+        !normalizedEmail ||
+        normalizedEmail.length > 254 ||
+        !emailRegex.test(normalizedEmail)
+      ) {
+        alert('Please enter a valid email address.')
+        return
+      }
+    }
+
     // Validate names according to the selected template
     // Validate names according to the selected template
     if (isSorryGarden || isSorryTemplate) {
@@ -514,6 +534,10 @@ function CustomizeGift() {
 
       // Create gift
       const giftResponse = await api.post('/api/gifts', {
+        // Guest user ka email save hoga; logged-in user ke liye email nahi bhejenge
+        ...(!user
+          ? { customerEmail: customerEmail.trim().toLowerCase() }
+          : {}),
         // Map sender name according to the selected template
         yourName: isSorryGarden || isProposalTemplate
           ? customData.me.trim()
@@ -642,120 +666,6 @@ function CustomizeGift() {
       setIsSubmitting(false)
     }
   }
-
-  // // Handle photo selection for normal templates
-  // const handlePhotoUpload = async (e) => {
-  //   const input = e.currentTarget
-  //   const selectedFiles = Array.from(input.files || [])
-  //   // Allowed image MIME types
-  //   const validTypes = [
-  //     'image/jpeg',
-  //     'image/png',
-  //     'image/webp',
-  //     'image/heic',
-  //     'image/heif',
-  //     'image/avif',
-  //     'image/bmp',
-  //     'image/tiff',
-  //   ]
-
-  //   // Allowed image extensions
-  //   const validExtensions = [
-  //     '.jpg',
-  //     '.jpeg',
-  //     '.png',
-  //     '.webp',
-  //     '.heic',
-  //     '.heif',
-  //     '.avif',
-  //     '.bmp',
-  //     '.tif',
-  //     '.tiff',
-  //   ]
-
-  //   const validPhotos = selectedFiles.filter((file) => {
-  //     const extension = file.name
-  //       .slice(file.name.lastIndexOf('.'))
-  //       .toLowerCase()
-
-  //     const mimeType = file.type?.toLowerCase()
-
-  //     if (
-  //       !validTypes.includes(mimeType) &&
-  //       !validExtensions.includes(extension)
-  //     ) {
-  //       alert(`${file.name}: Unsupported image format`)
-  //       return false
-  //     }
-
-  //     return true
-  //   })
-
-  //   if (photos.length + validPhotos.length > 4) {
-  //     alert('You can upload maximum 4 photos')
-  //     input.value = ''
-  //     return
-  //   }
-
-  //   if (validPhotos.length === 0) {
-  //     input.value = ''
-  //     return
-  //   }
-
-  //   setIsProcessingPhoto(true)
-
-  //   try {
-  //     const newPhotos = await Promise.all(
-  //       validPhotos.map(async (file) => {
-  //         let previewFile = file
-
-  //         const extension = file.name
-  //           .slice(file.name.lastIndexOf('.'))
-  //           .toLowerCase()
-
-  //         const isHeic =
-  //           ['.heic', '.heif'].includes(extension) ||
-  //           ['image/heic', 'image/heif'].includes(file.type)
-
-  //         // Convert HEIC to JPEG for preview only
-  //         if (isHeic) {
-  //           const { default: heic2any } = await import('heic2any')
-
-  //           const convertedBlob = await heic2any({
-  //             blob: file,
-  //             toType: 'image/jpeg',
-  //             quality: 0.85,
-  //           })
-
-  //           previewFile = Array.isArray(convertedBlob)
-  //             ? convertedBlob[0]
-  //             : convertedBlob
-  //         }
-
-  //         const previewUrl = URL.createObjectURL(previewFile)
-
-  //         previewUrls.current.add(previewUrl)
-
-  //         return {
-  //           id: crypto.randomUUID(),
-  //           file,
-  //           previewUrl,
-  //         }
-  //       })
-  //     )
-
-  //     setPhotos((prev) => [...prev, ...newPhotos])
-  //   } catch (error) {
-  //     console.error('Photo preview conversion error:', error)
-
-  //     alert(
-  //       'Unable to preview this photo. Please try another image.'
-  //     )
-  //   } finally {
-  //     setIsProcessingPhoto(false)
-  //     input.value = ''
-  //   }
-  // }
 
   // Handle photo selection for normal templates
   const handlePhotoUpload = async (e) => {
@@ -953,6 +863,7 @@ function CustomizeGift() {
           Add your personal touch to make this gift special.
         </p>
 
+
         <div className="bg-surface border border-border rounded-2xl p-6 md:p-8 mt-10">
 
           <p className="text-sm text-muted-text mb-6">
@@ -982,6 +893,30 @@ function CustomizeGift() {
               <p className="text-lg font-bold text-primary mt-2">
                 ₹{giftTemplate.price}
               </p>
+              {/* Guest Email Field */}
+              {!authLoading && !user && (
+                <div className="mb-6 mt-6 rounded-2xl border-2 border-primary/40 bg-primary/5 p-5 shadow-sm">
+                  <label className="block font-bold text-gray-900 mb-3">
+                    Your Email Address <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    maxLength={254}
+                    autoComplete="email"
+                    required
+                    className="w-full border-2 border-primary/30 rounded-xl px-4 py-3 outline-none bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
+                  />
+
+                  <p className="text-sm font-semibold text-primary mt-3">
+                    <span className="mr-1">ⓘ</span>
+                    Please enter your email to continue creating your gift.
+                  </p>
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-red-500 mb-6">
@@ -1237,6 +1172,7 @@ function CustomizeGift() {
           <button
             onClick={handleContinue}
             disabled={
+              authLoading ||
               isSubmitting ||
               isProcessingPhoto ||
               templateLoading ||

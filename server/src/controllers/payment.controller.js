@@ -122,7 +122,7 @@ const processMetaPurchase = async (paymentId) => {
 export const createPaymentOrder = async (req, res) => {
     let paymentLockToken = null
     let lockedGiftId = null
-
+    let giftOwnershipFilter = null
     try {
         const { giftId } = req.body
 
@@ -159,11 +159,20 @@ export const createPaymentOrder = async (req, res) => {
                 message: 'Gift ID is required',
             })
         }
+        // Logged-in user: apna gift; Guest: sirf guest-created gift
+        giftOwnershipFilter = req.userId
+            ? { userId: req.userId }
+            : {
+                userId: null,
+                customerEmail: { $type: 'string', $ne: '' },
+            }
+
+        const paymentUserId = req.userId || null
 
         // 2. Find gift belonging to logged-in user
         const gift = await Gift.findOne({
             _id: giftId,
-            userId: req.userId,
+            ...giftOwnershipFilter,
         })
 
         if (!gift) {
@@ -235,7 +244,7 @@ export const createPaymentOrder = async (req, res) => {
         const lockedGift = await Gift.findOneAndUpdate(
             {
                 _id: gift._id,
-                userId: req.userId,
+                ...giftOwnershipFilter,
                 paymentStatus: { $ne: 'paid' },
                 $or: [
                     { paymentOrderLockToken: null },
@@ -268,7 +277,7 @@ export const createPaymentOrder = async (req, res) => {
         // 7. Recheck existing payment AFTER acquiring lock
         const existingPayment = await Payment.findOne({
             giftId: gift._id,
-            userId: req.userId,
+            userId: paymentUserId,
             status: 'created',
         }).sort({ createdAt: -1 })
 
@@ -357,7 +366,7 @@ export const createPaymentOrder = async (req, res) => {
 
         // 10. Save payment record in MongoDB
         await Payment.create({
-            userId: req.userId,
+            userId: paymentUserId,
             giftId: gift._id,
             razorpayOrderId: order.id,
             amount,
@@ -399,7 +408,7 @@ export const createPaymentOrder = async (req, res) => {
                 await Gift.updateOne(
                     {
                         _id: lockedGiftId,
-                        userId: req.userId,
+                        ...giftOwnershipFilter,
                         paymentOrderLockToken: paymentLockToken,
                     },
                     {
@@ -424,6 +433,14 @@ export const verifyPayment = async (req, res) => {
     let session
 
     try {
+        const paymentUserId = req.userId || null
+
+        const giftOwnershipFilter = req.userId
+            ? { userId: req.userId }
+            : {
+                userId: null,
+                customerEmail: { $type: 'string', $ne: '' },
+            }
 
         // Validate Razorpay configuration
         if (
@@ -459,7 +476,7 @@ export const verifyPayment = async (req, res) => {
         // 2. Find payment belonging to logged-in user
         const payment = await Payment.findOne({
             razorpayOrderId: razorpay_order_id,
-            userId: req.userId,
+            userId: paymentUserId,
         })
 
         if (!payment) {
@@ -526,7 +543,7 @@ export const verifyPayment = async (req, res) => {
         await session.withTransaction(async () => {
             const currentPayment = await Payment.findOne({
                 _id: payment._id,
-                userId: req.userId,
+                userId: paymentUserId,
             }).session(session)
 
             if (!currentPayment) {
@@ -535,7 +552,7 @@ export const verifyPayment = async (req, res) => {
 
             const gift = await Gift.findOne({
                 _id: currentPayment.giftId,
-                userId: req.userId,
+                ...giftOwnershipFilter,
             }).session(session)
 
             if (!gift) {
@@ -572,7 +589,7 @@ export const verifyPayment = async (req, res) => {
             const activatedGift = await Gift.findOneAndUpdate(
                 {
                     _id: gift._id,
-                    userId: req.userId,
+                    ...giftOwnershipFilter,
                     paymentStatus: { $ne: 'paid' },
                 },
                 {
@@ -770,6 +787,10 @@ export const handleRazorpayWebhook = async (req, res) => {
                 razorpayOrderId: razorpayPayment.order_id,
             }).session(session)
 
+            const giftOwnerFilter = payment.userId
+                ? { userId: payment.userId }
+                : { userId: null }
+
             if (!payment) {
                 throw new Error('Payment record not found')
             }
@@ -857,7 +878,7 @@ export const handleRazorpayWebhook = async (req, res) => {
                 const activatedGift = await Gift.findOneAndUpdate(
                     {
                         _id: gift._id,
-                        userId: gift.userId,
+                        ...giftOwnerFilter,
                         paymentStatus: { $ne: 'paid' },
                     },
                     {
@@ -922,7 +943,7 @@ export const handleRazorpayWebhook = async (req, res) => {
             await Gift.updateOne(
                 {
                     _id: gift._id,
-                    userId: gift.userId,
+                    ...giftOwnerFilter,
                     paymentStatus: { $ne: 'paid' },
                 },
                 {

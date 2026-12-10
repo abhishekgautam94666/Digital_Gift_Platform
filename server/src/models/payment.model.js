@@ -6,7 +6,7 @@ const paymentSchema = new mongoose.Schema(
         userId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',
-            required: true,
+            default: null,
             index: true,
         },
 
@@ -60,7 +60,7 @@ const paymentSchema = new mongoose.Schema(
 
         metaPurchaseStatus: {
             type: String,
-            enum: ['pending', 'sending', 'sent', 'failed'],       
+            enum: ['pending', 'sending', 'sent', 'failed'],
             default: null,
         },
 

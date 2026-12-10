@@ -16,7 +16,50 @@ export const createGift = async (req, res) => {
             templateId,
             photos,
             customData,
+            customerEmail,
         } = req.body;
+
+        // Guest users must provide an email.
+        // Logged-in users use the email fetched from their authenticated account.
+
+        let savedCustomerEmail = null;
+
+        if (req.userId) {
+            savedCustomerEmail = req.userEmail;
+        } else {
+            if (
+                typeof customerEmail !== 'string' ||
+                !customerEmail.trim() ||
+                customerEmail.trim().length > 254
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please enter your email address.',
+                });
+            }
+
+            const normalizedEmail = customerEmail.trim().toLowerCase();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailRegex.test(normalizedEmail)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please enter a valid email address.',
+                });
+            }
+
+            savedCustomerEmail = normalizedEmail;
+        }
+
+        if (
+            typeof savedCustomerEmail !== 'string' ||
+            !savedCustomerEmail.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Customer email is not available.',
+            });
+        }
 
         // 1. Validate template ID first
         if (
@@ -1156,7 +1199,8 @@ export const createGift = async (req, res) => {
 
         // 11. Save gift in database
         const newGift = await Gift.create({
-            userId: req.userId,
+            userId: req.userId || null,
+            customerEmail: savedCustomerEmail,
             yourName:
                 isSpecialSorryTemplate || isProposalTemplate
                     ? savedCustomData.me
@@ -1342,11 +1386,9 @@ export const getMyGifts = async (req, res) => {
     try {
         const gifts = await Gift.find({
             userId: req.userId,
-        })
-            .select(
-                'yourName recipientName message templateId shareToken paymentStatus giftStatus expiresAt createdAt'
-            )
-            .sort({ createdAt: -1 })
+        }).select(
+            'yourName recipientName message templateId shareToken paymentStatus giftStatus expiresAt previewPath createdAt'
+        ).sort({ createdAt: -1 })
 
         return res.status(200).json({
             success: true,

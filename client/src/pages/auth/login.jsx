@@ -1,90 +1,92 @@
 
-import { useState, useRef } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 
 function Login() {
     const navigate = useNavigate()
-    const location = useLocation()
     const { setUser } = useAuth()
 
     const requestRef = useRef(false)
 
-    const [form, setForm] = useState({
-        email: '',
-        password: '',
-    })
+    const [email, setEmail] = useState('')
+    const [otp, setOtp] = useState('')
+    const [otpSent, setOtpSent] = useState(false)
+    const [cooldown, setCooldown] = useState(0)
 
-    const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [success, setSuccess] = useState('')
 
-    const handleChange = (e) => {
-        const { name, value } = e.target
+    // OTP resend countdown
+    useEffect(() => {
+        if (cooldown <= 0) return
 
-        setForm((prev) => ({
-            ...prev,
-            [name]: value,
-        }))
+        const timer = setTimeout(() => {
+            setCooldown((prev) => Math.max(0, prev - 1))
+        }, 1000)
 
+        return () => clearTimeout(timer)
+    }, [cooldown])
+
+    const handleEmailChange = (e) => {
+        setEmail(e.target.value)
         setError('')
     }
 
-    const handleSubmit = async (e) => {
+    const handleOtpChange = (e) => {
+        const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+
+        setOtp(value)
+        setError('')
+    }
+
+    // Send OTP
+    const handleSendOtp = async (e) => {
         e.preventDefault()
 
         if (requestRef.current) return
 
         setError('')
+        setSuccess('')
 
-        const email = form.email.trim().toLowerCase()
-        const password = form.password
-
-        // 1. Email validation
+        const normalizedEmail = email.trim().toLowerCase()
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-        if (!email || email.length > 254 || !emailRegex.test(email)) {
+        if (
+            !normalizedEmail ||
+            normalizedEmail.length > 254 ||
+            !emailRegex.test(normalizedEmail)
+        ) {
             return setError('Please enter a valid email address.')
-        }
-
-        // 2. Password validation
-        if (!password) {
-            return setError('Please enter your password.')
-        }
-
-        if (new TextEncoder().encode(password).length > 72) {
-            return setError('Password must not exceed 72 bytes.')
         }
 
         try {
             requestRef.current = true
             setLoading(true)
 
-            // 3. Login API request
-            const { data } = await api.post('/api/auth/login', {
-                email,
-                password,
+            const { data } = await api.post('/api/auth/send-otp', {
+                email: normalizedEmail,
             })
 
-            // 4. Save logged-in user
-            setUser(data.user)
-
-            // 5. Redirect after successful login
-            navigate('/account', { replace: true })
+            setEmail(normalizedEmail)
+            setOtpSent(true)
+            setOtp('')
+            setCooldown(60)
+            setSuccess(data.message || 'OTP sent successfully. Please check your email.')
 
         } catch (err) {
-            const status = err.response?.status
-            const message = err.response?.data?.message
+            const data = err.response?.data
 
-            if (status === 401) {
-                setError('Invalid email or password.')
-            } else if (status === 403) {
-                setError(message || 'Please verify your email before login.')
-            } else if (status === 429) {
-                setError(message || 'Too many login attempts. Please try again later.')
+            if (err.response?.status === 429) {
+                if (data?.remainingSeconds) {
+                    setCooldown(data.remainingSeconds)
+                }
+
+                setError(data?.message || 'Please wait before requesting another OTP.')
             } else {
-                setError(message || 'Login failed. Please try again.')
+                setError(data?.message || 'Unable to send OTP. Please try again.')
             }
         } finally {
             requestRef.current = false
@@ -92,128 +94,235 @@ function Login() {
         }
     }
 
+    // Verify OTP
+    const handleVerifyOtp = async (e) => {
+        e.preventDefault()
+
+        if (requestRef.current) return
+
+        setError('')
+        setSuccess('')
+
+        if (!/^\d{6}$/.test(otp)) {
+            return setError('Please enter a valid 6-digit OTP.')
+        }
+
+        try {
+            requestRef.current = true
+            setLoading(true)
+
+            const { data } = await api.post('/api/auth/verify-otp', {
+                email: email.trim().toLowerCase(),
+                otp,
+            })
+
+            setUser(data.user)
+
+            if (data.user.role === 'admin') {
+                navigate('/admin/dashboard', { replace: true })
+            } else {
+                navigate('/account', { replace: true })
+            }
+
+        } catch (err) {
+            const status = err.response?.status
+            const message = err.response?.data?.message
+
+            if (status === 429) {
+                setError(message || 'Too many attempts. Please try again later.')
+            } else {
+                setError(message || 'OTP verification failed. Please try again.')
+            }
+        } finally {
+            requestRef.current = false
+            setLoading(false)
+        }
+    }
+
+    // Resend OTP
+    const handleResendOtp = async () => {
+        if (requestRef.current || cooldown > 0) return
+
+        setError('')
+        setSuccess('')
+
+        try {
+            requestRef.current = true
+            setLoading(true)
+
+            const { data } = await api.post('/api/auth/resend-otp', {
+                email: email.trim().toLowerCase(),
+            })
+
+            setOtp('')
+            setCooldown(60)
+            setSuccess(data.message || 'A new OTP has been sent to your email.')
+
+        } catch (err) {
+            const data = err.response?.data
+
+            if (err.response?.status === 429) {
+                if (data?.remainingSeconds) {
+                    setCooldown(data.remainingSeconds)
+                }
+
+                setError(data?.message || 'Please wait before requesting another OTP.')
+            } else {
+                setError(data?.message || 'Unable to resend OTP. Please try again.')
+            }
+        } finally {
+            requestRef.current = false
+            setLoading(false)
+        }
+    }
+
+    // Change email
+    const handleChangeEmail = () => {
+        setOtpSent(false)
+        setOtp('')
+        setCooldown(0)
+        setError('')
+        setSuccess('')
+    }
+
     return (
         <div className="min-h-[75vh] flex items-center justify-center bg-background px-4 py-12">
             <div className="w-full max-w-md rounded-3xl border border-border bg-white p-8 shadow-sm">
 
+                {/* Header */}
                 <div className="mb-8">
                     <p className="mb-3 inline-block rounded-full bg-soft-rose px-4 py-2 text-xs font-semibold text-primary-dark">
                         WELCOME BACK ♡
                     </p>
 
                     <h1 className="text-3xl font-bold text-secondary">
-                        Welcome <span className="italic text-primary">back.</span>
+                        {otpSent ? (
+                            <>
+                                Verify your <span className="italic text-primary">email.</span>
+                            </>
+                        ) : (
+                            <>
+                                Welcome <span className="italic text-primary">back.</span>
+                            </>
+                        )}
                     </h1>
 
                     <p className="mt-3 text-sm leading-6 text-muted-text">
-                        Sign in to continue creating beautiful memories.
+                        {otpSent
+                            ? `We've sent a 6-digit verification code to ${email}.`
+                            : 'Enter your email to receive a secure login code.'}
                     </p>
                 </div>
 
-                {location.state?.verified && (
-                    <p className="mb-5 rounded-xl bg-soft-rose p-3 text-sm text-primary-dark">
-                        Email verified successfully! Please sign in.
+                {/* Messages */}
+                {error && (
+                    <p
+                        role="alert"
+                        className="mb-5 rounded-xl bg-red-50 p-3 text-sm text-red-600"
+                    >
+                        {error}
                     </p>
                 )}
 
-                {location.state?.passwordReset && (
-                    <p className="mb-4 text-sm text-green-600">
-                        Password reset successfully. Please login.
+                {success && (
+                    <p
+                        role="status"
+                        className="mb-5 rounded-xl bg-soft-rose p-3 text-sm text-primary-dark"
+                    >
+                        {success}
                     </p>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-5">
+                {!otpSent ? (
+                    /* Email Form */
+                    <form onSubmit={handleSendOtp} className="space-y-5">
 
-                    {/* Email */}
-                    <div>
-                        <label className="mb-2 block text-sm font-medium text-secondary">
-                            Email Address
-                        </label>
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-secondary">
+                                Email Address
+                            </label>
 
-                        <input
-                            type="email"
-                            name="email"
-                            placeholder="Enter your email"
-                            value={form.email}
-                            onChange={handleChange}
-                            autoComplete="email"
-                            maxLength={254}
-                            disabled={loading}
-                            required
-                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
-                        />
-                    </div>
-
-                    {/* Password */}
-                    <div>
-                        <label className="mb-2 block text-sm font-medium text-secondary">
-                            Password
-                        </label>
-
-                        <div className="relative">
                             <input
-                                type={showPassword ? 'text' : 'password'}
-                                name="password"
-                                placeholder="Enter your password"
-                                value={form.password}
-                                onChange={handleChange}
-                                autoComplete="current-password"
+                                type="email"
+                                name="email"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={handleEmailChange}
+                                autoComplete="email"
+                                maxLength={254}
                                 disabled={loading}
                                 required
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 pr-16 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
+                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
                             />
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full rounded-full bg-primary py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {loading ? 'Sending OTP...' : 'Continue with Email →'}
+                        </button>
+
+                    </form>
+                ) : (
+                    /* OTP Form */
+                    <form onSubmit={handleVerifyOtp} className="space-y-5">
+
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-secondary">
+                                Enter 6-Digit OTP
+                            </label>
+
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                placeholder="000000"
+                                value={otp}
+                                onChange={handleOtpChange}
+                                maxLength={6}
+                                disabled={loading}
+                                required
+                                className="w-full rounded-xl border border-border bg-background px-4 py-4 text-center text-2xl font-bold tracking-[0.5em] text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading || otp.length !== 6}
+                            className="w-full rounded-full bg-primary py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {loading ? 'Verifying...' : 'Verify & Sign In →'}
+                        </button>
+
+                        <div className="flex items-center justify-between text-sm">
+                            <button
+                                type="button"
+                                onClick={handleChangeEmail}
+                                disabled={loading}
+                                className="font-medium text-primary-dark hover:underline disabled:opacity-60"
+                            >
+                                Change Email
+                            </button>
 
                             <button
                                 type="button"
-                                onClick={() => setShowPassword((prev) => !prev)}
-                                disabled={loading}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-primary-dark"
+                                onClick={handleResendOtp}
+                                disabled={loading || cooldown > 0}
+                                className="font-medium text-primary-dark hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {showPassword ? 'Hide' : 'Show'}
+                                {cooldown > 0
+                                    ? `Resend in ${cooldown}s`
+                                    : 'Resend OTP'}
                             </button>
                         </div>
-                    </div>
 
-                    {/*  Forgot Password? */}
-                    <div className="text-right">
-                        <button
-                            type="button"
-                            onClick={() => navigate('/forgot-password')}
-                            className="text-sm font-medium text-primary hover:underline"
-                        >
-                            Forgot Password?
-                        </button>
-                    </div>
+                    </form>
+                )}
 
-                    {/* Error */}
-                    {error && (
-                        <p
-                            role="alert"
-                            className="rounded-xl bg-red-50 p-3 text-sm text-red-600"
-                        >
-                            {error}
-                        </p>
-                    )}
-
-                    {/* Submit */}
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full rounded-full bg-primary py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {loading ? 'Signing In...' : 'Sign In →'}
-                    </button>
-
-                </form>
-
-                <p className="mt-6 text-center text-sm text-muted-text">
-                    Don't have an account?{' '}
-                    <Link
-                        to="/register"
-                        className="font-semibold text-primary-dark hover:underline"
-                    >
-                        Create account
-                    </Link>
+                <p className="mt-6 text-center text-xs leading-5 text-muted-text">
+                    By continuing, you agree to our Terms of Service and Privacy Policy.
                 </p>
 
             </div>

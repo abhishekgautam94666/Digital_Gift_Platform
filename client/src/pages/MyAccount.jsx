@@ -18,7 +18,7 @@ function MyAccount() {
     // Fetch and cache My Gifts
     const {
         data: gifts = [],
-        isLoading: 
+        isLoading:
         giftsLoading,
         error: giftsQueryError,
         refetch: fetchMyGifts,
@@ -66,19 +66,17 @@ function MyAccount() {
     // --------------------------------
 
     const getGiftLink = (gift) => {
-    if (!gift?.shareToken || !gift?.templateId) return null
+        if (!gift?.shareToken || !gift?.templateId) {
+            return null
+        }
 
-    const templateId = gift.templateId
+        const routeSlug =
+            gift.templateId === 'birthday-memory-03'
+                ? 'birthday-3'
+                : gift.templateId
 
-    const routePath =
-        templateId === 'birthday-memory-03'
-            ? '/birthday-3'
-            : templateId.startsWith('anniversary')
-                ? '/anniversary'
-                : `/${templateId}`
-
-    return `${window.location.origin}${routePath}/${encodeURIComponent(gift.shareToken)}`
-}
+        return `${window.location.origin}/${routeSlug}/${encodeURIComponent(gift.shareToken)}`
+    }
 
     // --------------------------------
     // Check gift expiry

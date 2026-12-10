@@ -15,31 +15,53 @@
 //     '/register': () => import('../pages/auth/Register'),
 // }
 
-// // Load page JavaScript in the background
+// // Store preload promises to prevent duplicate requests
+// const preloadPromises = new Map()
+
+// // Load page JavaScript only once
 // const preloadPage = (path) => {
+//     if (preloadPromises.has(path)) {
+//         return preloadPromises.get(path)
+//     }
+
 //     const loadPage = preloadPages[path]
 
-//     if (loadPage) {
-//         loadPage().catch(() => {
-//             // Ignore preload errors; normal navigation can retry
-//         })
-//     }
+//     if (!loadPage) return
+
+//     const promise = loadPage().catch((error) => {
+//         // Allow retry if preloading fails
+//         preloadPromises.delete(path)
+//         console.error(`Failed to preload ${path}:`, error)
+//     })
+
+//     preloadPromises.set(path, promise)
+
+//     return promise
 // }
 
 // function Navbar() {
 //     const { user, logout, loading } = useAuth()
 //     const navigate = useNavigate()
+
 //     const [menuOpen, setMenuOpen] = useState(false)
 
+//     // Logout without blocking navigation
 //     const handleLogout = () => {
 //         setMenuOpen(false)
 //         navigate('/login')
 
-//         logout().catch(() => {
-//             console.error('Logout request failed')
+//         logout().catch((error) => {
+//             console.error('Logout failed:', error)
 //         })
 //     }
+
 //     const closeMenu = () => setMenuOpen(false)
+
+//     // Preload page on pointer hover or keyboard focus
+//     const getPreloadHandlers = (path) => ({
+//         onPointerEnter: () => preloadPage(path),
+//         onFocus: () => preloadPage(path),
+//     })
 
 //     return (
 //         <nav className="relative z-50 bg-background border-b border-border">
@@ -49,8 +71,7 @@
 //                 <Link
 //                     to="/"
 //                     onClick={closeMenu}
-//                     onMouseEnter={() => preloadPage('/')}
-//                     onFocus={() => preloadPage('/')}
+//                     {...getPreloadHandlers('/')}
 //                     className="text-2xl font-bold tracking-tight text-secondary"
 //                 >
 //                     made<span className="text-primary">with</span>love.
@@ -61,8 +82,7 @@
 
 //                     <Link
 //                         to="/"
-//                         onMouseEnter={() => preloadPage('/')}
-//                         onFocus={() => preloadPage('/')}
+//                         {...getPreloadHandlers('/')}
 //                         className="hover:text-primary transition"
 //                     >
 //                         Home
@@ -70,18 +90,15 @@
 
 //                     <Link
 //                         to="/gifts"
-//                         onMouseEnter={() => preloadPage('/gifts')}
-//                         onFocus={() => preloadPage('/gifts')}
+//                         {...getPreloadHandlers('/gifts')}
 //                         className="hover:text-primary transition"
 //                     >
 //                         Explore Gifts
 //                     </Link>
 
-
 //                     <Link
 //                         to="/about"
-//                         onMouseEnter={() => preloadPage('/about')}
-//                         onFocus={() => preloadPage('/about')}
+//                         {...getPreloadHandlers('/about')}
 //                         className="hover:text-primary transition"
 //                     >
 //                         About
@@ -89,8 +106,7 @@
 
 //                     <Link
 //                         to="/how-it-works"
-//                         onMouseEnter={() => preloadPage('/how-it-works')}
-//                         onFocus={() => preloadPage('/how-it-works')}
+//                         {...getPreloadHandlers('/how-it-works')}
 //                         className="hover:text-primary transition"
 //                     >
 //                         How It Works
@@ -98,12 +114,11 @@
 
 //                     <Link
 //                         to="/contact"
-//                         onMouseEnter={() => preloadPage('/contact')}
-//                         onFocus={() => preloadPage('/contact')}
 //                         className="hover:text-primary transition"
 //                     >
 //                         Contact
 //                     </Link>
+
 //                 </div>
 
 //                 {/* Desktop Authentication */}
@@ -113,14 +128,14 @@
 //                             <>
 //                                 <Link
 //                                     to="/account"
-//                                     onMouseEnter={() => preloadPage('/account')}
-//                                     onFocus={() => preloadPage('/account')}
+//                                     {...getPreloadHandlers('/account')}
 //                                     className="text-sm font-semibold text-secondary hover:text-primary transition"
 //                                 >
 //                                     My Account
 //                                 </Link>
 
 //                                 <button
+//                                     type="button"
 //                                     onClick={handleLogout}
 //                                     className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
 //                                 >
@@ -131,8 +146,7 @@
 //                             <>
 //                                 <Link
 //                                     to="/login"
-//                                     onMouseEnter={() => preloadPage('/login')}
-//                                     onFocus={() => preloadPage('/login')}
+//                                     {...getPreloadHandlers('/login')}
 //                                     className="text-sm font-semibold text-secondary hover:text-primary transition"
 //                                 >
 //                                     Login
@@ -140,8 +154,7 @@
 
 //                                 <Link
 //                                     to="/register"
-//                                     onMouseEnter={() => preloadPage('/register')}
-//                                     onFocus={() => preloadPage('/register')}
+//                                     {...getPreloadHandlers('/register')}
 //                                     className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
 //                                 >
 //                                     Sign Up
@@ -154,7 +167,7 @@
 //                 {/* Mobile Hamburger Button */}
 //                 <button
 //                     type="button"
-//                     onClick={() => setMenuOpen(!menuOpen)}
+//                     onClick={() => setMenuOpen((prev) => !prev)}
 //                     aria-label={menuOpen ? 'Close menu' : 'Open menu'}
 //                     aria-expanded={menuOpen}
 //                     className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-secondary hover:bg-soft-rose transition"
@@ -190,6 +203,7 @@
 //                         </svg>
 //                     )}
 //                 </button>
+
 //             </div>
 
 //             {/* Mobile Menu */}
@@ -200,9 +214,7 @@
 //                         <Link
 //                             to="/"
 //                             onClick={closeMenu}
-//                             onMouseEnter={() => preloadPage('/')}
-//                             onFocus={() => preloadPage('/')}
-//                             onTouchStart={() => preloadPage('/')}
+//                             {...getPreloadHandlers('/')}
 //                             className="hover:text-primary"
 //                         >
 //                             Home
@@ -211,22 +223,16 @@
 //                         <Link
 //                             to="/gifts"
 //                             onClick={closeMenu}
-//                             onMouseEnter={() => preloadPage('/gifts')}
-//                             onFocus={() => preloadPage('/gifts')}
-//                             onTouchStart={() => preloadPage('/gifts')}
+//                             {...getPreloadHandlers('/gifts')}
 //                             className="hover:text-primary"
 //                         >
 //                             Explore Gifts
 //                         </Link>
 
-
-
 //                         <Link
 //                             to="/about"
 //                             onClick={closeMenu}
-//                             onMouseEnter={() => preloadPage('/about')}
-//                             onFocus={() => preloadPage('/about')}
-//                             onTouchStart={() => preloadPage('/about')}
+//                             {...getPreloadHandlers('/about')}
 //                             className="hover:text-primary"
 //                         >
 //                             About
@@ -235,30 +241,36 @@
 //                         <Link
 //                             to="/how-it-works"
 //                             onClick={closeMenu}
-//                             onMouseEnter={() => preloadPage('/how-it-works')}
-//                             onFocus={() => preloadPage('/how-it-works')}
-//                             onTouchStart={() => preloadPage('/how-it-works')}
+//                             {...getPreloadHandlers('/how-it-works')}
 //                             className="hover:text-primary"
 //                         >
 //                             How It Works
 //                         </Link>
 
+//                         <Link
+//                             to="/contact"
+//                             onClick={closeMenu}
+//                             className="hover:text-primary"
+//                         >
+//                             Contact
+//                         </Link>
+
 //                         {!loading && (
 //                             <div className="border-t border-border pt-4 flex flex-col gap-4">
+
 //                                 {user ? (
 //                                     <>
 //                                         <Link
 //                                             to="/account"
 //                                             onClick={closeMenu}
-//                                             onMouseEnter={() => preloadPage('/account')}
-//                                             onFocus={() => preloadPage('/account')}
-//                                             onTouchStart={() => preloadPage('/account')}
+//                                             {...getPreloadHandlers('/account')}
 //                                             className="hover:text-primary"
 //                                         >
 //                                             My Account
 //                                         </Link>
 
 //                                         <button
+//                                             type="button"
 //                                             onClick={handleLogout}
 //                                             className="w-full rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
 //                                         >
@@ -270,9 +282,7 @@
 //                                         <Link
 //                                             to="/login"
 //                                             onClick={closeMenu}
-//                                             onMouseEnter={() => preloadPage('/login')}
-//                                             onFocus={() => preloadPage('/login')}
-//                                             onTouchStart={() => preloadPage('/login')}
+//                                             {...getPreloadHandlers('/login')}
 //                                             className="hover:text-primary"
 //                                         >
 //                                             Login
@@ -281,26 +291,26 @@
 //                                         <Link
 //                                             to="/register"
 //                                             onClick={closeMenu}
-//                                             onMouseEnter={() => preloadPage('/register')}
-//                                             onFocus={() => preloadPage('/register')}
-//                                             onTouchStart={() => preloadPage('/register')}
+//                                             {...getPreloadHandlers('/register')}
 //                                             className="w-full text-center rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
 //                                         >
 //                                             Sign Up
 //                                         </Link>
 //                                     </>
 //                                 )}
+
 //                             </div>
 //                         )}
+
 //                     </div>
 //                 </div>
 //             )}
+
 //         </nav>
 //     )
 // }
 
 // export default Navbar
-
 
 
 import { useState } from 'react'
@@ -318,10 +328,9 @@ const preloadPages = {
     '/register': () => import('../pages/auth/Register'),
 }
 
-// Store preload promises to prevent duplicate requests
+// Prevent duplicate preload requests
 const preloadPromises = new Map()
 
-// Load page JavaScript only once
 const preloadPage = (path) => {
     if (preloadPromises.has(path)) {
         return preloadPromises.get(path)
@@ -332,7 +341,6 @@ const preloadPage = (path) => {
     if (!loadPage) return
 
     const promise = loadPage().catch((error) => {
-        // Allow retry if preloading fails
         preloadPromises.delete(path)
         console.error(`Failed to preload ${path}:`, error)
     })
@@ -342,29 +350,112 @@ const preloadPage = (path) => {
     return promise
 }
 
+// Navigation links
+const navLinks = [
+    { label: 'Home', path: '/' },
+    { label: 'Explore Gifts', path: '/gifts' },
+    { label: 'About', path: '/about' },
+    { label: 'How It Works', path: '/how-it-works' },
+    { label: 'Contact', path: '/contact' },
+]
+
 function Navbar() {
-    const { user, logout, loading } = useAuth()
+    const { user, logout, getCurrentUser, loading } = useAuth()
     const navigate = useNavigate()
 
     const [menuOpen, setMenuOpen] = useState(false)
-
-    // Logout without blocking navigation
-    const handleLogout = () => {
-        setMenuOpen(false)
-        navigate('/login')
-
-        logout().catch((error) => {
-            console.error('Logout failed:', error)
-        })
-    }
+    const [isLoggingOut, setIsLoggingOut] = useState(false)
 
     const closeMenu = () => setMenuOpen(false)
 
-    // Preload page on pointer hover or keyboard focus
+    // Logout safely through backend
+    const handleLogout = async () => {
+        if (isLoggingOut) return
+
+        setIsLoggingOut(true)
+        closeMenu()
+
+        try {
+            await logout()
+
+            navigate('/login', { replace: true })
+        } catch (error) {
+            console.error('Logout failed:', error)
+
+            // Restore actual session state if logout API fails
+            try {
+                await getCurrentUser()
+            } catch (refreshError) {
+                console.error('Session refresh failed:', refreshError)
+            }
+        } finally {
+            setIsLoggingOut(false)
+        }
+    }
+
+    // Preload pages on hover or keyboard focus
     const getPreloadHandlers = (path) => ({
         onPointerEnter: () => preloadPage(path),
         onFocus: () => preloadPage(path),
     })
+
+    // Reusable navigation links
+    const renderNavLinks = (mobile = false) =>
+        navLinks.map(({ label, path }) => (
+            <Link
+                key={path}
+                to={path}
+                onClick={mobile ? closeMenu : undefined}
+                {...getPreloadHandlers(path)}
+                className="hover:text-primary transition"
+            >
+                {label}
+            </Link>
+        ))
+
+    // Reusable authentication links
+    const renderAuthLinks = (mobile = false) => {
+        if (loading) return null
+
+        if (user) {
+            return (
+                <>
+                    <Link
+                        to="/account"
+                        onClick={mobile ? closeMenu : undefined}
+                        {...getPreloadHandlers('/account')}
+                        className="text-sm font-semibold text-secondary hover:text-primary transition"
+                    >
+                        My Account
+                    </Link>
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={isLoggingOut}
+                        className={`rounded-full bg-secondary px-5 ${mobile ? 'py-3 w-full' : 'py-2.5'
+                            } text-sm text-white transition hover:bg-primary disabled:opacity-60 disabled:cursor-not-allowed`}
+                    >
+                        {isLoggingOut ? 'Logging out...' : 'Logout'}
+                    </button>
+                </>
+            )
+        }
+
+        return (
+            <>
+
+                <Link
+                    to="/login"
+                    onClick={mobile ? closeMenu : undefined}
+                    {...getPreloadHandlers('/login')}
+                    className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
+                >
+                    Login
+                </Link>
+            </>
+        )
+    }
 
     return (
         <nav className="relative z-50 bg-background border-b border-border">
@@ -382,89 +473,12 @@ function Navbar() {
 
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center gap-7 text-sm font-medium text-secondary">
-
-                    <Link
-                        to="/"
-                        {...getPreloadHandlers('/')}
-                        className="hover:text-primary transition"
-                    >
-                        Home
-                    </Link>
-
-                    <Link
-                        to="/gifts"
-                        {...getPreloadHandlers('/gifts')}
-                        className="hover:text-primary transition"
-                    >
-                        Explore Gifts
-                    </Link>
-
-                    <Link
-                        to="/about"
-                        {...getPreloadHandlers('/about')}
-                        className="hover:text-primary transition"
-                    >
-                        About
-                    </Link>
-
-                    <Link
-                        to="/how-it-works"
-                        {...getPreloadHandlers('/how-it-works')}
-                        className="hover:text-primary transition"
-                    >
-                        How It Works
-                    </Link>
-
-                    <Link
-                        to="/contact"
-                        className="hover:text-primary transition"
-                    >
-                        Contact
-                    </Link>
-
+                    {renderNavLinks()}
                 </div>
 
                 {/* Desktop Authentication */}
                 <div className="hidden md:flex items-center gap-4">
-                    {!loading && (
-                        user ? (
-                            <>
-                                <Link
-                                    to="/account"
-                                    {...getPreloadHandlers('/account')}
-                                    className="text-sm font-semibold text-secondary hover:text-primary transition"
-                                >
-                                    My Account
-                                </Link>
-
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
-                                >
-                                    Logout
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <Link
-                                    to="/login"
-                                    {...getPreloadHandlers('/login')}
-                                    className="text-sm font-semibold text-secondary hover:text-primary transition"
-                                >
-                                    Login
-                                </Link>
-
-                                <Link
-                                    to="/register"
-                                    {...getPreloadHandlers('/register')}
-                                    className="rounded-full bg-secondary px-5 py-2.5 text-sm text-white transition hover:bg-primary"
-                                >
-                                    Sign Up
-                                </Link>
-                            </>
-                        )
-                    )}
+                    {renderAuthLinks()}
                 </div>
 
                 {/* Mobile Hamburger Button */}
@@ -473,6 +487,7 @@ function Navbar() {
                     onClick={() => setMenuOpen((prev) => !prev)}
                     aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                     aria-expanded={menuOpen}
+                    aria-controls="mobile-navigation"
                     className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-secondary hover:bg-soft-rose transition"
                 >
                     {menuOpen ? (
@@ -506,109 +521,28 @@ function Navbar() {
                         </svg>
                     )}
                 </button>
-
             </div>
 
             {/* Mobile Menu */}
             {menuOpen && (
-                <div className="md:hidden absolute top-full left-0 w-full bg-background border-b border-border shadow-lg px-5 py-5">
+                <div
+                    id="mobile-navigation"
+                    className="md:hidden absolute top-full left-0 w-full bg-background border-b border-border shadow-lg px-5 py-5"
+                >
                     <div className="flex flex-col gap-5 text-sm font-medium text-secondary">
 
-                        <Link
-                            to="/"
-                            onClick={closeMenu}
-                            {...getPreloadHandlers('/')}
-                            className="hover:text-primary"
-                        >
-                            Home
-                        </Link>
+                        {/* Mobile Navigation Links */}
+                        {renderNavLinks(true)}
 
-                        <Link
-                            to="/gifts"
-                            onClick={closeMenu}
-                            {...getPreloadHandlers('/gifts')}
-                            className="hover:text-primary"
-                        >
-                            Explore Gifts
-                        </Link>
-
-                        <Link
-                            to="/about"
-                            onClick={closeMenu}
-                            {...getPreloadHandlers('/about')}
-                            className="hover:text-primary"
-                        >
-                            About
-                        </Link>
-
-                        <Link
-                            to="/how-it-works"
-                            onClick={closeMenu}
-                            {...getPreloadHandlers('/how-it-works')}
-                            className="hover:text-primary"
-                        >
-                            How It Works
-                        </Link>
-
-                        <Link
-                            to="/contact"
-                            onClick={closeMenu}
-                            className="hover:text-primary"
-                        >
-                            Contact
-                        </Link>
-
+                        {/* Mobile Authentication */}
                         {!loading && (
                             <div className="border-t border-border pt-4 flex flex-col gap-4">
-
-                                {user ? (
-                                    <>
-                                        <Link
-                                            to="/account"
-                                            onClick={closeMenu}
-                                            {...getPreloadHandlers('/account')}
-                                            className="hover:text-primary"
-                                        >
-                                            My Account
-                                        </Link>
-
-                                        <button
-                                            type="button"
-                                            onClick={handleLogout}
-                                            className="w-full rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
-                                        >
-                                            Logout
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Link
-                                            to="/login"
-                                            onClick={closeMenu}
-                                            {...getPreloadHandlers('/login')}
-                                            className="hover:text-primary"
-                                        >
-                                            Login
-                                        </Link>
-
-                                        <Link
-                                            to="/register"
-                                            onClick={closeMenu}
-                                            {...getPreloadHandlers('/register')}
-                                            className="w-full text-center rounded-full bg-secondary px-5 py-3 text-white hover:bg-primary transition"
-                                        >
-                                            Sign Up
-                                        </Link>
-                                    </>
-                                )}
-
+                                {renderAuthLinks(true)}
                             </div>
                         )}
-
                     </div>
                 </div>
             )}
-
         </nav>
     )
 }

@@ -8,11 +8,12 @@ import {
 import isMaintenanceMode from '../middlewares/isMaintenanceMode.js'
 
 import isAuth from '../middlewares/isAuth.js'
+import optionalAuth from '../middlewares/optionalAuth.js'
 
 const router = express.Router()
 
-router.post('/create-order', isAuth, isMaintenanceMode, createPaymentOrder)
-router.post('/verify', isAuth, verifyPayment)
+router.post('/create-order', optionalAuth, isMaintenanceMode, createPaymentOrder)
+router.post('/verify', optionalAuth, verifyPayment)
 router.get('/my-orders', isAuth, getMyOrders)
 
 

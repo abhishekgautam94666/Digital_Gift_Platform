@@ -1,28 +1,16 @@
+
 import mongoose from 'mongoose'
 
 const userSchema = new mongoose.Schema(
     {
-        name: {
-            type: String,
-            required: true,
-            trim: true,
-        },
-
         email: {
             type: String,
             required: true,
             unique: true,
             lowercase: true,
             trim: true,
-            match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email'],
-        },
-
-        password: {
-            type: String,
-            required: true,
-            minlength: 8,
-            maxlength: 72,
-            select: false,
+            maxlength: 254,
+            match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please enter a valid email'],
         },
 
         isEmailVerified: {
@@ -30,6 +18,7 @@ const userSchema = new mongoose.Schema(
             default: false,
         },
 
+        // Email OTP fields
         emailOtp: {
             type: String,
             select: false,
@@ -50,60 +39,28 @@ const userSchema = new mongoose.Schema(
             type: Date,
             select: false,
         },
+
         emailOtpBlockedUntil: {
             type: Date,
             select: false,
         },
 
-
-        // Password Reset OTP Fields
-        resetPasswordOtp: {
-            type: String,
-            select: false,
-        },
-
-        resetPasswordOtpExpires: {
-            type: Date,
-            select: false,
-        },
-
-        resetPasswordOtpAttempts: {
-            type: Number,
-            default: 0,
-            select: false,
-        },
-
-        resetPasswordOtpLastSentAt: {
-            type: Date,
-            select: false,
-        },
-
-        resetPasswordOtpBlockedUntil: {
-            type: Date,
-            select: false,
-        },
-
-        resetPasswordTokenHash: {
-            type: String,
-            select: false,
-        },
-
-        resetPasswordTokenExpires: {
-            type: Date,
-            select: false,
-        },
+        // Authentication version
         tokenVersion: {
             type: Number,
             default: 0,
         },
 
+        // User permissions
         role: {
             type: String,
             enum: ['user', 'admin'],
             default: 'user',
         },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+    }
 )
 
 const User = mongoose.model('User', userSchema)

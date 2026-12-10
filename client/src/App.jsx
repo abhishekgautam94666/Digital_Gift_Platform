@@ -73,11 +73,7 @@ const BirthdayMemoryBook = lazy(
 
 // Authentication pages - Lazy Loading
 const Register = lazy(() => import('./pages/auth/Register'))
-const VerifyEmail = lazy(() => import('./pages/auth/verifyEmail'))
 const Login = lazy(() => import('./pages/auth/login'))
-const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
-const VerifyResetOtp = lazy(() => import('./pages/auth/VerifyResetOtp'))
-const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
 
 // Admin pages and components - Lazy Loading
 const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'))
@@ -109,8 +105,8 @@ const standalonePaths = [
 ]
 
 const standalonePrefixes = [
-  '/birthday/',
-  '/anniversary/',
+  '/birthday-pink/',
+  '/anniversary-01/',
   '/sorry/',
   '/sorry-garden/',
   '/miss-you/',
@@ -118,7 +114,7 @@ const standalonePrefixes = [
   '/panda-miss-you/',
   '/love-letter/',
   '/birthday-surprise/',
-  '/birthday-3/',
+  '/birthday-memory-3/',
 ]
 
 // Loading fallback
@@ -195,22 +191,17 @@ function AppLayout() {
 
           {/* Customer Routes */}
           <Route path="/" element={<Home />} />
-
-          {/* Authentication */}
+          {/* Authentication - Email OTP */}
           <Route path="/register" element={<Register />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Birthday Templates */}
           <Route path="/birthday-preview" element={<BirthdaySurprise />} />
-          <Route path="/birthday/:shareToken" element={<BirthdaySurprise />} />
+          <Route path="/birthday-pink/:shareToken" element={<BirthdaySurprise />} />
 
           {/* Anniversary Templates */}
           <Route path="/anniversary-preview" element={<AnniversarySurprise />} />
-          <Route path="/anniversary/:shareToken" element={<AnniversarySurprise />} />
+          <Route path="/anniversary-01/:shareToken" element={<AnniversarySurprise />} />
 
           {/* Sorry Templates */}
           <Route path="/sorry-preview" element={<SorryPlease />} />
@@ -241,7 +232,7 @@ function AppLayout() {
 
           {/* Birthday Memory Book */}
           <Route path="/birthday-3-preview" element={<BirthdayMemoryBook />} />
-          <Route path="/birthday-3/:shareToken" element={<BirthdayMemoryBook />} />
+          <Route path="/birthday-memory-3/:shareToken" element={<BirthdayMemoryBook />} />
 
           {/* Gift Routes */}
           <Route path="/checkout" element={<GiftCheckout />} />
