@@ -34,6 +34,10 @@ import '../templates/birthday-surprise/Birthday.css'
 import BirthdayCustomizeFields from '../templates/birthday-surprise/components/BirthdayCustomizeFields'
 // Birthday Surprise default data import
 import defaultBirthdayData from '../templates/birthday-surprise/data/defaultBirthdayData.js'
+
+// Separate Birthday Special template customization
+import BirthdaySpecialCustomizeFields from '../templates/birthday-special/components/BirthdaySpecialCustomizeFields'
+import { defaultBirthdaySpecialData } from '../templates/birthday-special/data/defaultBirthdaySpecialData'
 import { useAuth } from '../context/AuthContext.jsx'
 
 function CustomizeGift() {
@@ -56,6 +60,9 @@ function CustomizeGift() {
   // Birthday Surprise selected photo files and previews
   const [birthdayPhotoFiles, setBirthdayPhotoFiles] = useState({})
   const [birthdayPhotoPreviews, setBirthdayPhotoPreviews] = useState({})
+  // Birthday Special: one independently uploaded photo for each of its 11 frames
+  const [birthdaySpecialPhotoFiles, setBirthdaySpecialPhotoFiles] = useState({})
+  const [birthdaySpecialPhotoPreviews, setBirthdaySpecialPhotoPreviews] = useState({})
 
   const previewUrls = useRef(new Set())
 
@@ -118,12 +125,9 @@ function CustomizeGift() {
   const isBirthdaySurpriseTemplate =
     giftTemplate?.templateId === 'birthday-surprise'
 
-
-  console.log("LOVE LETTER DEBUG:", {
-    templateId: giftTemplate?.templateId,
-    isLoveLetterTemplate,
-    loveLetterData: customData.loveLetter,
-  })
+  // New Birthday Special template (kept separate from birthday-surprise)
+  const isBirthdaySpecialTemplate =
+    giftTemplate?.templateId === 'birthday-special'
 
   // Identify all special templates
   // Identify all special templates
@@ -133,7 +137,8 @@ function CustomizeGift() {
     isProposalTemplate ||
     isPandaMissYouTemplate ||
     isLoveLetterTemplate ||
-    isBirthdaySurpriseTemplate
+    isBirthdaySurpriseTemplate ||
+    isBirthdaySpecialTemplate
 
   // Initialize Sorry Garden customization data
   useEffect(() => {
@@ -209,6 +214,20 @@ function CustomizeGift() {
       )
     }
   }, [isBirthdaySurpriseTemplate])
+
+  // Initialize Birthday Special data independently
+  useEffect(() => {
+    if (isBirthdaySpecialTemplate) {
+      setCustomData((prev) =>
+        prev.birthdaySpecial
+          ? prev
+          : {
+            ...prev,
+            birthdaySpecial: structuredClone(defaultBirthdaySpecialData),
+          }
+      )
+    }
+  }, [isBirthdaySpecialTemplate])
 
   // Love Letter photo selection, validation and local preview
   const handleLoveLetterPhotoSelect = (file) => {
@@ -302,6 +321,57 @@ function CustomizeGift() {
     }))
   }
 
+  // Birthday Special photo selection: one unique photo per template frame
+  const handleBirthdaySpecialPhotoSelect = (key, file) => {
+    if (!file) return
+
+    const validTypes = [
+      'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif',
+      'image/avif', 'image/bmp', 'image/tiff',
+    ]
+    const validExtensions = [
+      'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'avif', 'bmp', 'tif', 'tiff',
+    ]
+    const extension = file.name.split('.').pop()?.toLowerCase()
+
+    if (
+      !validTypes.includes(file.type?.toLowerCase()) &&
+      !validExtensions.includes(extension)
+    ) {
+      alert('Please select a supported image (JPG, PNG, WEBP, HEIC, HEIF, AVIF, BMP or TIFF)')
+      return
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      alert('Maximum photo size is 3 MB')
+      return
+    }
+
+    const fileSignature = `${file.name}:${file.size}:${file.lastModified}`
+    const duplicateKey = Object.entries(birthdaySpecialPhotoFiles).find(
+      ([existingKey, existingFile]) =>
+        existingKey !== key &&
+        `${existingFile.name}:${existingFile.size}:${existingFile.lastModified}` === fileSignature
+    )?.[0]
+
+    if (duplicateKey) {
+      alert('Please choose a different photo for each frame')
+      return
+    }
+
+    const oldPreview = birthdaySpecialPhotoPreviews[key]
+    if (oldPreview) {
+      URL.revokeObjectURL(oldPreview)
+      previewUrls.current.delete(oldPreview)
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    previewUrls.current.add(previewUrl)
+
+    setBirthdaySpecialPhotoFiles((prev) => ({ ...prev, [key]: file }))
+    setBirthdaySpecialPhotoPreviews((prev) => ({ ...prev, [key]: previewUrl }))
+  }
+
   // Create gift and continue to checkout
   const handleContinue = async () => {
 
@@ -360,6 +430,29 @@ function CustomizeGift() {
         !loveLetterData?.girlName?.trim()
       ) {
         alert('Please enter sender and recipient name')
+        return
+      }
+    } else if (isBirthdaySpecialTemplate) {
+      const birthdaySpecial = customData.birthdaySpecial
+      if (!birthdaySpecial?.from?.trim() || !birthdaySpecial?.name?.trim()) {
+        alert('Please enter sender and birthday person\'s name')
+        return
+      }
+      if (!birthdaySpecial?.letter?.trim()) {
+        alert('Please write your birthday letter')
+        return
+      }
+
+      const requiredBirthdaySpecialPhotoKeys = [
+        'cover', 's1', 's2', 's3', 's4', 's5',
+        'wish', 'cake', 'letter', 'w1', 'w2',
+      ]
+      const missingBirthdaySpecialPhotos = requiredBirthdaySpecialPhotoKeys.filter(
+        (key) => !birthdaySpecialPhotoFiles[key]
+      )
+
+      if (missingBirthdaySpecialPhotos.length > 0) {
+        alert(`Please upload all 11 photos. Missing: ${missingBirthdaySpecialPhotos.join(', ')}`)
         return
       }
     } else if (isProposalTemplate) {
@@ -532,6 +625,59 @@ function CustomizeGift() {
         }
       }
 
+      // Upload exactly 11 unique Birthday Special photos, one for each visual frame
+      if (isBirthdaySpecialTemplate) {
+        const birthdaySpecialData = customData.birthdaySpecial
+        const birthdaySpecialFrameKeys = [
+          'cover', 's1', 's2', 's3', 's4', 's5',
+          'wish', 'cake', 'letter', 'w1', 'w2',
+        ]
+
+        const formData = new FormData()
+        formData.append('templateId', 'birthday-special')
+
+        birthdaySpecialFrameKeys.forEach((key) => {
+          const file = birthdaySpecialPhotoFiles[key]
+          if (!file) {
+            throw new Error(`Missing required Birthday Special photo: ${key}`)
+          }
+          formData.append('photos', file)
+        })
+
+        const uploadResponse = await api.post(
+          '/api/upload/photos',
+          formData
+        )
+
+        const uploaded = uploadResponse.data?.photos
+
+        if (
+          !Array.isArray(uploaded) ||
+          uploaded.length !== birthdaySpecialFrameKeys.length ||
+          uploaded.some((photo) => !photo?.url || !photo?.publicId)
+        ) {
+          throw new Error('All 11 Birthday Special photos must upload successfully')
+        }
+
+        const framePhotos = Object.fromEntries(
+          birthdaySpecialFrameKeys.map((key, index) => [
+            key,
+            {
+              url: uploaded[index].url,
+              publicId: uploaded[index].publicId,
+            },
+          ])
+        )
+
+        giftCustomData = {
+          ...giftCustomData,
+          birthdaySpecial: {
+            ...birthdaySpecialData,
+            photos: framePhotos,
+          },
+        }
+      }
+
       // Create gift
       const giftResponse = await api.post('/api/gifts', {
         // Guest user ka email save hoga; logged-in user ke liye email nahi bhejenge
@@ -539,26 +685,30 @@ function CustomizeGift() {
           ? { customerEmail: customerEmail.trim().toLowerCase() }
           : {}),
         // Map sender name according to the selected template
-        yourName: isSorryGarden || isProposalTemplate
-          ? customData.me.trim()
-          : isMissYouTemplate
-            ? customData.senderName.trim()
-            : isPandaMissYouTemplate
-              ? customData.pandaMissYou.senderName.trim()
-              : isLoveLetterTemplate
-                ? customData.loveLetter.boyName.trim()
-                : yourName.trim(),
+        yourName: isBirthdaySpecialTemplate
+          ? customData.birthdaySpecial.from.trim()
+          : isSorryGarden || isProposalTemplate
+            ? customData.me.trim()
+            : isMissYouTemplate
+              ? customData.senderName.trim()
+              : isPandaMissYouTemplate
+                ? customData.pandaMissYou.senderName.trim()
+                : isLoveLetterTemplate
+                  ? customData.loveLetter.boyName.trim()
+                  : yourName.trim(),
 
         // Map recipient name according to the selected template
-        recipientName: isSorryGarden || isProposalTemplate
-          ? customData.name.trim()
-          : isMissYouTemplate
-            ? customData.recipientName.trim()
-            : isPandaMissYouTemplate
-              ? customData.pandaMissYou.recipientName.trim()
-              : isLoveLetterTemplate
-                ? customData.loveLetter.girlName.trim()
-                : recipientName.trim(),
+        recipientName: isBirthdaySpecialTemplate
+          ? customData.birthdaySpecial.name.trim()
+          : isSorryGarden || isProposalTemplate
+            ? customData.name.trim()
+            : isMissYouTemplate
+              ? customData.recipientName.trim()
+              : isPandaMissYouTemplate
+                ? customData.pandaMissYou.recipientName.trim()
+                : isLoveLetterTemplate
+                  ? customData.loveLetter.girlName.trim()
+                  : recipientName.trim(),
 
         // Miss You letter is saved in the existing message field
         message: isMissYouTemplate
@@ -600,26 +750,30 @@ function CustomizeGift() {
         state: {
           // Pass sender name to checkout
           // Pass sender name to checkout
-          yourName: isSorryGarden || isProposalTemplate
-            ? customData.me.trim()
-            : isMissYouTemplate
-              ? customData.senderName.trim()
-              : isPandaMissYouTemplate
-                ? customData.pandaMissYou.senderName.trim()
-                : isLoveLetterTemplate
-                  ? customData.loveLetter.boyName.trim()
-                  : yourName.trim(),
+          yourName: isBirthdaySpecialTemplate
+            ? customData.birthdaySpecial.from.trim()
+            : isSorryGarden || isProposalTemplate
+              ? customData.me.trim()
+              : isMissYouTemplate
+                ? customData.senderName.trim()
+                : isPandaMissYouTemplate
+                  ? customData.pandaMissYou.senderName.trim()
+                  : isLoveLetterTemplate
+                    ? customData.loveLetter.boyName.trim()
+                    : yourName.trim(),
 
           // Pass recipient name to checkout
-          recipientName: isSorryGarden || isProposalTemplate
-            ? customData.name.trim()
-            : isMissYouTemplate
-              ? customData.recipientName.trim()
-              : isPandaMissYouTemplate
-                ? customData.pandaMissYou.recipientName.trim()
-                : isLoveLetterTemplate
-                  ? customData.loveLetter.girlName.trim()
-                  : recipientName.trim(),
+          recipientName: isBirthdaySpecialTemplate
+            ? customData.birthdaySpecial.name.trim()
+            : isSorryGarden || isProposalTemplate
+              ? customData.name.trim()
+              : isMissYouTemplate
+                ? customData.recipientName.trim()
+                : isPandaMissYouTemplate
+                  ? customData.pandaMissYou.recipientName.trim()
+                  : isLoveLetterTemplate
+                    ? customData.loveLetter.girlName.trim()
+                    : recipientName.trim(),
 
           message: isMissYouTemplate
             ? customData.letter.trim()
@@ -809,14 +963,6 @@ function CustomizeGift() {
         stack: error?.stack,
       })
 
-      console.log(
-        'Selected files:',
-        validPhotos.map((file) => ({
-          name: file.name,
-          type: file.type,
-          size: file.size,
-        }))
-      )
       createdUrls.forEach((url) => {
         URL.revokeObjectURL(url)
         previewUrls.current.delete(url)
@@ -1054,6 +1200,20 @@ function CustomizeGift() {
                 }
                 onPhotoSelect={handleBirthdayPhotoSelect}
                 photoPreviews={birthdayPhotoPreviews}
+              />
+            </div>
+          )}
+
+          {/* Birthday Special Customization - separate from Birthday Surprise */}
+          {isBirthdaySpecialTemplate && customData.birthdaySpecial && (
+            <div className="mb-8">
+              <BirthdaySpecialCustomizeFields
+                data={customData.birthdaySpecial}
+                onChange={(updatedData) =>
+                  setCustomData((prev) => ({ ...prev, birthdaySpecial: updatedData }))
+                }
+                onPhotoSelect={handleBirthdaySpecialPhotoSelect}
+                photoPreviews={birthdaySpecialPhotoPreviews}
               />
             </div>
           )}

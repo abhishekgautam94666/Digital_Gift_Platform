@@ -71,6 +71,11 @@ const BirthdayMemoryBook = lazy(
   () => import('./templates/birthday/BirthdayMemoryBook')
 )
 
+// Birthday Special Template
+const BirthdaySpecial = lazy(
+  () => import('./templates/birthday-special/BirthdayTemplate')
+)
+
 // Authentication pages - Lazy Loading
 const Register = lazy(() => import('./pages/auth/Register'))
 const Login = lazy(() => import('./pages/auth/login'))
@@ -102,6 +107,7 @@ const standalonePaths = [
   '/love-letter-preview',
   '/birthday-surprise-preview',
   '/birthday-3-preview',
+  '/birthday-special-preview',
 ]
 
 const standalonePrefixes = [
@@ -115,6 +121,7 @@ const standalonePrefixes = [
   '/love-letter/',
   '/birthday-surprise/',
   '/birthday-memory-3/',
+  '/birthday-special/',
 ]
 
 // Loading fallback
@@ -233,6 +240,16 @@ function AppLayout() {
           {/* Birthday Memory Book */}
           <Route path="/birthday-3-preview" element={<BirthdayMemoryBook />} />
           <Route path="/birthday-memory-3/:shareToken" element={<BirthdayMemoryBook />} />
+
+          {/* Birthday Special Template */}
+          <Route
+            path="/birthday-special-preview"
+            element={<BirthdaySpecial />}
+          />
+          <Route
+            path="/birthday-special/:shareToken"
+            element={<BirthdaySpecial />}
+          />
 
           {/* Gift Routes */}
           <Route path="/checkout" element={<GiftCheckout />} />

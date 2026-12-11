@@ -83,6 +83,7 @@ export const createGift = async (req, res) => {
         const isLoveLetterTemplate = normalizedTemplateId === 'love-letter';
         const isSpecialSorryTemplate = isSorryTemplate || isSorryGarden;
         const isBirthdaySurpriseTemplate = normalizedTemplateId === 'birthday-surprise';
+        const isBirthdaySpecialTemplate = normalizedTemplateId === 'birthday-special';
 
         const isSpecialTemplate =
             isSpecialSorryTemplate ||
@@ -90,14 +91,16 @@ export const createGift = async (req, res) => {
             isProposalTemplate ||
             isPandaMissYouTemplate ||
             isLoveLetterTemplate ||
-            isBirthdaySurpriseTemplate;
+            isBirthdaySurpriseTemplate ||
+            isBirthdaySpecialTemplate;
 
         const isPhotoOptionalTemplate =
             isSpecialSorryTemplate ||
             isMissYouTemplate ||
             isPandaMissYouTemplate ||
             isLoveLetterTemplate ||
-            isBirthdaySurpriseTemplate;
+            isBirthdaySurpriseTemplate ||
+            isBirthdaySpecialTemplate;
 
 
         // 3. Validate personal message for normal templates
@@ -1194,6 +1197,179 @@ export const createGift = async (req, res) => {
             };
         }
 
+       
+        // BIRTHDAY SPECIAL TEMPLATE
+        else if (isBirthdaySpecialTemplate) {
+            const data = customData?.birthdaySpecial;
+
+            if (
+                !data ||
+                typeof data !== 'object' ||
+                Array.isArray(data)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid Birthday Special customization data.',
+                });
+            }
+
+            const { name, from, letter, wishes, photos } = data;
+
+            // Validate recipient and sender names
+            if (
+                typeof name !== 'string' ||
+                !name.trim() ||
+                name.trim().length > 100 ||
+                typeof from !== 'string' ||
+                !from.trim() ||
+                from.trim().length > 100
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide valid sender and recipient names.',
+                });
+            }
+
+            // Validate birthday letter
+            if (
+                typeof letter !== 'string' ||
+                !letter.trim() ||
+                letter.trim().length > 3000
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide a valid birthday letter.',
+                });
+            }
+
+            // Validate wishes (maximum 6)
+            if (
+                !Array.isArray(wishes) ||
+                wishes.length > 6 ||
+                !wishes.every(
+                    (item) =>
+                        typeof item === 'string' &&
+                        item.trim().length > 0 &&
+                        item.trim().length <= 300
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please provide up to 6 valid birthday wishes.',
+                });
+            }
+
+            // Exactly 11 independent photo slots
+            const allowedPhotoKeys = [
+                'cover',
+                's1',
+                's2',
+                's3',
+                's4',
+                's5',
+                'wish',
+                'cake',
+                'letter',
+                'w1',
+                'w2',
+            ];
+
+            if (
+                !photos ||
+                typeof photos !== 'object' ||
+                Array.isArray(photos)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Please upload all 11 Birthday Special photos.',
+                });
+            }
+
+            // Reject missing or unexpected photo slots
+            const receivedPhotoKeys = Object.keys(photos);
+
+            if (
+                receivedPhotoKeys.length !== allowedPhotoKeys.length ||
+                allowedPhotoKeys.some((key) => !Object.prototype.hasOwnProperty.call(photos, key)) ||
+                receivedPhotoKeys.some((key) => !allowedPhotoKeys.includes(key))
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Exactly 11 valid Birthday Special photo slots are required.',
+                });
+            }
+
+            // Validate every photo and collect its Cloudinary public ID
+            const uploadedPhotos = [];
+
+            for (const key of allowedPhotoKeys) {
+                const photo = photos[key];
+
+                if (
+                    !photo ||
+                    typeof photo !== 'object' ||
+                    Array.isArray(photo) ||
+                    typeof photo.url !== 'string' ||
+                    !photo.url.trim() ||
+                    typeof photo.publicId !== 'string' ||
+                    !photo.publicId.trim() ||
+                    photo.publicId.trim().length > 255
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Please upload a valid photo for ${key}.`,
+                    });
+                }
+
+                uploadedPhotos.push({
+                    key,
+                    publicId: photo.publicId.trim(),
+                });
+            }
+
+            // Every frame must use a different Cloudinary image
+            const uniquePublicIds = new Set(
+                uploadedPhotos.map((photo) => photo.publicId)
+            );
+
+            if (uniquePublicIds.size !== 11) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'All 11 Birthday Special photos must be different.',
+                });
+            }
+
+            // Verify all 11 photos with Cloudinary
+            const verifiedBirthdaySpecialPhotos = {};
+
+            for (const { key, publicId } of uploadedPhotos) {
+                const verifiedPhoto = await verifyCloudinaryPhoto(publicId);
+
+                if (!verifiedPhoto) {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Birthday Special photo verification failed: ${key}.`,
+                    });
+                }
+
+                verifiedBirthdaySpecialPhotos[key] = {
+                    url: verifiedPhoto.url,
+                    publicId: verifiedPhoto.publicId,
+                };
+            }
+
+            // Save only validated data and verified Cloudinary photos
+            savedCustomData = {
+                birthdaySpecial: {
+                    name: name.trim(),
+                    from: from.trim(),
+                    letter: letter.trim(),
+                    wishes: wishes.map((item) => item.trim()),
+                    photos: verifiedBirthdaySpecialPhotos,
+                },
+            };
+        }
+
         // 10. Generate unique public gift token
         const shareToken = crypto.randomBytes(16).toString('hex')
 
@@ -1201,6 +1377,7 @@ export const createGift = async (req, res) => {
         const newGift = await Gift.create({
             userId: req.userId || null,
             customerEmail: savedCustomerEmail,
+
             yourName:
                 isSpecialSorryTemplate || isProposalTemplate
                     ? savedCustomData.me
@@ -1210,7 +1387,9 @@ export const createGift = async (req, res) => {
                             ? savedCustomData.pandaMissYou.senderName
                             : isLoveLetterTemplate
                                 ? savedCustomData.loveLetter.boyName
-                                : yourName.trim(),
+                                : isBirthdaySpecialTemplate
+                                    ? savedCustomData.birthdaySpecial.from
+                                    : yourName.trim(),
 
             recipientName:
                 isSpecialSorryTemplate || isProposalTemplate
@@ -1221,7 +1400,9 @@ export const createGift = async (req, res) => {
                             ? savedCustomData.pandaMissYou.recipientName
                             : isLoveLetterTemplate
                                 ? savedCustomData.loveLetter.girlName
-                                : recipientName.trim(),
+                                : isBirthdaySpecialTemplate
+                                    ? savedCustomData.birthdaySpecial.name
+                                    : recipientName.trim(),
 
             message: isSpecialTemplate
                 ? ''
@@ -1235,7 +1416,7 @@ export const createGift = async (req, res) => {
             photos: verifiedPhotos,
             customData: savedCustomData,
             shareToken,
-        })
+        });
 
         return res.status(201).json({
             success: true,

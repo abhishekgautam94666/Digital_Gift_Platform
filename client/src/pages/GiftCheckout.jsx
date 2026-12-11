@@ -54,6 +54,8 @@ function GiftCheckout() {
 
     // Determine the correct preview route for each template
     const isSorryGarden = gift?.templateId === 'sorry-garden'
+    const isBirthdaySpecialTemplate =
+        gift?.templateId === 'birthday-special'
 
     const giftPreviewPath =
         gift?.previewPath ||
@@ -61,9 +63,11 @@ function GiftCheckout() {
             ? '/proposal'
             : isSorryGarden
                 ? '/sorry-garden'
-                : isAnniversary
-                    ? '/anniversary'
-                    : '/birthday')
+                : isBirthdaySpecialTemplate
+                    ? '/birthday-special'
+                    : isAnniversary
+                        ? '/anniversary'
+                        : '/birthday')
 
     // Cloudinary photo URLs
     const photos = gift?.photos || []

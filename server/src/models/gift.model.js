@@ -234,6 +234,45 @@ const birthdaySurpriseSchema = new mongoose.Schema(
   { _id: false }
 )
 
+// Birthday Special: customer customization schema
+const birthdaySpecialSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+
+    from: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+
+    letter: {
+      type: String,
+      trim: true,
+      maxlength: 3000,
+    },
+
+    wishes: {
+      type: [String],
+      default: undefined,
+      validate: {
+        validator: (value) => value.length <= 6,
+        message: 'Maximum 6 birthday wishes allowed',
+      },
+    },
+
+    // Supports photo URLs or { url, publicId } objects
+    photos: {
+      type: mongoose.Schema.Types.Mixed,
+      default: undefined,
+    },
+  },
+  { _id: false }
+)
+
 // Customization schema for Sorry Please and Sorry Garden
 const customDataSchema = new mongoose.Schema(
   {
@@ -528,6 +567,10 @@ const customDataSchema = new mongoose.Schema(
       type: birthdaySurpriseSchema,
       default: undefined,
     },
+    birthdaySpecial: {
+      type: birthdaySpecialSchema,
+      default: undefined,
+    },
   },
   { _id: false }
 )
@@ -565,7 +608,7 @@ const giftSchema = new mongoose.Schema(
     message: {
       type: String,
       required: function () {
-        return !['sorry', 'sorry-garden', 'miss-you', 'proposal', 'panda-miss-you', 'love-letter', 'birthday-surprise'].includes(
+        return !['sorry', 'sorry-garden', 'miss-you', 'proposal', 'panda-miss-you', 'love-letter', 'birthday-surprise', 'birthday-special'].includes(
           this.templateId
         )
       },
